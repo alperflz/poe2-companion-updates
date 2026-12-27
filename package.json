@@ -1,0 +1,57 @@
+{
+  "name": "poe2-companion",
+  "version": "0.8.13",
+  "description": "Path of Exile 2 loot filters and trade price overlay",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --dir",
+    "dist:portable": "electron-builder --win portable",
+    "dist:release": "electron-builder --win nsis --config.directories.output=release --publish never"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.poe2companion.desktop",
+    "productName": "PoE2 Companion",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "alperflz",
+        "repo": "poe2-companion-updates"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/app-icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "artifactName": "PoE2-Companion-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PoE2-Companion-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

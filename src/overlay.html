@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: file:;">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PoE 2 Trade</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <main class="panel">
+    <header class="titlebar">
+      <span class="app-name"><span class="brand-diamond" aria-hidden="true"></span>PoE 2 Trade</span>
+      <span id="overlay-rate-strip" class="overlay-rate-strip" hidden></span>
+      <label id="league-field" hidden>League<select id="league"></select></label>
+      <button id="close" class="close" title="Close (Esc)" aria-label="Close"><span class="ui-icon icon-x" aria-hidden="true"></span></button>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <div id="workspace" class="workspace" hidden>
+      <form id="filters">
+        <section class="hero" aria-label="Captured item">
+          <div class="hero-art-box">
+            <img id="item-icon" src="../assets/gear/weapon.png" alt="">
+          </div>
+          <div class="item-identity">
+            <p id="item-special" hidden></p>
+            <h1 id="item-name">Price check</h1>
+            <p id="item-meta"></p>
+            <p id="hero-metrics" class="hero-metrics" hidden></p>
+          </div>
+        </section>
+        <div class="base-filters" aria-label="Item filters">
+          <label>Corrupted<select id="corruption-filter">
+            <option value="any">Any</option>
+            <option value="false">Uncorrupted</option>
+            <option value="true">Corrupted</option>
+          </select></label>
+          <label>Rarity<select id="rarity-filter">
+            <option value="">Same</option>
+            <option value="any">Any</option>
+            <option value="normal">Normal</option>
+            <option value="magic">Magic</option>
+            <option value="rare">Rare</option>
+            <option value="unique">Unique</option>
+          </select></label>
+          <label>iLvl ≥<input type="number" id="min-level" min="1" max="100" placeholder="Any"></label>
+          <label>Sockets ≥<select id="min-sockets" title="Minimum Augmentable Rune Sockets">
+            <option value="">Any</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+          </select></label>
+        </div>
+        <div class="filter-header">
+          <div class="section-heading"><h2>Search filters</h2><span id="selected-count"></span></div>
+          <div class="filter-labels">
+            <div id="stat-actions" class="compact-actions">
+              <button type="button" id="roll-valuable" class="quiet roll-preset" title="Select high-impact combat & defence stats">Valuable</button>
+              <button type="button" id="roll-90" class="quiet roll-preset" title="Relax checked Min rolls by 10%">-10%</button>
+              <button type="button" id="roll-80" class="quiet roll-preset" title="Relax checked Min rolls by 20%">-20%</button>
+              <button type="button" id="roll-exact" class="quiet roll-preset" title="Reset Min rolls to exact item values">Exact</button>
+              <button type="button" id="select-all" class="quiet">Select all</button>
+              <button type="button" id="clear-stats" class="quiet">Clear</button>
+            </div>
+            <div class="filter-columns" aria-hidden="true"><span>Min</span><span>Max</span></div>
+          </div>
+        </div>
+        <div class="filter-scroll">
+          <div id="stats"></div>
+          <details class="filter-options">
+            <summary>Price &amp; advanced filters</summary>
+            <div class="options">
+              <label>Price currency<select id="currency">
+                <option value="">Any</option><option value="exalted">Exalted Orb</option><option value="divine">Divine Orb</option><option value="chaos">Chaos Orb</option>
+              </select></label>
+              <div class="price-bounds">
+                <label>Min price<input type="number" id="min-price" min="0" step="any" placeholder="—"></label>
+                <label>Max price<input type="number" id="max-price" min="0" step="any" placeholder="—"></label>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="submit-wrap">
+          <p id="search-state" role="status"></p>
+          <div class="match-controls">
+            <label>Required matches<select id="minimum"><option value="all">All selected</option></select></label>
+            <div id="quick-matches" class="compact-actions" hidden></div>
+          </div>
+          <button id="search" class="primary" type="submit"><span class="ui-icon icon-search" aria-hidden="true"></span><span id="search-label">Search listings</span></button>
+        </div>
+      </form>
+      <section class="results" aria-label="Trade listings">
+        <header class="results-header">
+          <div class="section-heading">
+            <h2>Trade listings</h2>
+            <div class="results-actions">
+              <div class="view-toggle" role="group" aria-label="Listing view mode">
+                <button type="button" id="view-cards" class="view-btn" title="Card view" aria-pressed="true"><span class="ui-icon icon-cards" aria-hidden="true"></span></button>
+                <button type="button" id="view-compact" class="view-btn" title="Compact list view" aria-pressed="false"><span class="ui-icon icon-list" aria-hidden="true"></span></button>
+              </div>
+              <button id="overlay-history-btn" class="quiet" type="button" title="Recent searched items">History</button>
+              <button id="overlay-crafting-btn" class="quiet" type="button" title="Analyze item in Crafting Laboratory">Crafting Lab</button>
+              <button id="trade-link" class="quiet" type="button" hidden>Open in Trade <span class="ui-icon icon-external-link" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div id="overlay-history-panel" class="overlay-history-panel" hidden></div>
+          <div class="trade-controls">
+            <label>Sort by<select id="price-order"><option value="asc">Lowest price</option><option value="desc">Highest price</option></select></label>
+            <label>Trade type<select id="market-kind"><option value="available">All available</option><option value="securable">Instant buyout</option></select></label>
+          </div>
+          <div class="results-meta">
+            <p id="price-status" role="status"></p>
+            <span id="scope"></span>
+          </div>
+          <section id="estimates" aria-label="Prices in loaded listings"></section>
+          <details id="applied" hidden>
+            <summary>Applied filters</summary>
+            <div id="applied-base"></div>
+            <ul id="applied-stats"></ul>
+          </details>
+        </header>
+        <div class="listing-scroll">
+          <ul id="listings"></ul>
+          <p id="page-notice" role="status" hidden></p>
+          <button id="load-more" type="button" hidden>Load 10 more</button>
+        </div>
+      </section>
+    </div>
+    <details id="raw-box">
+      <summary>Item text</summary>
+      <textarea id="raw" aria-label="PoE 2 item text" placeholder="Paste item text copied from the English game client." spellcheck="false"></textarea>
+      <div class="compact-actions"><button id="reload" type="button">Load text</button><button id="clipboard" type="button">Load clipboard</button></div>
+    </details>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>

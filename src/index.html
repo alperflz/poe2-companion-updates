@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoE 2 Companion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><img src="../assets/app-logo.png" alt="PoE 2 Companion"></div><div><b>POE 2</b><small>COMPANION</small></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav active" data-page="filter"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span>Loot Filter Studio</span></button>
+      <button class="nav" data-page="market"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Price Checker</span></button>
+      <button class="nav" data-page="build"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span>Build Library</span></button>
+      <button class="nav" data-page="planner"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg><span>Build Planner</span></button>
+      <button class="nav" data-page="upgrade"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span>Upgrade Finder</span></button>
+      <button class="nav" data-page="map"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Map Analyzer</span></button>
+      <button class="nav" data-page="atlas"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Atlas &amp; Endgame</span></button>
+      <button class="nav" data-page="economy"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span>Economy Hub</span></button>
+      <button class="nav" data-page="crafting"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span>Crafting Lab</span></button>
+      <div class="sidebar-quick">
+        <div class="nav-label">QUICK LINKS</div>
+        <button type="button" class="quick-link" id="qa-trade"><span>Official Trade</span><small>↗</small></button>
+        <button type="button" class="quick-link" id="qa-ninja"><span>poe.ninja Meta</span><small>↗</small></button>
+        <button type="button" class="quick-link" id="qa-mobalytics"><span>Mobalytics Builds</span><small>↗</small></button>
+        <button type="button" class="quick-link" id="qa-poe2db"><span>PoE2DB Database</span><small>↗</small></button>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Interface language">
+        <span class="lang-label">Language</span>
+        <div class="lang-pills">
+          <button type="button" class="lang-btn active" data-lang-pref="auto" title="Auto-detect from Windows locale">Auto</button>
+          <button type="button" class="lang-btn" data-lang-pref="en">EN</button>
+          <button type="button" class="lang-btn" data-lang-pref="tr">TR</button>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div><span class="dot"></span> Local desktop utility <small>v0.8.13 • Conquerors</small></div>
+        <div class="sidebar-bottom-actions">
+          <button type="button" class="update-check-btn" id="btn-check-updates">Check Updates</button>
+          <button type="button" class="update-check-btn" id="btn-whats-new">Patch Notes</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">PATH OF EXILE 2 / CONQUERORS OF WRAECLAST</span><h1 id="page-title">Loot Filter Studio</h1></div>
+        <div class="topbar-right">
+          <span class="active-build-pill" id="topbar-active-build" title="Active Build Profile">No active build</span>
+          <button type="button" class="secondary topbar-btn" id="qa-overlay" title="Open Trade Overlay from Clipboard">Overlay (Ctrl+D)</button>
+          <div class="status"><span class="dot"></span> Ready</div>
+        </div>
+      </header>
+
+      <div id="update-banner" class="update-banner" hidden role="status">
+        <div class="update-banner-main">
+          <span class="update-banner-dot"></span>
+          <span id="update-banner-text">Checking for updates…</span>
+        </div>
+        <div class="update-banner-actions">
+          <button type="button" class="secondary compact-btn" id="update-open-screen-btn">Details</button>
+          <button type="button" class="primary compact-btn" id="update-download-btn" hidden>Download Update</button>
+          <button type="button" class="primary compact-btn" id="update-install-btn" hidden>Restart &amp; Install</button>
+          <button type="button" class="secondary compact-btn" id="update-dismiss-btn">Dismiss</button>
+        </div>
+      </div>
+
+      <section id="page-filter" class="page active">
+        <div class="lf-shell" id="lf-shell">
+          <!-- Global Filter Toolbar -->
+          <header class="lf-toolbar">
+            <div class="lf-toolbar-left">
+              <div class="lf-brand-group">
+                <h2>Loot Filter Studio</h2>
+                <span class="lf-version-pill no-i18n" id="lf-base-version-badge">Conquerors V3.9</span>
+              </div>
+              <label class="lf-inline-field" title="Active filter customization profile">
+                <span>Profile</span>
+                <select id="lf-profile-select" class="no-i18n"></select>
+              </label>
+              <label class="lf-inline-field" title="Preset strictness level">
+                <span>Strictness</span>
+                <select id="lf-strictness-select"></select>
+              </label>
+              <span class="lf-build-badge no-i18n" id="lf-active-build-pill" title="Active Build Planner target">No active build</span>
+            </div>
+            <div class="lf-toolbar-right">
+              <div class="lf-undo-group">
+                <button type="button" class="secondary compact-btn" id="lf-undo-btn" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
+                <button type="button" class="secondary compact-btn" id="lf-redo-btn" title="Redo change (Ctrl+Y)" disabled>↷ Redo</button>
+              </div>
+              <button type="button" class="lf-status-pill" id="lf-changes-pill" title="View pending changes and filter conflicts">0 changes</button>
+              <button type="button" class="secondary compact-btn" id="lf-new-rule-btn" title="Create a new custom filter rule">+ New Rule</button>
+              <button type="button" class="primary compact-btn" id="lf-export-btn" title="Validate and save .filter file to PoE 2">Export / Save</button>
+            </div>
+          </header>
+
+          <!-- Studio Sub-Navigation -->
+          <nav class="lf-subnav" role="tablist" aria-label="Filter Studio Views">
+            <button type="button" class="lf-subtab active" data-lf-tab="editor" role="tab" aria-selected="true">Filter Editor</button>
+            <button type="button" class="lf-subtab" data-lf-tab="style" role="tab">Appearance &amp; Sounds</button>
+            <button type="button" class="lf-subtab" data-lf-tab="simulator" role="tab">Loot Simulator</button>
+            <button type="button" class="lf-subtab" data-lf-tab="changes" role="tab">Changes &amp; Conflicts <span class="lf-tab-badge no-i18n" id="lf-conflict-badge" hidden>0</span></button>
+            <button type="button" class="lf-subtab" data-lf-tab="profiles" role="tab">Profiles &amp; Updates</button>
+            <span class="lf-inline-msg" id="filter-message" aria-live="polite"></span>
+          </nav>
+
+          <!-- 1. FILTER EDITOR (3-Column Workspace) -->
+          <div class="lf-view active" id="lf-view-editor">
+            <div class="lf-editor-grid">
+              <!-- Left: Category Explorer -->
+              <aside class="lf-cat-panel" id="lf-cat-panel">
+                <div class="lf-panel-head">
+                  <strong>Categories</strong>
+                  <button type="button" class="secondary icon-btn lf-mobile-close" id="lf-toggle-cats" title="Collapse categories">‹</button>
+                </div>
+                <div class="lf-cat-list" id="lf-cat-list"></div>
+              </aside>
+
+              <!-- Center: Item Explorer -->
+              <section class="lf-items-panel">
+                <div class="lf-items-bar">
+                  <div class="lf-search-wrap">
+                    <input type="search" id="lf-item-search" placeholder="Search items, classes, or BaseTypes... (Ctrl+K)" autocomplete="off">
+                  </div>
+                  <select id="lf-vis-filter" aria-label="Filter by visibility">
+                    <option value="all">All Items</option>
+                    <option value="Show">Shown Only</option>
+                    <option value="Hide">Hidden Only</option>
+                    <option value="customized">Customized Only</option>
+                  </select>
+                  <select id="lf-tier-filter" aria-label="Filter by tier">
+                    <option value="all">All Tiers</option>
+                    <option value="S+">S+ Tier</option>
+                    <option value="S">S Tier</option>
+                    <option value="A">A Tier</option>
+                    <option value="B">B Tier</option>
+                    <option value="C">C Tier</option>
+                    <option value="D">D Tier</option>
+                  </select>
+                  <button type="button" class="secondary compact-btn" id="lf-multi-toggle" title="Toggle multi-select mode for batch editing">Multi-Select</button>
+                </div>
+                <div class="lf-bulk-bar" id="lf-bulk-bar" hidden>
+                  <span id="lf-bulk-count" class="no-i18n">0 selected</span>
+                  <select id="lf-bulk-tier">
+                    <option value="">Set Tier…</option>
+                    <option value="S+">S+ Tier (White/Red)</option>
+                    <option value="S">S Tier</option>
+                    <option value="A">A Tier</option>
+                    <option value="B">B Tier</option>
+                    <option value="C">C Tier</option>
+                    <option value="D">D Tier</option>
+                  </select>
+                  <button type="button" class="secondary compact-btn" id="lf-bulk-show">Show All</button>
+                  <button type="button" class="secondary compact-btn" id="lf-bulk-hide">Hide All</button>
+                  <button type="button" class="secondary compact-btn" id="lf-bulk-reset">Reset Selected</button>
+                  <button type="button" class="secondary compact-btn" id="lf-bulk-clear">Clear Selection</button>
+                </div>
+                <div class="lf-items-meta">
+                  <span id="lf-items-count" class="hint">Loading Conquerors V3.9 items…</span>
+                  <div class="lf-pager" id="lf-pager">
+                    <button type="button" class="secondary compact-btn" id="lf-prev-page" disabled>‹ Prev</button>
+                    <span id="lf-page-num" class="no-i18n">1 / 1</span>
+                    <button type="button" class="secondary compact-btn" id="lf-next-page" disabled>Next ›</button>
+                  </div>
+                </div>
+                <div class="lf-item-list" id="lf-item-list"></div>
+              </section>
+
+              <!-- Right: Direct Item Inspector -->
+              <aside class="lf-inspector-panel" id="lf-inspector-panel">
+                <div id="lf-inspector-content" class="lf-inspector-scroll">
+                  <div class="lf-empty-inspector">
+                    <h4>Select any item to customize</h4>
+                    <p>Click an item from the list to inspect its Conquerors V3.9 rule, toggle visibility, adjust drop colors/sounds, move tiers, or test it in the simulator.</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- 2. APPEARANCE & SOUNDS (Currency Tier Board + Theme Studio + Sound Studio) -->
+          <div class="lf-view" id="lf-view-style">
+            <div class="lf-style-subbar">
+              <div class="lf-seg-pills">
+                <button type="button" class="lf-seg active" data-lf-style-pane="currency-board">Currency Tier Board</button>
+                <button type="button" class="lf-seg" data-lf-style-pane="theme-studio">Theme &amp; Style Studio</button>
+                <button type="button" class="lf-seg" data-lf-style-pane="sound-studio">Sound Studio</button>
+              </div>
+              <div id="lf-style-actions"></div>
+            </div>
+            <div class="lf-style-pane active" id="lf-pane-currency-board"></div>
+            <div class="lf-style-pane" id="lf-pane-theme-studio"></div>
+            <div class="lf-style-pane" id="lf-pane-sound-studio"></div>
+          </div>
+
+          <!-- 3. LOOT SIMULATOR & RULE INSPECTOR -->
+          <div class="lf-view" id="lf-view-simulator">
+            <div class="lf-sim-layout" id="lf-sim-layout"></div>
+          </div>
+
+          <!-- 4. CHANGES, CONFLICTS & BUILD FOCUS -->
+          <div class="lf-view" id="lf-view-changes">
+            <div class="lf-changes-layout" id="lf-changes-layout"></div>
+          </div>
+
+          <!-- 5. PROFILES & BASE FILTER UPDATES -->
+          <div class="lf-view" id="lf-view-profiles">
+            <div class="lf-profiles-layout" id="lf-profiles-layout"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loot Filter Export / Save Modal -->
+      <div id="lf-export-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lf-export-title">
+        <div class="app-modal lf-modal">
+          <div class="app-modal-head">
+            <div>
+              <span class="badge no-i18n" id="lf-export-profile-badge">Filter Export</span>
+              <h3 id="lf-export-title">Export &amp; Save .filter File</h3>
+            </div>
+            <button type="button" class="modal-close-btn" id="lf-export-close" aria-label="Close">×</button>
+          </div>
+          <div class="app-modal-body" id="lf-export-body"></div>
+          <div class="app-modal-footer lf-export-footer">
+            <button type="button" class="secondary compact-btn" id="lf-save-extra-btn" title="Save standalone Important Drops add-on filter">Important Drops .filter</button>
+            <button type="button" class="secondary compact-btn" id="lf-copy-filter-btn">Copy Code</button>
+            <button type="button" class="secondary compact-btn" id="lf-save-as-btn">Save As…</button>
+            <button type="button" class="primary compact-btn" id="lf-save-game-btn">Save to PoE 2 Folder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Custom Rule Modal -->
+      <div id="lf-new-rule-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lf-new-rule-title">
+        <div class="app-modal lf-modal">
+          <div class="app-modal-head">
+            <div>
+              <span class="badge">Custom Rule</span>
+              <h3 id="lf-new-rule-title">Create Custom Filter Rule</h3>
+            </div>
+            <button type="button" class="modal-close-btn" id="lf-new-rule-close" aria-label="Close">×</button>
+          </div>
+          <div class="app-modal-body" id="lf-new-rule-body"></div>
+          <div class="app-modal-footer">
+            <button type="button" class="secondary compact-btn" id="lf-new-rule-cancel">Cancel</button>
+            <button type="button" class="primary compact-btn" id="lf-new-rule-save">Add Rule to Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="page-market" class="page">
+        <div class="intro"><div><h2>In-game price check</h2><p>Compare listings in the overlay or inspect and re-check your recent lookups below.</p></div><kbd id="market-hotkey">Ctrl+D</kbd></div>
+        <div class="market-workspace">
+          <div class="panel market-panel market-compact-bar">
+            <div class="market-top-row">
+              <div class="market-league-group">
+                <label>League<input id="market-league" value="Conquerors of Wraeclast" list="trade-leagues" maxlength="100"></label>
+                <datalist id="trade-leagues"></datalist>
+                <button class="secondary compact-btn" id="save-league" type="button">Save league</button>
+              </div>
+              <div class="market-quick-actions">
+                <button class="secondary compact-btn" id="open-market" type="button">Official Trade ↗</button>
+                <button class="primary compact-btn" id="market-clipboard" type="button">Check Clipboard (Ctrl+C)</button>
+                <button class="secondary compact-btn" id="market-load" type="button">Open overlay</button>
+              </div>
+            </div>
+            <p id="market-instructions" class="market-tip-line">Set PoE 2 to English and Windowed Fullscreen. Hover over an item in-game and press <strong id="market-key-inline">Ctrl+D</strong> — every lookup is saved below.</p>
+            <details class="market-manual-drawer" id="market-manual-drawer">
+              <summary>Paste item text manually</summary>
+              <div class="market-manual-body">
+                <textarea id="item-raw" rows="4" spellcheck="false" placeholder="Paste item text copied with Ctrl+C in-game..."></textarea>
+                <div class="actions">
+                  <button class="secondary compact-btn" id="market-quick-check" type="button">Check Price Now</button>
+                  <button class="primary compact-btn" id="market-load-manual" type="button">Open overlay</button>
+                </div>
+              </div>
+            </details>
+            <div id="market-message" class="message" role="status"></div>
+            <div id="market-live-result" class="market-live-result" hidden></div>
+          </div>
+
+          <div class="panel market-history-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Recent Price Checks</h3>
+                <p>Items checked via Ctrl+D in-game or from the clipboard appear here automatically.</p>
+              </div>
+              <span class="pill" id="market-history-count">0 ITEMS</span>
+            </div>
+            <div class="market-history-toolbar">
+              <input id="market-history-search" type="search" placeholder="Search history by item name, base, or modifier...">
+              <button class="secondary compact-btn" id="market-history-clear" type="button">Clear History</button>
+            </div>
+            <div id="market-history-list" class="market-history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-build" class="page">
+        <div class="lib-header">
+          <div class="lib-header-meta">
+            <span id="lib-count-meta" class="lib-count">0 saved builds</span>
+            <span id="lib-active-summary" class="lib-active-summary"></span>
+          </div>
+          <div class="actions">
+            <button class="primary compact-btn" id="open-import-modal" type="button">
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>New Build / Import</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="profile-message" class="message" role="status"></div>
+        <div class="lib-toolbar panel">
+          <div class="lib-search-wrap">
+            <svg class="ui-svg lib-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="lib-search" type="search" placeholder="Search by build name, skill, class, or ascendancy..." aria-label="Search builds">
+          </div>
+          <div class="lib-filters-row">
+            <select id="lib-class-filter" aria-label="Class filter"><option value="">All Classes</option></select>
+            <select id="lib-league-filter" aria-label="League filter" hidden><option value="">All Leagues</option></select>
+            <button type="button" class="filter-pill" id="lib-active-only" aria-pressed="false">Active Only</button>
+            <select id="lib-sort" aria-label="Sort by">
+              <option value="recent">Recently Updated</option>
+              <option value="name">By Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lib-workspace">
+          <div class="lib-list-col panel">
+            <div id="lib-build-list" class="lib-build-list" role="listbox" aria-label="Saved build list"></div>
+          </div>
+
+          <aside id="lib-detail-panel" class="lib-detail-col panel" aria-label="Selected Build Details">
+            <div id="lib-overview-view" class="lib-overview-view"></div>
+            <form id="lib-edit-form" class="lib-edit-form" hidden>
+              <div class="lib-edit-head">
+                <div>
+                  <h3>Edit Profile &amp; Display</h3>
+                  <small>Edits display fields only; preserves source build sets and item data.</small>
+                </div>
+                <span id="lib-unsaved-badge" class="lib-unsaved-tag" hidden>Unsaved changes</span>
+              </div>
+              <label>Build Name<input id="profile-name" required></label>
+              <div class="two">
+                <label>Base Class<select id="class-name"><option>Shadow</option></select></label>
+                <label>Ascendancy<input id="ascendancy-name" placeholder="e.g. Deadeye"></label>
+              </div>
+              <div class="two">
+                <label>Main Skill<input id="main-skill" placeholder="e.g. Lightning Arrow"></label>
+                <label>League (optional)<input id="build-league" placeholder="e.g. Conquerors of Wraeclast"></label>
+              </div>
+              <div class="two">
+                <label>Character Level (optional)<input id="build-level" type="number" min="1" max="100" placeholder="—"></label>
+                <label>Source Link<input id="mobalytics-url" placeholder="https://pobb.in/... or https://mobalytics.gg/..."></label>
+              </div>
+              <label>Focus / Skill Notes<textarea id="build-notes" placeholder="Gameplay notes, priority stats..."></textarea></label>
+              <div class="lib-edit-footer">
+                <button class="secondary compact-btn" id="cancel-edit-profile" type="button">Cancel</button>
+                <button class="primary compact-btn" id="save-profile" type="button">Save Changes</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <section id="page-planner" class="page">
+        <div class="panel planner-banner">
+          <div class="planner-hero-left">
+            <div id="planner-class-avatar" class="lib-monogram is-hero" aria-hidden="true">?</div>
+            <div class="planner-hero-info">
+              <div class="planner-title-row">
+                <h2 id="planner-active-badge">No active build</h2>
+                <span class="planner-save-pill" id="planner-save-status">Auto-Saved</span>
+              </div>
+              <div class="planner-kpis" id="planner-meta-line">
+                <span class="kpi-meta" id="planner-kpi-gems">0 Gem Groups</span>
+                <span class="meta-sep">·</span>
+                <span class="kpi-meta" id="planner-kpi-gear">0 Gear Items</span>
+                <span class="meta-sep">·</span>
+                <span class="kpi-meta" id="planner-kpi-passives">Passive: —</span>
+                <span class="meta-sep">·</span>
+                <span class="kpi-meta is-good" id="milestone-progress">0 / 10 Milestones</span>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="secondary compact-btn" id="planner-open-ninja" type="button">
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>poe.ninja</span>
+            </button>
+            <button class="secondary compact-btn" id="planner-open-mobalytics" type="button">
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>Mobalytics</span>
+            </button>
+            <button class="primary compact-btn" id="save-planner" type="button">
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+              <span>Save</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="planner-tabs" role="tablist" aria-label="Build Planner tabs">
+          <button type="button" class="planner-tab active" data-planner-tab="gear">Build (Gear &amp; Skills)</button>
+          <button type="button" class="planner-tab" data-planner-tab="passive">Passive &amp; Ascendancy</button>
+          <button type="button" class="planner-tab" data-planner-tab="acts">Campaign &amp; Quests</button>
+          <button type="button" class="planner-tab" data-planner-tab="compare">Compare Item (Ctrl+C)</button>
+        </div>
+
+        <div class="planner-pane active" id="planner-pane-gear">
+          <div class="panel build-panel equipment-panel">
+            <div class="panel-head equipment-head">
+              <div>
+                <h3>Gear &amp; Slot Targets</h3>
+                <p id="gear-set-summary">Click gear in the active set to inspect stats and modifiers.</p>
+              </div>
+              <div class="actions equipment-controls">
+                <div class="set-switcher" id="equipment-set-switcher" role="group" aria-label="Equipment Sets" hidden></div>
+                <div class="set-switcher" id="weapon-set-switcher" role="group" aria-label="Weapon Sets" hidden></div>
+                <button class="secondary compact-btn" id="planner-send-to-filter" type="button" title="Send item bases from the active equipment set to Filter Studio">
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  <span>Send Active Set to Filter</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="paperdoll-workspace">
+              <div class="paperdoll-left">
+                <div id="planner-gear-visual" class="poe2-paperdoll" role="list" aria-label="Primary Equipment Slots"></div>
+                <div id="planner-flasks-wrap" class="utility-section" hidden>
+                  <div class="section-subhead"><span>Flasks</span><small id="flasks-count">0</small></div>
+                  <div id="planner-flasks-row" class="flasks-row"></div>
+                </div>
+                <div id="planner-charms-wrap" class="utility-section" hidden>
+                  <div class="section-subhead"><span>Charms</span><small id="charms-count">0</small></div>
+                  <div id="planner-charms-row" class="charms-row"></div>
+                </div>
+                <div class="jewels-section">
+                  <div class="jewels-head"><span>Passive Tree Jewels</span><small id="jewels-count">0 Jewels</small></div>
+                  <div id="planner-jewels-strip" class="jewels-strip"></div>
+                </div>
+              </div>
+              <aside id="planner-gear-inspector" class="gear-inspector" aria-label="Selected Item Inspector">
+                <div class="empty"><small>Select an equipment slot or jewel on the left to view its details.</small></div>
+              </aside>
+            </div>
+
+            <details class="planner-raw-edit">
+              <summary>Edit gear list manually</summary>
+              <textarea id="planner-gear" placeholder="Enter one item base or Unique per line (e.g. Expert Dualstring Bow)..."></textarea>
+            </details>
+          </div>
+
+          <div class="panel build-panel planner-stats-panel" id="planner-stats-panel">
+            <div class="panel-head">
+              <div>
+                <h3 id="planner-stats-heading">Build Full Stat Overview</h3>
+                <p class="hint" id="planner-stats-sub">Aggregated from active Equipment Set + Weapon Set + Passive Tree &amp; Jewels (explicitly parsed modifiers only).</p>
+              </div>
+              <div class="actions" style="margin:0">
+                <span class="pill" id="planner-stats-scope-pill">GEAR + TREE</span>
+                <button type="button" class="secondary compact-btn" id="planner-stats-toggle">Show All Modifiers (0)</button>
+              </div>
+            </div>
+            <div id="planner-stats-kpis" class="pstat-kpi-grid"></div>
+            <div id="planner-stats-explorer" class="pstat-explorer" hidden>
+              <div class="planner-filter-bar">
+                <input id="planner-stats-search" type="search" placeholder="Search stat, resistance, skill level, armour, keystone...">
+                <div class="filter-pills" id="planner-stats-cats">
+                  <button type="button" class="filter-pill active" data-pstat-cat="all">All</button>
+                  <button type="button" class="filter-pill" data-pstat-cat="offense">Offense</button>
+                  <button type="button" class="filter-pill" data-pstat-cat="defence">Defence</button>
+                  <button type="button" class="filter-pill" data-pstat-cat="resistances">Resistances</button>
+                  <button type="button" class="filter-pill" data-pstat-cat="attributes">Attributes</button>
+                  <button type="button" class="filter-pill" data-pstat-cat="mechanics">Keystones &amp; Mechanics</button>
+                </div>
+              </div>
+              <div id="planner-stats-list-host" class="pstat-list-host"></div>
+            </div>
+          </div>
+
+          <div class="panel build-panel skills-below-panel">
+            <div class="panel-head"><h3>Skill &amp; Support Gem Setup</h3><span class="pill">GEM LINKS</span></div>
+            <div class="planner-filter-bar">
+              <input id="planner-gem-search" type="search" placeholder="Search gems...">
+              <div class="filter-pills" id="planner-gem-filters">
+                <button type="button" class="filter-pill active" data-gem-filter="all">All</button>
+                <button type="button" class="filter-pill" data-gem-filter="main">Main Skill</button>
+                <button type="button" class="filter-pill" data-gem-filter="spirit">Spirit</button>
+              </div>
+            </div>
+            <div id="planner-skills-visual" class="gem-links-list"></div>
+            <details class="planner-raw-edit">
+              <summary>Edit gem list manually</summary>
+              <textarea id="planner-skills" placeholder="[Main] Lightning Arrow + Martial Tempo + Primal Armament&#10;[Spirit] Herald of Thunder + Wind Dancer"></textarea>
+            </details>
+          </div>
+        </div>
+
+        <div class="planner-pane" id="planner-pane-passive">
+          <div class="pt-shell" id="pt-shell">
+            <div class="pt-topbar">
+              <div class="pt-topbar-group">
+                <div class="set-switcher pt-view-switcher" id="pt-view-switcher" role="group" aria-label="Tree View">
+                  <button type="button" class="set-btn active" data-tree-scope="main">Passive Tree</button>
+                  <button type="button" class="set-btn" data-tree-scope="ascendancy">Ascendancy</button>
+                </div>
+                <label class="pt-inline-field">Spec
+                  <select id="pt-spec-select" aria-label="Passive Tree Spec"></select>
+                </label>
+                <label class="pt-inline-field">Class
+                  <select id="pt-class-select" aria-label="Character Class"></select>
+                </label>
+                <label class="pt-inline-field">Ascendancy
+                  <select id="pt-asc-select" aria-label="Ascendancy Selection"></select>
+                </label>
+              </div>
+              <div class="pt-topbar-group">
+                <div class="set-switcher" id="pt-mode-switcher" role="group" aria-label="Allocation Point Pool">
+                  <button type="button" class="set-btn active" data-alloc-mode="0" title="Shared points active across all weapon sets">Shared</button>
+                  <button type="button" class="set-btn pt-ws-1" data-alloc-mode="1" title="Weapon Set I points">Weapon I</button>
+                  <button type="button" class="set-btn pt-ws-2" data-alloc-mode="2" title="Weapon Set II points">Weapon II</button>
+                  <button type="button" class="set-btn pt-ws-3" data-alloc-mode="3" title="Weapon Set III points">Weapon III</button>
+                </div>
+                <button type="button" class="secondary icon-btn" id="pt-undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                </button>
+                <button type="button" class="secondary icon-btn" id="pt-redo-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                </button>
+                <button type="button" class="secondary compact-btn" id="pt-compare-toggle" title="Visualize differences against the imported tree">Compare</button>
+                <button type="button" class="secondary icon-btn" id="pt-fullscreen-btn" title="Fullscreen Workspace" aria-label="Fullscreen">
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>
+                </button>
+                <button type="button" class="secondary icon-btn" id="pt-toggle-inspector" title="Toggle Right Panel" aria-label="Toggle Right Panel">
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg>
+                </button>
+                <div class="pt-more-wrap">
+                  <button type="button" class="secondary icon-btn" id="pt-more-btn" title="More Spec Actions" aria-label="More Spec Actions" aria-expanded="false">
+                    <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                  </button>
+                  <div id="pt-more-menu" class="pt-more-menu" hidden>
+                    <button type="button" id="pt-duplicate-spec">+ Duplicate Spec</button>
+                    <button type="button" id="pt-export-pob">Copy PoB2 XML</button>
+                    <button type="button" id="pt-reset-baseline" class="is-danger">Reset to Imported</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-budget-bar" id="pt-budget-bar" aria-live="polite"></div>
+
+            <div class="pt-workspace" id="pt-workspace">
+              <div class="pt-viewport-wrap" id="pt-viewport-wrap">
+                <div class="pt-search-bar" id="pt-search-bar">
+                  <div class="pt-search-row">
+                    <svg class="ui-svg pt-search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="pt-search-input" type="text" placeholder="Search nodes, stats, or Anoint..." aria-label="Search Passive Tree">
+                    <select id="pt-search-filter" aria-label="Node Type Filter">
+                      <option value="all">All</option>
+                      <option value="allocated">Allocated</option>
+                      <option value="reachable">Reachable</option>
+                      <option value="notables">Notable</option>
+                      <option value="keystones">Keystone</option>
+                      <option value="sockets">Socket</option>
+                      <option value="ascendancy">Ascendancy</option>
+                    </select>
+                    <div class="pt-search-nav" id="pt-search-nav" hidden>
+                      <span id="pt-search-count" class="pt-search-count">0/0</span>
+                      <button type="button" class="pt-mini-btn" id="pt-search-prev" title="Previous (Shift+Enter)" aria-label="Previous match">‹</button>
+                      <button type="button" class="pt-mini-btn" id="pt-search-next" title="Next (Enter)" aria-label="Next match">›</button>
+                      <button type="button" class="pt-mini-btn" id="pt-search-list-toggle" title="Toggle match list" aria-label="Match list">▾</button>
+                    </div>
+                    <button type="button" class="pt-mini-btn" id="pt-search-clear" title="Clear search" aria-label="Clear search" hidden>×</button>
+                  </div>
+                  <div id="pt-search-results" class="pt-search-results" hidden></div>
+                </div>
+
+                <canvas id="pt-canvas" tabindex="0" aria-label="Interactive Passive Skill Tree Canvas"></canvas>
+
+                <div class="pt-zoom-controls">
+                  <button type="button" class="secondary icon-btn" id="pt-zoom-in" title="Zoom In" aria-label="Zoom In">
+                    <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  </button>
+                  <button type="button" class="secondary icon-btn" id="pt-zoom-out" title="Zoom Out" aria-label="Zoom Out">
+                    <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="secondary icon-btn" id="pt-focus-alloc" title="Focus Active Build" aria-label="Focus Active Build">
+                    <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+                  </button>
+                  <button type="button" class="secondary icon-btn" id="pt-focus-start" title="Focus Class Start" aria-label="Focus Class Start">
+                    <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg>
+                  </button>
+                  <button type="button" class="secondary compact-btn" id="pt-zoom-fit" title="Fit Entire Tree">Fit</button>
+                  <button type="button" class="secondary compact-btn active" id="pt-minimap-toggle" title="Show/Hide Minimap">Minimap</button>
+                </div>
+
+                <div id="pt-hover-tip" class="pt-hover-tip" hidden></div>
+              </div>
+
+              <div class="pt-resizer" id="pt-resizer" role="separator" aria-orientation="vertical" aria-label="Adjust panel width" title="Drag width"></div>
+
+              <aside class="pt-inspector-col" id="pt-inspector-col" aria-label="Passive Tree Inspector">
+                <div class="pt-insp-tabs" id="pt-inspector-tabs" role="tablist">
+                  <button type="button" class="pt-insp-tab active" data-pt-insp="node">Node</button>
+                  <button type="button" class="pt-insp-tab" data-pt-insp="stats">Stat Summary</button>
+                  <button type="button" class="pt-insp-tab" data-pt-insp="compare">Diffs</button>
+                  <button type="button" class="pt-insp-tab" data-pt-insp="notes">Notes</button>
+                </div>
+                <div id="pt-inspector-body" class="pt-inspector-body"></div>
+                <div id="pt-notes-wrap" class="pt-notes-wrap" hidden>
+                  <div class="pt-notes-links">
+                    <button class="secondary compact-btn" id="planner-poe2db-tree" type="button">PoE2DB Tree ↗</button>
+                    <button class="secondary compact-btn" id="planner-open-tree" type="button" hidden>Open Build Tree ↗</button>
+                  </div>
+                  <div id="planner-ascendancy-visual" class="ascendancy-steps"></div>
+                  <label>Passive tree notes<textarea id="planner-passives" placeholder="Passive pathing notes..."></textarea></label>
+                  <label>Ascendancy notes (one per line)<textarea id="planner-ascendancy" placeholder="1. Node name..."></textarea></label>
+                </div>
+                <div id="pt-status-msg" class="pt-status-msg" role="status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-pane" id="planner-pane-acts">
+          <div class="panel build-panel">
+            <div class="panel-head"><h3>Campaign &amp; Endgame Guide</h3><span class="pill green" id="milestone-pct">0%</span></div>
+            <div class="filter-pills milestone-filters" id="milestone-filters">
+              <button type="button" class="filter-pill active" data-ms-filter="all">All</button>
+              <button type="button" class="filter-pill" data-ms-filter="acts">Act 1–3 Rewards</button>
+              <button type="button" class="filter-pill" data-ms-filter="endgame">Trials &amp; Endgame</button>
+              <button type="button" class="filter-pill" data-ms-filter="todo">Remaining</button>
+            </div>
+            <div id="planner-milestones" class="milestone-list"></div>
+          </div>
+        </div>
+
+        <div class="planner-pane" id="planner-pane-compare">
+          <div class="panel build-panel compare-panel">
+            <div class="panel-head">
+              <div><h3>In-Game Item ↔ Build Comparator</h3><p>Hover over an item in-game and press <b>Ctrl+C</b>; the system auto-detects its slot and compares it against your build's target item and stats.</p></div>
+              <div class="actions">
+                <button class="primary" id="compare-clipboard-item" type="button">Compare from Clipboard (Ctrl+C)</button>
+                <button class="secondary" id="compare-price-check" type="button">Open in Trade Overlay</button>
+              </div>
+            </div>
+            <label>Custom target stats (optional — uses active build + slot targets if left blank)
+              <input id="planner-target-stats" placeholder="e.g. maximum Life, Fire Resistance, Lightning Resistance, Movement Speed">
+            </label>
+            <div id="build-compare-result" class="compare-result">
+              <div class="empty"><small>No item compared yet. Press Ctrl+C in-game and click "Compare from Clipboard".</small></div>
+            </div>
+          </div>
+        </div>
+        <div id="planner-message" class="message"></div>
+      </section>
+
+      <section id="page-upgrade" class="page">
+        <div class="upg-shell" id="upg-shell">
+          <!-- A. Compact Context & View Bar -->
+          <div class="panel upg-ctx-bar">
+            <div class="upg-ctx-group">
+              <div class="upg-view-tabs" id="upg-breadcrumbs" role="tablist" aria-label="Workspace View">
+                <button type="button" class="upg-view-tab active" data-upg-crumb="overview">Equipment</button>
+                <button type="button" class="upg-view-tab" data-upg-crumb="search">Target &amp; Search</button>
+                <button type="button" class="upg-view-tab" data-upg-crumb="results" disabled>Results</button>
+              </div>
+              <div class="upg-ctx-sep" aria-hidden="true"></div>
+              <label class="upg-field">Target Build
+                <select id="upg-target-build" aria-label="Target Build"></select>
+              </label>
+              <label class="upg-field" id="upg-eq-set-wrap">Equipment Set
+                <select id="upg-eq-set" aria-label="Target Equipment Set"></select>
+              </label>
+              <label class="upg-field" id="upg-weapon-set-wrap">Weapon Set
+                <select id="upg-weapon-set" aria-label="Weapon Set"></select>
+              </label>
+              <label class="upg-field">League
+                <select id="upg-league" aria-label="Trade League"></select>
+              </label>
+            </div>
+            <div class="upg-ctx-group upg-ctx-secondary">
+              <button type="button" class="secondary compact-btn upg-gear-mgr-btn" id="upg-open-gear-mgr" title="Manage current equipment slots and character stats">
+                <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span>Current Gear</span>
+                <span id="upg-current-status" class="upg-status-pill">0/10</span>
+                <span id="upg-char-meta-summary" class="upg-char-summary">Missing character context</span>
+              </button>
+              <button type="button" class="secondary icon-btn" id="upg-toggle-insp" title="Show/hide right inspector panel" aria-label="Show or hide right inspector panel">
+                <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 9-3 3 3 3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- SCREEN 1: Equipment Overview (Entry Screen) -->
+          <section id="upg-screen-overview" class="panel upg-screen-overview" aria-label="Equipment Overview">
+            <div class="upg-ov-head">
+              <div>
+                <h2 class="upg-ov-title">Select Equipment Slot to Upgrade</h2>
+                <p id="upg-ov-sub" class="upg-ov-sub">Select a target build slot to view full target item details and run a Trade search.</p>
+              </div>
+              <div class="upg-ov-head-actions">
+                <button type="button" class="secondary compact-btn" id="upg-ov-open-cur-mgr">Manage Current Gear</button>
+              </div>
+            </div>
+            <div id="upg-overview-grid" class="upg-overview-scroll"></div>
+          </section>
+
+          <!-- SCREENS 2 & 3: Focused Target Search Workspace & Results Workspace -->
+          <div class="upg-workspace" id="upg-workspace" data-upg-screen="search" hidden>
+            <!-- Left Pane: Semantic Equipment Navigator -->
+            <aside class="panel upg-nav-col" id="upg-nav-col" aria-label="Equipment Navigator">
+              <div class="upg-pane-head">
+                <div class="upg-nav-head-meta">
+                  <span class="upg-pane-title">Equipment</span>
+                  <div class="upg-nav-legend" title="Green dot: Current item saved · Gold dot: Target build item">
+                    <span class="upg-dot-lbl"><i class="upg-dot is-cur"></i> Current</span>
+                    <span class="upg-dot-lbl"><i class="upg-dot is-tar"></i> Target</span>
+                  </div>
+                </div>
+                <button type="button" class="secondary icon-btn upg-collapse-btn" id="upg-toggle-nav" title="Collapse/expand slot panel" aria-label="Collapse or expand slot panel">
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+                </button>
+              </div>
+              <button type="button" class="upg-back-ov-btn" id="upg-back-overview">← All Equipment</button>
+              <div id="upg-nav-scroll" class="upg-nav-scroll"></div>
+            </aside>
+
+            <!-- Center Column: Adapts cleanly between Screen 2 (Target Search) and Screen 3 (Results Browser) -->
+            <main class="panel upg-center-col" aria-label="Upgrade Workspace">
+              <!-- SCREEN 2 BODY: Target Hero + Unified Search Configuration + Aligned Target Modifier Table -->
+              <div id="upg-search-stage" class="upg-search-stage">
+                <section id="upg-target-hero" class="upg-target-hero" aria-label="Selected Target Item Summary"></section>
+
+                <div class="upg-controls-block" id="upg-controls-card">
+                  <div class="upg-config-top-row">
+                    <div class="upg-scope-wrap">
+                      <span class="upg-mini-lbl">Scope</span>
+                      <div class="set-switcher upg-scope-switcher" id="upg-scope-tabs" role="group" aria-label="Search Scope"></div>
+                    </div>
+                    <label class="upg-intent-wrap">
+                      <span class="upg-mini-lbl">Search Intent</span>
+                      <select id="upg-intent-select" class="upg-compact-sel" aria-label="Search Intent">
+                        <option value="find_target">Find Target Item</option>
+                        <option value="match_target_mods">Match Target Stats</option>
+                        <option value="improve_current">Improve Current Item</option>
+                        <option value="find_craft_base">Find Craft Base</option>
+                        <option value="custom">Custom Search</option>
+                      </select>
+                    </label>
+                    <div class="upg-budget-wrap">
+                      <span class="upg-mini-lbl">Max Budget</span>
+                      <div class="upg-budget-input" title="Maximum Budget">
+                        <img id="upg-budget-orb" src="../assets/currency/exalted.png" alt="Exalted Orb" width="16" height="16">
+                        <input id="upg-budget-amount" type="number" min="0" step="1" placeholder="Unlimited">
+                        <select id="upg-budget-currency" aria-label="Budget Currency"></select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="upg-search-exec-row">
+                    <button type="button" class="primary compact-btn upg-find-btn" id="upg-run-search">
+                      <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <span id="upg-run-search-label">Search Item</span>
+                    </button>
+                    <button type="button" class="secondary compact-btn" id="upg-cancel-search" hidden>Cancel</button>
+                    <button type="button" class="secondary compact-btn" id="upg-back-to-results" hidden>Back to Results</button>
+                    <button type="button" class="secondary compact-btn" id="upg-toggle-advanced" aria-expanded="false" title="Server sort, iLvl, Corrupted, and technical query settings">
+                      <svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+                      <span>Advanced</span>
+                      <span id="upg-adv-badge" class="upg-adv-badge" hidden>0</span>
+                    </button>
+                    <button type="button" class="secondary icon-btn" id="upg-open-web-search" title="Open on Official PoE 2 Trade site" aria-label="Open on Official Trade site">
+                      <svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- Collapsible Advanced Configuration (keeps Server Sort & technical filters tidy) -->
+                  <div id="upg-advanced-drawer" class="upg-advanced-drawer" hidden>
+                    <div class="upg-adv-grid">
+                      <label class="upg-field">Server Sort (Trade API)
+                        <select id="upg-server-sort" aria-label="Trade Server Sort">
+                          <option value="auto">Smart Sort (Best Upgrade)</option>
+                          <option value="pdps_desc">Physical DPS (High → Low)</option>
+                          <option value="dps_desc">Total DPS (High → Low)</option>
+                          <option value="price_desc">Near Budget (Price Descending)</option>
+                          <option value="price_asc">Lowest Price</option>
+                          <option value="ar_desc">Armour (High → Low)</option>
+                          <option value="indexed_desc">Newest Listings</option>
+                        </select>
+                      </label>
+                      <label class="upg-field">Search Purpose
+                        <select id="upg-search-purpose" aria-label="Search Purpose">
+                          <option value="equip">Ready-to-Equip</option>
+                          <option value="craft">Craft Base</option>
+                        </select>
+                      </label>
+                      <label class="upg-field">Corrupted Status
+                        <select id="upg-hc-corrupted" aria-label="Corrupted Constraint">
+                          <option value="any">Any (Neutral)</option>
+                          <option value="false">Uncorrupted Only</option>
+                          <option value="true">Corrupted Only</option>
+                        </select>
+                      </label>
+                      <label class="upg-field">Min Item Level (iLvl)
+                        <input id="upg-hc-ilvl" type="number" min="1" max="100" placeholder="No limit">
+                      </label>
+                      <label class="upg-field">Max Level Req.
+                        <input id="upg-hc-reqlv" type="number" min="1" max="100" placeholder="No limit">
+                      </label>
+                      <label class="upg-field">Upgrade Goal
+                        <select id="upg-goal-select" aria-label="Upgrade Goal"></select>
+                      </label>
+                      <label class="upg-field" id="upg-custom-base-wrap" hidden>Custom BaseType
+                        <input id="upg-custom-basetype" type="text" placeholder="e.g. Balanced Longsword">
+                      </label>
+                    </div>
+                    <div id="upg-query-preview" class="upg-query-preview"></div>
+                  </div>
+                </div>
+
+                <!-- Aligned Semantic Target Stat Table & Added Metrics -->
+                <div class="upg-criteria-section">
+                  <div class="upg-criteria-head">
+                    <div class="upg-crit-title-wrap">
+                      <span class="upg-sec-label">Target Stats &amp; Criteria</span>
+                      <span id="upg-criteria-count" class="upg-crit-cnt"></span>
+                    </div>
+                    <div class="upg-prio-add-row">
+                      <select id="upg-add-prio-key" aria-label="Add Stat Criterion"></select>
+                      <button type="button" class="secondary mini-btn" id="upg-add-prio-btn" title="Add selected stat directly to search criteria">+ Add Stat</button>
+                      <button type="button" class="secondary mini-btn" id="upg-suggest-priorities" title="Add slot metric suggestions">Suggest</button>
+                      <button type="button" class="secondary mini-btn" id="upg-clear-mod-checks" title="Clear checked target modifier selections" hidden>Clear</button>
+                    </div>
+                  </div>
+                  <div id="upg-target-mod-list" class="upg-mod-table-wrap"></div>
+                  <div id="upg-priority-list" class="upg-added-metrics-wrap" hidden></div>
+                  <div class="upg-criteria-foot">
+                    <div id="upg-query-transparency" class="upg-query-transparency"></div>
+                    <button type="button" class="secondary mini-btn" id="upg-search-paste-cand">+ Test Candidate Text</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SCREEN 3 BODY: Consolidated Results Header + Filter Popover + Data-Dense Candidate Table -->
+              <div id="upg-results-stage" class="upg-results-stage" hidden>
+                <div id="upg-results-summary-bar" class="upg-results-summary-bar"></div>
+                <div class="upg-res-head">
+                  <div class="upg-res-nav-left">
+                    <div class="pt-insp-tabs" id="upg-results-tabs" role="tablist"></div>
+                    <span id="upg-results-interp" class="upg-res-meta-inline"></span>
+                  </div>
+                  <div class="upg-res-controls">
+                    <select id="upg-sort-select" aria-label="Sort Results" title="Re-sorts loaded candidates locally">
+                      <option value="default">Sort: Recommended</option>
+                      <option value="price">Price: Lowest</option>
+                      <option value="price_desc">Price: Highest</option>
+                      <option value="primary_metric">Main Stat / DPS ↓</option>
+                      <option value="target_match">Effective Target Match</option>
+                      <option value="fewest_tradeoffs">Fewest Tradeoffs / Risk</option>
+                      <option value="preference_score">Criteria Match (%)</option>
+                    </select>
+                    <div class="upg-popover-anchor">
+                      <button type="button" class="secondary mini-btn" id="upg-toggle-rfilters" aria-expanded="false">
+                        <span>Filters</span>
+                        <span id="upg-rfilter-badge" class="upg-adv-badge" hidden>0</span>
+                        <span>▾</span>
+                      </button>
+                      <div class="upg-popover-menu upg-rfilter-popover" id="upg-result-filters" hidden>
+                        <div class="upg-pop-section-title">Result Filters</div>
+                        <label><input type="checkbox" data-upg-rfilter="withinBudget"> Within Budget</label>
+                        <label><input type="checkbox" data-upg-rfilter="hardOnly"> Meets Requirements</label>
+                        <label><input type="checkbox" data-upg-rfilter="upgradesOnly"> Upgrades / Viable</label>
+                        <label><input type="checkbox" data-upg-rfilter="hideConflicts"> Hide Conflicts</label>
+                        <div class="upg-pop-divider"></div>
+                        <label class="upg-pop-srv-sort">Server Sort (New Search)
+                          <select id="upg-res-server-sort" class="upg-compact-sel" aria-label="Change Server Sort and Search">
+                            <option value="auto">Smart Server Sort</option>
+                            <option value="pdps_desc">Physical DPS ↓</option>
+                            <option value="dps_desc">Total DPS ↓</option>
+                            <option value="price_desc">Near Budget ↓</option>
+                            <option value="price_asc">Lowest Price ↑</option>
+                            <option value="ar_desc">Armour ↓</option>
+                            <option value="indexed_desc">Newest</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+                    <button type="button" class="secondary mini-btn" id="upg-open-paste-cand" title="Manually test a candidate item text you found">+ Test Candidate</button>
+                  </div>
+                </div>
+                <div id="upg-search-banner" class="upg-banner" hidden></div>
+                <div id="upg-results-list" class="upg-results-list"></div>
+              </div>
+            </main>
+
+            <!-- Right Pane: Contextual Item & Comparison Inspector -->
+            <aside class="panel upg-inspector-col" id="upg-inspector-col" aria-label="Item and Comparison Inspector">
+              <div id="upg-inspector" class="upg-inspector-body"></div>
+              <div id="upg-insp-footer" class="upg-insp-footer" hidden></div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- SCREEN 4 EXPANDED: Dedicated Detailed Comparison Workspace (Total Effects vs Modifier Sources) -->
+        <div id="upg-expanded-compare-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="upg-exp-cmp-title">
+          <div class="app-modal upg-exp-modal">
+            <div class="app-modal-head">
+              <div>
+                <h3 id="upg-exp-cmp-title">Detailed Triple Comparison</h3>
+                <small id="upg-exp-cmp-sub">Inspect total effective stat impacts and raw modifier sources side by side.</small>
+              </div>
+              <div class="upg-exp-head-right">
+                <div class="pt-insp-tabs" id="upg-exp-mode-tabs" role="tablist">
+                  <button type="button" class="pt-insp-tab active" data-upg-exp-mode="semantic">Total Impacts</button>
+                  <button type="button" class="pt-insp-tab" data-upg-exp-mode="sources">Modifier Sources</button>
+                </div>
+                <button type="button" class="secondary icon-btn" id="upg-exp-close" aria-label="Close">
+                  <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="upg-exp-body" class="upg-exp-body"></div>
+            <div id="upg-exp-footer" class="upg-exp-footer"></div>
+          </div>
+        </div>
+
+        <!-- Modal: Paste Raw Item Text -->
+        <div id="upg-paste-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="upg-paste-title">
+          <div class="app-modal is-compact">
+            <div class="app-modal-head">
+              <div><h3 id="upg-paste-title">Paste Item Text</h3></div>
+            </div>
+            <div class="import-tab-body">
+              <textarea id="upg-paste-textarea" placeholder="Paste item text copied via Ctrl+C in-game or from PoB2..." spellcheck="false" style="width:100%;min-height:170px;background:#0a0b0f;color:#eef0f4;border:1px solid #2e323d;border-radius:6px;padding:10px;font:12px/1.45 Consolas,monospace"></textarea>
+              <div id="upg-paste-err" class="message"></div>
+            </div>
+            <div class="app-modal-footer">
+              <button type="button" class="secondary compact-btn" id="upg-paste-cancel">Cancel</button>
+              <button type="button" class="primary compact-btn" id="upg-paste-confirm">Load Item</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: Current Equipment Snapshot Manager -->
+        <div id="upg-gear-mgr-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="upg-gm-title">
+          <div class="app-modal upg-gm-modal">
+            <div class="app-modal-head">
+              <div>
+                <h3 id="upg-gm-title">Current Gear Manager</h3>
+                <small>Paste, inspect, or save your currently equipped gear per slot as a snapshot. Kept separate from the target build.</small>
+              </div>
+              <button type="button" class="secondary icon-btn" id="upg-gm-close" aria-label="Close">
+                <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <div id="upg-gm-body" class="upg-gm-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-map" class="page">
+        <div class="intro"><div><h2>Map Intelligence &amp; Waystone Analyzer</h2><p>Analyze PoE 2 Waystones, evaluate build compatibility &amp; Atlas/Tablet effects, and compare endgame map runs.</p></div><span class="pill">MAP ANALYZER</span></div>
+        <div id="map-analyzer-root"></div>
+      </section>
+
+      <section id="page-economy" class="page">
+        <div class="eco-shell" id="eco-shell">
+          <div class="eco-top-strip panel" id="eco-top-strip"></div>
+          <nav class="lf-subnav" role="tablist" aria-label="Economy Hub Views">
+            <button type="button" class="lf-subtab active" data-eco-tab="market" role="tab">Market Explorer</button>
+            <button type="button" class="lf-subtab" data-eco-tab="watchlist" role="tab">Favorites &amp; Alerts</button>
+            <button type="button" class="lf-subtab" data-eco-tab="tools" role="tab">Converter &amp; Compare</button>
+            <button type="button" class="lf-subtab" data-eco-tab="integration" role="tab">Crafting Basket &amp; Filter</button>
+          </nav>
+          <div class="eco-pane active" id="eco-pane-market"></div>
+          <div class="eco-pane" id="eco-pane-watchlist"></div>
+          <div class="eco-pane" id="eco-pane-tools"></div>
+          <div class="eco-pane" id="eco-pane-integration"></div>
+        </div>
+      </section>
+
+      <section id="page-crafting" class="page">
+        <div class="craft-shell" id="craft-shell">
+          <header class="craft-hero" id="craft-item-hero"></header>
+          <nav class="lf-subnav" role="tablist" aria-label="Crafting Laboratory Views">
+            <button type="button" class="lf-subtab active" data-craft-tab="analysis" role="tab">Item Analysis</button>
+            <button type="button" class="lf-subtab" data-craft-tab="targets" role="tab">Target Modifiers</button>
+            <button type="button" class="lf-subtab" data-craft-tab="plans" role="tab">Crafting Plans</button>
+            <button type="button" class="lf-subtab" data-craft-tab="simulator" role="tab">Simulator</button>
+            <button type="button" class="lf-subtab" data-craft-tab="history" role="tab">History &amp; Materials</button>
+          </nav>
+          <div class="craft-pane active" id="craft-pane-analysis"></div>
+          <div class="craft-pane" id="craft-pane-targets"></div>
+          <div class="craft-pane" id="craft-pane-plans"></div>
+          <div class="craft-pane" id="craft-pane-simulator"></div>
+          <div class="craft-pane" id="craft-pane-history"></div>
+        </div>
+      </section>
+
+      <section id="page-atlas" class="page"></section>
+
+      <!-- Crafting Paste Item Modal -->
+      <div id="craft-paste-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="craft-paste-title">
+        <div class="app-modal lf-modal">
+          <div class="app-modal-head">
+            <div><span class="badge">Ctrl+C</span><h3 id="craft-paste-title">Import PoE 2 Item Text</h3></div>
+            <button type="button" class="modal-close-btn" id="craft-paste-close" aria-label="Close">×</button>
+          </div>
+          <div class="app-modal-body">
+            <textarea id="craft-paste-textarea" rows="10" placeholder="Hover an item in Path of Exile 2 (English client), press Ctrl+C, and paste here..." spellcheck="false" style="width:100%"></textarea>
+          </div>
+          <div class="app-modal-footer">
+            <button type="button" class="secondary compact-btn" id="craft-paste-clip-confirm">Load Clipboard &amp; Analyze</button>
+            <button type="button" class="primary compact-btn" id="craft-paste-confirm">Analyze Item</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crafting Manual Base Modal -->
+      <div id="craft-manual-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="craft-manual-title">
+        <div class="app-modal lf-modal">
+          <div class="app-modal-head">
+            <div><span class="badge">Base Builder</span><h3 id="craft-manual-title">Create Manual Base Item</h3></div>
+            <button type="button" class="modal-close-btn" id="craft-manual-close" aria-label="Close">×</button>
+          </div>
+          <div class="app-modal-body">
+            <div class="two">
+              <label>BaseType<input id="craft-man-base" value="Greatsword"></label>
+              <label>Item Class<select id="craft-man-class">
+                <option>Two Hand Swords</option><option>One Hand Swords</option><option>Two Hand Maces</option><option>One Hand Maces</option>
+                <option>Bows</option><option>Crossbows</option><option>Quarterstaves</option><option>Staves</option><option>Wands</option><option>Sceptres</option>
+                <option>Body Armours</option><option>Helmets</option><option>Gloves</option><option>Boots</option><option>Shields</option><option>Quivers</option><option>Foci</option>
+                <option>Rings</option><option>Amulets</option><option>Belts</option><option>Jewels</option>
+              </select></label>
+            </div>
+            <div class="two">
+              <label>Rarity<select id="craft-man-rarity"><option value="normal">Normal</option><option value="magic">Magic</option><option value="rare" selected>Rare</option></select></label>
+              <label>Item Level<input id="craft-man-ilvl" type="number" min="1" max="100" value="83"></label>
+            </div>
+          </div>
+          <div class="app-modal-footer">
+            <button type="button" class="primary compact-btn" id="craft-manual-confirm">Load Into Workbench</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="build-import-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="app-modal">
+      <div class="app-modal-head">
+        <div>
+          <h3 id="import-modal-title">Add / Import New Build</h3>
+          <small>Import from supported sources and inspect verified data before saving.</small>
+        </div>
+        <button type="button" class="secondary icon-btn" id="close-import-modal" aria-label="Close import modal">
+          <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="import-method-tabs" role="tablist" aria-label="Import methods">
+        <button type="button" class="import-method-tab active" data-import-tab="link">From Link</button>
+        <button type="button" class="import-method-tab" data-import-tab="code">PoB2 Code</button>
+        <button type="button" class="import-method-tab" data-import-tab="file">From File</button>
+        <button type="button" class="import-method-tab" data-import-tab="template">Preset Templates</button>
+      </div>
+
+      <div class="import-tab-body">
+        <div class="import-pane active" id="import-pane-link">
+          <label>Supported Link (pobb.in, Mobalytics, poe.ninja)
+            <div class="import-input-row">
+              <input id="import-url-input" placeholder="https://pobb.in/... or https://mobalytics.gg/poe-2/builds/...">
+              <button type="button" class="primary compact-btn" id="fetch-build-url">Fetch from Link</button>
+              <button type="button" class="secondary icon-btn" id="open-mobalytics" aria-label="Open link in browser" title="Open in Browser">
+                <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </button>
+            </div>
+          </label>
+          <div class="import-provider-hints">For the most complete gear &amp; passive import, a <b>pobb.in</b> link is recommended. <button type="button" class="link-inline-btn" id="open-poe2-ninja">poe.ninja Meta ↗</button></div>
+        </div>
+
+        <div class="import-pane" id="import-pane-code">
+          <label>PoB2 Share Code (eNrt...), XML, or JSON
+            <textarea id="build-import-content" placeholder="Paste PoB2 export code or XML data here..." spellcheck="false"></textarea>
+          </label>
+          <div class="actions left-actions">
+            <button type="button" class="primary compact-btn" id="parse-build-import">Parse &amp; Preview Code</button>
+          </div>
+        </div>
+
+        <div class="import-pane" id="import-pane-file">
+          <p class="import-file-hint">Supported file formats: <b>.build</b>, <b>.zip</b>, <b>.xml</b>, <b>.txt</b>, <b>.json</b></p>
+          <button type="button" class="primary compact-btn" id="import-build">Choose File (.build / .zip / .xml / .json)</button>
+        </div>
+
+        <div class="import-pane" id="import-pane-template">
+          <div class="import-template-list" id="import-template-list"></div>
+        </div>
+
+        <div id="import-message" class="message" role="status"></div>
+        <div id="import-blocked-guide" class="import-blocked-guide" hidden>
+          <p id="import-blocked-text"></p>
+          <div class="actions left-actions" style="margin-top:8px">
+            <button type="button" class="secondary compact-btn" id="import-open-external">Open on Mobalytics ↗</button>
+            <button type="button" class="primary compact-btn" id="import-paste-pob">Paste &amp; Parse PoB2 Code from Clipboard</button>
+          </div>
+        </div>
+        <div id="import-preview-card" class="import-preview-card" hidden></div>
+      </div>
+
+      <div class="app-modal-footer">
+        <button type="button" class="secondary compact-btn" id="import-cancel-btn">Cancel</button>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="secondary compact-btn" id="import-save-only-btn" disabled>Save to Library</button>
+          <button type="button" class="primary compact-btn" id="import-save-activate-btn" disabled>Save &amp; Set Active</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="build-delete-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="app-modal is-compact">
+      <div class="app-modal-head">
+        <div><h3 id="delete-modal-title">Delete Build</h3></div>
+      </div>
+      <div id="delete-modal-body" class="delete-modal-body"></div>
+      <div class="app-modal-footer">
+        <button type="button" class="secondary compact-btn" id="cancel-delete-build">Cancel</button>
+        <button type="button" class="danger compact-btn" id="confirm-delete-build">Delete Build</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gear-context-menu" class="gear-ctx-menu" hidden role="menu" aria-label="Equipment Slot Actions">
+    <button type="button" class="gear-ctx-item" data-ctx-action="edit">Edit / Change Item…</button>
+    <button type="button" class="gear-ctx-item" data-ctx-action="upgrade-rolls">Upgrade Stats (+15%)</button>
+    <button type="button" class="gear-ctx-item" data-ctx-action="paste-clipboard">Paste from Clipboard (Ctrl+C)</button>
+    <div class="gear-ctx-sep"></div>
+    <button type="button" class="gear-ctx-item" data-ctx-action="trade-overlay">Search in Trade Overlay</button>
+    <button type="button" class="gear-ctx-item" data-ctx-action="find-upgrades">Find Upgrades</button>
+    <button type="button" class="gear-ctx-item is-danger" data-ctx-action="clear">Clear Slot</button>
+  </div>
+
+  <div id="gear-editor-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="gear-ed-title">
+    <div class="app-modal gear-editor-modal">
+      <div class="app-modal-head">
+        <div>
+          <span class="gear-ed-kicker" id="gear-ed-slot-kicker">SLOT · ACTIVE SET</span>
+          <h3 id="gear-ed-title">Edit / Change Equipment</h3>
+        </div>
+        <div class="gear-ed-head-actions">
+          <button type="button" class="secondary compact-btn" id="gear-ed-paste-btn">Paste Item (Ctrl+C)</button>
+          <button type="button" class="modal-close-btn" id="gear-ed-close" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="gear-ed-body">
+        <div class="gear-ed-catalogue-col">
+          <div class="gear-ed-col-head">
+            <strong>Choose BaseType or Unique</strong>
+            <div class="filter-pills" id="gear-ed-rarity-tabs">
+              <button type="button" class="filter-pill active" data-ed-filter="all">All</button>
+              <button type="button" class="filter-pill" data-ed-filter="base">Bases</button>
+              <button type="button" class="filter-pill" data-ed-filter="unique">Uniques</button>
+            </div>
+          </div>
+          <input id="gear-ed-search" type="search" placeholder="Search weapons, armour, rings, uniques...">
+          <label class="gear-ed-keep-check">
+            <input type="checkbox" id="gear-ed-keep-stats" checked>
+            <span>Keep current item stats when switching base</span>
+          </label>
+          <div id="gear-ed-catalogue-list" class="gear-ed-catalogue-list"></div>
+        </div>
+        <div class="gear-ed-form-col">
+          <div class="gear-ed-preview-card" id="gear-ed-preview-card"></div>
+          <div class="gear-ed-fields-grid">
+            <label>BaseType<input id="gear-ed-base" type="text" placeholder="e.g. Expert Greatsword"></label>
+            <label>Item Name (Unique / Rare)<input id="gear-ed-name" type="text" placeholder="Optional for Rare, required for Unique"></label>
+            <label>Rarity
+              <select id="gear-ed-rarity">
+                <option value="rare">Rare</option>
+                <option value="unique">Unique</option>
+                <option value="magic">Magic</option>
+                <option value="normal">Normal</option>
+              </select>
+            </label>
+            <label>Item Level<input id="gear-ed-ilvl" type="number" min="0" max="100" value="82"></label>
+            <label>Quality %<input id="gear-ed-quality" type="number" min="0" max="30" value="20"></label>
+            <label class="gear-ed-corrupt-check"><input type="checkbox" id="gear-ed-corrupted"><span>Corrupted</span></label>
+          </div>
+          <div class="gear-ed-upgrader-bar">
+            <span>Upgrade Stat Rolls:</span>
+            <button type="button" class="secondary compact-btn" data-scale-mods="-10">-10%</button>
+            <button type="button" class="secondary compact-btn" data-scale-mods="10">+10%</button>
+            <button type="button" class="secondary compact-btn" data-scale-mods="20">+20%</button>
+            <button type="button" class="secondary compact-btn" data-scale-mods="35">+35%</button>
+          </div>
+          <div class="gear-ed-stat-finder">
+            <div class="gear-ed-sf-head">
+              <strong>Add PoE 2 Stat Filter</strong>
+              <div class="filter-pills" id="gear-ed-stat-kind-tabs">
+                <button type="button" class="filter-pill active" data-stat-kind="all">All</button>
+                <button type="button" class="filter-pill" data-stat-kind="explicit">Explicit</button>
+                <button type="button" class="filter-pill" data-stat-kind="implicit">Implicit</button>
+                <button type="button" class="filter-pill" data-stat-kind="augment">Augment</button>
+              </div>
+            </div>
+            <input id="gear-ed-stat-search" type="search" placeholder="Search PoE 2 stats (e.g. maximum life, fire resistance, attack speed, melee skills)...">
+            <div id="gear-ed-stat-results" class="gear-ed-stat-results"></div>
+          </div>
+          <div class="gear-ed-quick-mods" id="gear-ed-quick-mods"></div>
+          <div class="gear-ed-mods-box">
+            <div class="gear-ed-mods-head"><strong>Applied Modifiers</strong><small id="gear-ed-mods-count">0</small></div>
+            <div id="gear-ed-mods-list" class="gear-ed-mods-list"></div>
+          </div>
+          <details class="gear-ed-raw-details">
+            <summary>Edit Raw Modifier Lines</summary>
+            <div class="gear-ed-raw-grid">
+              <label>Explicit Modifiers (one per line)<textarea id="gear-ed-explicits" spellcheck="false" rows="4" placeholder="+120 to maximum Life&#10;35% to Fire Resistance"></textarea></label>
+              <div class="gear-ed-sub-areas">
+                <label>Implicits (one per line)<textarea id="gear-ed-implicits" spellcheck="false" rows="2" placeholder="Optional implicit modifiers"></textarea></label>
+                <label>Runes / Soul Cores (one per line)<textarea id="gear-ed-augments" spellcheck="false" rows="2" placeholder="e.g. Iron Rune"></textarea></label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="app-modal-footer">
+        <span class="gear-ed-status" id="gear-ed-status"></span>
+        <button type="button" class="secondary compact-btn" id="gear-ed-cancel">Cancel</button>
+        <button type="button" class="primary compact-btn" id="gear-ed-save">Apply to Build</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="updater-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="updater-modal-title">
+    <div class="app-modal updater-modal no-i18n">
+      <div class="updater-modal-head">
+        <div class="updater-brand-row">
+          <img class="updater-brand-logo" src="../assets/app-logo.png" alt="PoE 2 Companion">
+          <div>
+            <div class="updater-eyebrow" id="updater-eyebrow">APPLICATION UPDATE · CONQUERORS</div>
+            <h3 id="updater-modal-title">PoE 2 Companion Updater</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="updater-modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="updater-modal-body">
+        <div class="updater-ver-strip">
+          <div class="updater-ver-box">
+            <span id="updater-lbl-current">CURRENT</span>
+            <strong id="updater-ver-current">v0.8.13</strong>
+          </div>
+          <span class="updater-ver-arrow">→</span>
+          <div class="updater-ver-box is-target">
+            <span id="updater-lbl-target">TARGET</span>
+            <strong id="updater-ver-target">—</strong>
+          </div>
+          <span class="updater-status-pill" id="updater-status-pill">Idle</span>
+        </div>
+
+        <div class="updater-stepper" id="updater-stepper">
+          <div class="updater-step" data-step="check"><span class="updater-step-num">1</span><span class="updater-step-lbl" id="updater-step-1">Check</span></div>
+          <div class="updater-step-line"></div>
+          <div class="updater-step" data-step="download"><span class="updater-step-num">2</span><span class="updater-step-lbl" id="updater-step-2">Download</span></div>
+          <div class="updater-step-line"></div>
+          <div class="updater-step" data-step="install"><span class="updater-step-num">3</span><span class="updater-step-lbl" id="updater-step-3">Silent Apply</span></div>
+        </div>
+
+        <div class="updater-hero-card" id="updater-hero-card">
+          <div class="updater-hero-title" id="updater-hero-title">Checking for updates…</div>
+          <div class="updater-hero-desc" id="updater-hero-desc">Contacting GitHub Releases…</div>
+          <div class="updater-progress-wrap" id="updater-progress-wrap" hidden>
+            <div class="updater-progress-track">
+              <div class="updater-progress-fill" id="updater-progress-fill" style="width:0%"></div>
+            </div>
+            <div class="updater-progress-meta">
+              <span id="updater-progress-pct">0%</span>
+              <span id="updater-progress-bytes"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="updater-notes-wrap" id="updater-notes-wrap" hidden>
+          <div class="updater-notes-head" id="updater-notes-head">Release Highlights</div>
+          <ul class="updater-notes-list" id="updater-notes-list"></ul>
+        </div>
+      </div>
+      <div class="app-modal-footer updater-modal-footer">
+        <div class="updater-silent-hint" id="updater-silent-hint">In-place silent update · no Setup wizard</div>
+        <div class="updater-footer-btns">
+          <button type="button" class="secondary compact-btn" id="updater-modal-later">Minimize</button>
+          <button type="button" class="secondary compact-btn" id="updater-modal-check">Check Again</button>
+          <button type="button" class="secondary compact-btn" id="updater-modal-github" hidden>GitHub Releases ↗</button>
+          <button type="button" class="primary compact-btn" id="updater-modal-download" hidden>Download Update</button>
+          <button type="button" class="primary compact-btn updater-install-cta" id="updater-modal-install" hidden>Update &amp; Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="whats-new-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
+    <div class="app-modal whats-new-modal">
+      <div class="app-modal-head">
+        <div>
+          <span class="whats-new-badge" id="whats-new-badge">v0.8.13</span>
+          <h3 id="whats-new-title">What's New</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="whats-new-close" aria-label="Close">×</button>
+      </div>
+      <div id="whats-new-body" class="whats-new-body no-i18n"></div>
+      <div class="app-modal-footer">
+        <button type="button" class="primary compact-btn" id="whats-new-ok">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-tooltip" class="app-tooltip" role="tooltip" hidden></div>
+  <script src="i18n.js"></script>
+  <script src="item-presentation.js"></script>
+  <script src="gear-editor.js"></script>
+  <script src="release-notes.js"></script>
+  <script src="updater-model.js"></script>
+  <script src="passive-tree-data.js"></script>
+  <script src="passive-tree-engine.js"></script>
+  <script src="passive-tree-parser.js"></script>
+  <script src="passive-tree-renderer.js"></script>
+  <script src="passive-tree-ui.js"></script>
+  <script src="upgrade-context.js"></script>
+  <script src="upgrade-comparison.js"></script>
+  <script src="upgrade-compatibility.js"></script>
+  <script src="upgrade-query-builder.js"></script>
+  <script src="upgrade-ranking.js"></script>
+  <script src="upgrade-finder-ui.js"></script>
+  <script src="waystone-data.js"></script>
+  <script src="waystone-modifier-registry.js"></script>
+  <script src="waystone-parser.js"></script>
+  <script src="waystone-reward-engine.js"></script>
+  <script src="waystone-difficulty-engine.js"></script>
+  <script src="waystone-synergy-engine.js"></script>
+  <script src="waystone-build-compatibility.js"></script>
+  <script src="waystone-scoring.js"></script>
+  <script src="waystone-context.js"></script>
+  <script src="waystone-presentation.js"></script>
+  <script src="waystone-storage.js"></script>
+  <script src="waystone-ui.js"></script>
+  <script src="build-compare.js"></script>
+  <script src="filter-engine.js"></script>
+  <script src="filter-ui.js"></script>
+  <script src="crafting-data.js"></script>
+  <script src="crafting-core.js"></script>
+  <script src="crafting-calc.js"></script>
+  <script src="crafting-ui.js"></script>
+  <script src="economy-market-registry.js"></script>
+  <script src="economy-price-engine.js"></script>
+  <script src="economy-charts.js"></script>
+  <script src="economy-ui.js"></script>
+  <script src="atlas-tree-raw-1_0.js"></script>
+  <script src="atlas-dataset.js"></script>
+  <script src="atlas-tree-engine.js"></script>
+  <script src="atlas-storage.js"></script>
+  <script src="atlas-castles-service.js"></script>
+  <script src="atlas-tablet-engine.js"></script>
+  <script src="atlas-effect-engine.js"></script>
+  <script src="atlas-tree-renderer.js"></script>
+  <script src="atlas-ui.js"></script>
+  <script src="planner-stats.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

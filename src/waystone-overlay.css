@@ -1,0 +1,179 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #e8e6e0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.wo-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 17, 23, 0.96);
+  border: 1px solid rgba(216, 178, 106, 0.36);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.wo-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: rgba(24, 27, 36, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-app-region: drag;
+}
+
+.wo-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d8b26a;
+}
+
+.wo-diamond {
+  width: 8px;
+  height: 8px;
+  background: #d8b26a;
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+.wo-top-actions { -webkit-app-region: no-drag; }
+
+.wo-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #b7bcc8;
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wo-close:hover { background: rgba(220, 68, 68, 0.22); color: #fff; }
+
+.wo-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wo-header-card {
+  background: rgba(25, 29, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.wo-header-card h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #f3e4c2;
+}
+
+.wo-subtitle {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: #a6adbd;
+}
+
+.wo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wo-pill {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.07);
+  color: #d6dbe6;
+}
+.wo-pill.gold { background: rgba(216, 178, 106, 0.18); color: #eed08d; }
+.wo-pill.danger { background: rgba(224, 72, 72, 0.22); color: #ff9c9c; }
+.wo-pill.warn { background: rgba(235, 168, 52, 0.2); color: #ffd085; }
+.wo-pill.purple { background: rgba(164, 104, 232, 0.2); color: #dcb7ff; }
+
+.wo-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wo-kpi {
+  background: rgba(22, 25, 34, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  padding: 7px 8px;
+}
+.wo-kpi span { display: block; font-size: 10px; text-transform: uppercase; color: #9199aa; letter-spacing: 0.03em; }
+.wo-kpi strong { display: block; font-size: 15px; margin-top: 2px; color: #edf0f6; }
+
+.tone-positive strong { color: #6ee7a8; }
+.tone-gold strong { color: #f0ca7d; }
+.tone-moderate strong { color: #f4be6b; }
+.tone-high strong, .tone-critical strong { color: #ff8c8c; }
+
+.wo-verdict {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 178, 106, 0.28);
+  background: rgba(30, 33, 43, 0.85);
+}
+.wo-verdict.tone-danger { border-color: rgba(229, 83, 83, 0.45); background: rgba(58, 22, 26, 0.45); }
+.wo-verdict.tone-positive { border-color: rgba(74, 200, 130, 0.45); background: rgba(20, 48, 34, 0.45); }
+.wo-verdict strong { display: block; font-size: 13px; margin-bottom: 3px; }
+.wo-verdict p { margin: 0; font-size: 12px; color: #cbd1dd; line-height: 1.35; }
+
+.wo-risk-box {
+  background: rgba(22, 25, 33, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.wo-risk-box h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; color: #a7b0c2; letter-spacing: 0.04em; }
+.wo-risk-box ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #dde1eb; }
+
+.wo-footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(20, 23, 30, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wo-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1b202b;
+  color: #e6e8ef;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wo-btn.primary {
+  background: linear-gradient(180deg, #dfc07b, #c59b49);
+  border-color: #e5ca8c;
+  color: #15120b;
+}
+.wo-btn:hover { filter: brightness(1.08); }
+
+.wo-empty { text-align: center; padding: 28px 14px; color: #9da6b8; }

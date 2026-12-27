@@ -1,0 +1,3327 @@
+# ALPER | Craft Hunter | V3.7 Compact
+# Path of Exile 2 | V2 base lists | Conquerors of Wraeclast
+# Endgame. First matching block wins. Revised palette and priority rules; original base groups retained
+# Includes base groups adapted from NeverSink PoE2 1.0.1a (MIT).
+# https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2
+# MIT License
+# 
+# Copyright (c) 2026 NeverSink
+# 
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+# 
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+# --- 01 | Currency. All named orbs visible at one unit ---
+
+Show # Mirror
+    BaseType == "Mirror of Kalandra"
+    SetFontSize 45
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 255 242 173 255
+    PlayAlertSound 6 300
+    PlayEffect Red
+    MinimapIcon 0 Red Star
+
+Show # Divine
+    BaseType == "Divine Orb"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 1 280
+    PlayEffect Red
+    MinimapIcon 0 Red Diamond
+
+Show # lock
+    BaseType == "Hinekora's Lock"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 255 242 173 255
+    PlayAlertSound 6 275
+    PlayEffect Red
+    MinimapIcon 0 Red Star
+
+Show # Perfect and high crafts
+    BaseType == "Perfect Chaos Orb" "Perfect Exalted Orb" "Fracturing Orb" "Perfect Jeweller's Orb" "Perfect Regal Orb" "Perfect Orb of Augmentation" "Perfect Orb of Transmutation" "Architect's Orb" "Orb of Extraction"
+    SetFontSize 39
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 12 195
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Greater Exalted priority
+    BaseType == "Greater Exalted Orb"
+    SetFontSize 42
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 5 155
+    PlayEffect Red Temp
+    MinimapIcon 2 Red Circle
+
+Show # Premium currency
+    BaseType == "Greater Chaos Orb" "Orb of Annulment" "Greater Jeweller's Orb" "Kamasa's Orb of Sacrifice" "Kopec's Orb of Sacrifice" "Vaal Cultivation Orb" "Yaomac's Orb of Sacrifice" "Yugul's Orb of Sacrifice"
+    SetFontSize 35
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 5 105
+    PlayEffect Red Temp
+    MinimapIcon 2 Red Circle
+
+Show # Chaos
+    BaseType == "Chaos Orb"
+    SetFontSize 36
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 2 100
+    MinimapIcon 2 Red Circle
+
+Show # Farm currency
+    BaseType == "Exalted Orb" "Greater Regal Orb" "Regal Orb"
+    SetFontSize 42
+    SetTextColor 255 240 184 255
+    SetBackgroundColor 28 19 9 185
+    SetBorderColor 255 204 90 255
+    PlayAlertSound 9 140
+
+Show # Other farm orbs
+    BaseType == "Vaal Orb" "Orb of Chance" "Orb of Alchemy" "Artificer's Orb" "Lesser Jeweller's Orb"
+    SetFontSize 38
+    SetTextColor 255 233 170 255
+    SetBackgroundColor 28 19 9 200
+    SetBorderColor 255 199 80 255
+    PlayAlertSound 9 85
+
+Show # Basic orbs
+    BaseType == "Greater Orb of Augmentation" "Orb of Augmentation" "Greater Orb of Transmutation" "Orb of Transmutation"
+    SetFontSize 34
+    SetTextColor 255 233 170 255
+    SetBackgroundColor 28 19 9 200
+    SetBorderColor 255 199 80 255
+    PlayAlertSound 9 50
+
+Show # unknown orb
+    Class == "Stackable Currency"
+    BaseType "Orb"
+    SetFontSize 35
+    SetTextColor 255 233 170 255
+    SetBackgroundColor 28 19 9 200
+    SetBorderColor 255 199 80 255
+    PlayAlertSound 9 50
+
+Show # orbJackpot
+    BaseType == "Vaal Catalysing Infuser"
+    SetFontSize 37
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 12 160
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # orbGold
+    BaseType == "Vaal Blacksmith's Infuser" "Crystallised Corruption" "Core Destabiliser"
+    SetFontSize 37
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 155 20 40 255
+    SetBorderColor 254 137 131 255
+    PlayAlertSound 12 160
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+# --- 02 | Protected and unique drops. Colour signals a candidate base, not a price ---
+
+Show # quest
+    Class == "Quest Items" "Instance Local Items"
+    SetFontSize 35
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 24 54 76 255
+    SetBorderColor 178 222 255 255
+    PlayAlertSound 3 120
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Pentagon
+
+Show # keys
+    BaseType == "Bronze Key" "Gold Key" "Silver Key"
+    SetFontSize 35
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 24 54 76 255
+    SetBorderColor 178 222 255 255
+    PlayAlertSound 3 120
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Pentagon
+
+# --- Craft picks | inverse Divine palette | fixed list 2026-12-24 ---
+
+Show # Light
+    BaseType == "Omen of Light"
+    SetFontSize 44
+    SetTextColor 155 20 40 255
+    SetBackgroundColor 255 255 255 255
+    SetBorderColor 155 20 40 255
+    PlayAlertSound 13 275
+    PlayEffect White
+    MinimapIcon 0 Red Star
+
+# --- V3.5 | Craft market tiers, 24 Dec 2026 ---
+
+Show # Craft35 Abyss stack 3 x3 1
+    BaseType == "Gnawed Collarbone"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 121 44 56 255
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Abyss stack 3 x5 1
+    BaseType == "Preserved Rib"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 121 44 56 255
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Abyss stack 3 x6 1
+    BaseType == "Gnawed Jawbone"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 121 44 56 255
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Abyss stack 3 x7 1
+    BaseType == "Gnawed Rib"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 121 44 56 255
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Catalyst stack 3 x2 1
+    BaseType == "Refined Chayula's Catalyst" "Refined Sibilant Catalyst" "Refined Tul's Catalyst" "Sibilant Catalyst" "Xoph's Catalyst"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x3 1
+    BaseType == "Esh's Catalyst" "Refined Carapace Catalyst"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x4 1
+    BaseType == "Chayula's Catalyst" "Tul's Catalyst"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x5 1
+    BaseType == "Necrotic Catalyst"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x6 1
+    BaseType == "Flesh Catalyst" "Refined Skittering Catalyst" "Skittering Catalyst" "Uul-Netol's Catalyst"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x7 1
+    BaseType == "Adaptive Catalyst"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x9 1
+    BaseType == "Refined Neural Catalyst"
+    StackSize >= 9
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst stack 3 x10 1
+    BaseType == "Refined Flesh Catalyst" "Refined Uul-Netol's Catalyst"
+    StackSize >= 10
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Essence stack 3 x2 1
+    BaseType == "Essence of Insanity" "Essence of Opulence" "Essence of the Breach" "Greater Essence of Opulence" "Perfect Essence of Battle"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x3 1
+    BaseType == "Perfect Essence of Haste" "Perfect Essence of Opulence"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x4 1
+    BaseType == "Essence of the Abyss" "Essence of the Body" "Greater Essence of Haste" "Lesser Essence of Abrasion" "Perfect Essence of Enhancement" "Perfect Essence of Grounding"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x5 1
+    BaseType == "Essence of Delirium"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x6 1
+    BaseType == "Essence of Ruin" "Greater Essence of Ruin" "Lesser Essence of Opulence"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x7 1
+    BaseType == "Perfect Essence of Abrasion" "Perfect Essence of Command"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence stack 3 x8 1
+    BaseType == "Perfect Essence of Seeking"
+    StackSize >= 8
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Expedition stack 3 x2 1
+    BaseType == "Blazing Flux" "Carved Mischief" "Chilling Flux" "Thaumaturgic Flux (Level 20)"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 102 67 42 255
+    SetBorderColor 239 181 124 255
+    PlayAlertSound 7 165
+    PlayEffect White Temp
+    MinimapIcon 1 Brown Diamond
+
+Show # Craft35 Expedition stack 3 x3 1
+    BaseType == "Crackling Flux" "Vorana's Saga"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 102 67 42 255
+    SetBorderColor 239 181 124 255
+    PlayAlertSound 7 165
+    PlayEffect White Temp
+    MinimapIcon 1 Brown Diamond
+
+Show # Craft35 Forgemark stack 3 x2 1
+    BaseType == "Sanguar Oil"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 113 52 78 255
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 165
+    PlayEffect White Temp
+    MinimapIcon 1 Pink Diamond
+
+Show # Craft35 Forgemark stack 3 x4 1
+    BaseType == "Bloodvial of Rithva"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 113 52 78 255
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 165
+    PlayEffect White Temp
+    MinimapIcon 1 Pink Diamond
+
+Show # Craft35 Forgemark stack 3 x6 1
+    BaseType == "Vermilion Gold"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 113 52 78 255
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 165
+    PlayEffect White Temp
+    MinimapIcon 1 Pink Diamond
+
+Show # Craft35 Forgemark stack 3 x7 1
+    BaseType == "Sanguar Resin"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 113 52 78 255
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 165
+    PlayEffect White Temp
+    MinimapIcon 1 Pink Diamond
+
+Show # Craft35 Idol stack 3 x2 1
+    BaseType == "Idol of Egrin" "Idol of Greust" "Idol of the Sycophant"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol stack 3 x3 1
+    BaseType == "Hawk Idol" "Idol of Thruldana" "Idol of the Martyr"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol stack 3 x4 1
+    BaseType == "Idol of Kraityn" "Ox Idol" "Panther Idol" "Primate Idol"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol stack 3 x5 1
+    BaseType == "Idol of Alira"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol stack 3 x7 1
+    BaseType == "Bear Idol"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol stack 3 x8 1
+    BaseType == "Snake Idol"
+    StackSize >= 8
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Liquid stack 3 x2 1
+    BaseType == "Ancient Concentrated Liquid Suffering" "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy" "Liquid Disgust"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 83 41 107 255
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Craft35 Liquid stack 3 x3 1
+    BaseType == "Ancient Concentrated Liquid Fear" "Potent Liquid Melancholy"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 83 41 107 255
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Craft35 Liquid stack 3 x4 1
+    BaseType == "Ancient Liquid Despair"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 83 41 107 255
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Craft35 Liquid stack 3 x7 1
+    BaseType == "Liquid Envy" "Liquid Paranoia"
+    StackSize >= 7
+    SetFontSize 39
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 83 41 107 255
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Craft35 Omen stack 3 x2 1
+    BaseType == "Omen of Amelioration" "Omen of Catalysing Exaltation"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen stack 3 x3 1
+    BaseType == "Omen of Putrefaction" "Omen of Sinistral Exaltation"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen stack 3 x4 1
+    BaseType == "Omen of the Ancients" "Omen of the Blackblooded"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen stack 3 x5 1
+    BaseType == "Omen of Dextral Exaltation"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen stack 3 x6 1
+    BaseType == "Omen of Bartering"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen stack 3 x8 1
+    BaseType == "Omen of Greater Exaltation" "Omen of Resurgence"
+    StackSize >= 8
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Runeforging stack 3 x2 1
+    BaseType == "Olroth's Crest of the Sun" "The Runebinder's Alloy" "Warding Starlit Ore"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Runeforging stack 3 x3 1
+    BaseType == "Expansive Alloy" "Liquid Verisium" "Runic Alloy"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Runeforging stack 3 x4 1
+    BaseType == "Adaptive Alloy" "Uhtred's Crest of the Chalice"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Runeforging stack 3 x5 1
+    BaseType == "Mystic Alloy" "Protective Alloy" "Swift Alloy"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Runeforging stack 3 x6 1
+    BaseType == "Cyclonic Alloy" "Prismatic Alloy"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Soul Core stack 3 x2 1
+    BaseType == "Jiquani's Soul Core of Snares" "Soul Core of Atmohua" "Soul Core of Puhuarte" "Soul Core of Ticaba" "Soul Core of Zalatl" "Soul Core of Zantipi" "Xopec's Soul Core of Power"
+    StackSize >= 2
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core stack 3 x3 1
+    BaseType == "Atziri's Soul Core of Inoculation" "Estazunti's Soul Core of Convalescence" "Guatelitzi's Soul Core of Endurance" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Rippling" "Jiquani's Soul Core of Squalls" "Soul Core of Cholotl" "Soul Core of Opiloti" "Soul Core of Topotante" "Soul Core of Tzamoto" "Soul Core of Xopec"
+    StackSize >= 3
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core stack 3 x4 1
+    BaseType == "Atmohua's Soul Core of Retreat" "Hayoxi's Soul Core of Heatproofing"
+    StackSize >= 4
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core stack 3 x5 1
+    BaseType == "Tacati's Soul Core of Affliction"
+    StackSize >= 5
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core stack 3 x6 1
+    BaseType == "Citaqualotl's Soul Core of Foulness" "Topotante's Soul Core of Dampening"
+    StackSize >= 6
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core stack 3 x9 1
+    BaseType == "Zalatl's Soul Core of Insulation"
+    StackSize >= 9
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Abyss stack 2 x2 1
+    BaseType == "Gnawed Jawbone" "Gnawed Rib" "Preserved Rib"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 56 25 30 220
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Abyss stack 2 x4 1
+    BaseType == "Preserved Jawbone"
+    StackSize >= 4
+    SetFontSize 34
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 56 25 30 220
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Catalyst stack 2 x2 1
+    BaseType == "Adaptive Catalyst" "Flesh Catalyst" "Necrotic Catalyst" "Refined Skittering Catalyst" "Skittering Catalyst" "Uul-Netol's Catalyst"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 37 53 15 220
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Catalyst stack 2 x3 1
+    BaseType == "Carapace Catalyst" "Neural Catalyst" "Refined Adaptive Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Uul-Netol's Catalyst"
+    StackSize >= 3
+    SetFontSize 34
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 37 53 15 220
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x2 1
+    BaseType == "Essence of Delirium" "Essence of Ruin" "Greater Essence of Ruin" "Lesser Essence of Opulence" "Perfect Essence of Abrasion" "Perfect Essence of Command" "Perfect Essence of Seeking"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x3 1
+    BaseType == "Greater Essence of Abrasion" "Perfect Essence of the Infinite"
+    StackSize >= 3
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x4 1
+    BaseType == "Perfect Essence of Ice" "Perfect Essence of the Mind"
+    StackSize >= 4
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x5 1
+    BaseType == "Greater Essence of Insulation" "Greater Essence of Thawing" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Sorcery"
+    StackSize >= 5
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x6 1
+    BaseType == "Greater Essence of Command" "Greater Essence of Grounding"
+    StackSize >= 6
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x8 1
+    BaseType == "Greater Essence of Enhancement"
+    StackSize >= 8
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence stack 2 x9 1
+    BaseType == "Greater Essence of Seeking"
+    StackSize >= 9
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Forgemark stack 2 x2 1
+    BaseType == "Sanguar Resin" "Vermilion Gold"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Forgemark stack 2 x5 1
+    BaseType == "Sanguar Thread"
+    StackSize >= 5
+    SetFontSize 34
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Forgemark stack 2 x8 1
+    BaseType == "Scarlet Hide"
+    StackSize >= 8
+    SetFontSize 34
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Forgemark stack 2 x9 1
+    BaseType == "Crimson Iron"
+    StackSize >= 9
+    SetFontSize 34
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Idol stack 2 x2 1
+    BaseType == "Bear Idol" "Idol of Alira" "Snake Idol"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 220
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Idol stack 2 x3 1
+    BaseType == "Boar Idol"
+    StackSize >= 3
+    SetFontSize 34
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 220
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Idol stack 2 x6 1
+    BaseType == "Owl Idol"
+    StackSize >= 6
+    SetFontSize 34
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 220
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Liquid stack 2 x2 1
+    BaseType == "Liquid Envy" "Liquid Paranoia"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 220
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Liquid stack 2 x5 1
+    BaseType == "Diluted Liquid Greed"
+    StackSize >= 5
+    SetFontSize 34
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 220
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Liquid stack 2 x8 1
+    BaseType == "Diluted Liquid Guilt"
+    StackSize >= 8
+    SetFontSize 34
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 220
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Omen stack 2 x2 1
+    BaseType == "Omen of Bartering" "Omen of Dextral Exaltation" "Omen of Greater Exaltation" "Omen of Resurgence"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 220
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Omen stack 2 x8 1
+    BaseType == "Omen of Gambling"
+    StackSize >= 8
+    SetFontSize 34
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 220
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Omen stack 2 x10 1
+    BaseType == "Omen of the Liege" "Omen of the Sovereign"
+    StackSize >= 10
+    SetFontSize 34
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 220
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Runeforging stack 2 x2 1
+    BaseType == "Cyclonic Alloy" "Mystic Alloy" "Prismatic Alloy" "Protective Alloy" "Swift Alloy"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 220
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Runeforging stack 2 x7 1
+    BaseType == "Exceptional Verisium" "Vorana's Crest of the Scythe"
+    StackSize >= 7
+    SetFontSize 34
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 220
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Soul Core stack 2 x2 1
+    BaseType == "Citaqualotl's Soul Core of Foulness" "Tacati's Soul Core of Affliction" "Topotante's Soul Core of Dampening"
+    StackSize >= 2
+    SetFontSize 34
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 17 49 40 220
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Soul Core stack 2 x3 1
+    BaseType == "Xipocado's Soul Core of Dominion" "Zalatl's Soul Core of Insulation"
+    StackSize >= 3
+    SetFontSize 34
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 17 49 40 220
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Runeforging Verisium rich stack
+    BaseType == "Verisium"
+    StackSize >= 400
+    SetFontSize 34
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 220
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Runeforging Verisium stack
+    BaseType == "Verisium"
+    StackSize >= 150
+    SetFontSize 31
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 240
+    SetBorderColor 182 204 227 245
+
+Show # Craft35 Abyss T3 general 1
+    BaseType == "Altered Collarbone" "Preserved Collarbone" "Preserved Cranium"
+    SetFontSize 39
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 121 44 56 255
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Abyss T2 general 1
+    BaseType == "Gnawed Collarbone"
+    SetFontSize 34
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 56 25 30 220
+    SetBorderColor 255 155 155 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Abyss T1 general 1
+    BaseType == "Gnawed Jawbone" "Gnawed Rib" "Preserved Jawbone" "Preserved Rib"
+    SetFontSize 31
+    SetTextColor 255 227 229 255
+    SetBackgroundColor 56 25 30 240
+    SetBorderColor 255 155 155 245
+
+Show # Craft35 Catalyst T3 general 1
+    BaseType == "Reaver Catalyst" "Refined Esh's Catalyst" "Refined Necrotic Catalyst" "Refined Reaver Catalyst" "Refined Xoph's Catalyst"
+    SetFontSize 39
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 71 101 28 255
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Catalyst T2 general 1
+    BaseType == "Chayula's Catalyst" "Esh's Catalyst" "Refined Carapace Catalyst" "Refined Chayula's Catalyst" "Refined Sibilant Catalyst" "Refined Tul's Catalyst" "Sibilant Catalyst" "Tul's Catalyst" "Xoph's Catalyst"
+    SetFontSize 34
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 37 53 15 220
+    SetBorderColor 200 242 119 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Catalyst T1 general 1
+    BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Flesh Catalyst" "Necrotic Catalyst" "Neural Catalyst" "Refined Adaptive Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Skittering Catalyst" "Refined Uul-Netol's Catalyst" "Skittering Catalyst" "Uul-Netol's Catalyst"
+    SetFontSize 31
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 37 53 15 240
+    SetBorderColor 200 242 119 245
+
+Show # Craft35 Essence T3 general 1
+    BaseType == "Essence of Horror" "Essence of Hysteria"
+    SetFontSize 39
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 36 71 139 255
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Essence T2 general 1
+    BaseType == "Essence of Insanity" "Essence of Opulence" "Essence of the Abyss" "Essence of the Body" "Essence of the Breach" "Essence of the Infinite" "Lesser Essence of Abrasion"
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence T2 Greater 1
+    BaseType == "Greater Essence of Haste" "Greater Essence of Opulence"
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence T2 Perfect 1
+    BaseType == "Perfect Essence of Battle" "Perfect Essence of Enhancement" "Perfect Essence of Grounding" "Perfect Essence of Haste" "Perfect Essence of Opulence"
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 128 170 255 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Essence T1 general 1
+    BaseType == "Essence of Abrasion" "Essence of Command" "Essence of Delirium" "Essence of Enhancement" "Essence of Flames" "Essence of Grounding" "Essence of Haste" "Essence of Ice" "Essence of Insulation" "Essence of Ruin" "Essence of Seeking" "Essence of Sorcery" "Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Haste" "Lesser Essence of Opulence" "Lesser Essence of Ruin" "Lesser Essence of the Body"
+    SetFontSize 31
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+
+Show # Craft35 Essence T1 Greater 1
+    BaseType == "Greater Essence of Abrasion" "Greater Essence of Insulation" "Greater Essence of Ruin" "Greater Essence of Thawing"
+    SetFontSize 31
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+
+Show # Craft35 Essence T1 Perfect 1
+    BaseType == "Perfect Essence of Abrasion" "Perfect Essence of Command" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of Seeking" "Perfect Essence of Sorcery" "Perfect Essence of Thawing" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
+    SetFontSize 32
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+
+Show # Craft35 Essence T0 general 1
+    BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of Electricity" "Essence of the Mind" "Lesser Essence of Battle" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Infinite" "Lesser Essence of the Mind"
+    SetFontSize 29
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 100 140 220 235
+
+Show # Craft35 Essence T0 Greater 1
+    BaseType == "Greater Essence of Alacrity" "Greater Essence of Battle" "Greater Essence of Command" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Grounding" "Greater Essence of Ice" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Greater Essence of the Mind"
+    SetFontSize 30
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 100 140 220 235
+
+Show # Craft35 Essence T0 Perfect 1
+    BaseType == "Perfect Essence of Alacrity" "Perfect Essence of Insulation" "Perfect Essence of Ruin" "Perfect Essence of the Body"
+    SetFontSize 31
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 220
+    SetBorderColor 100 140 220 235
+
+Show # Craft35 Expedition T4 general 1
+    BaseType == "Carved Majesty" "Carved Tenacity" "Emergent Possibility" "Emergent Protection" "Emergent Vigour" "Perfect Flux"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 162 105 56 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 7 235
+    PlayEffect White
+    MinimapIcon 0 Brown Diamond
+
+Show # Craft35 Expedition T3 general 1
+    BaseType == "Carved Cunning" "Medved's Saga" "Olroth's Saga" "Uhtred's Saga" "Void Flux"
+    SetFontSize 39
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 102 67 42 255
+    SetBorderColor 239 181 124 255
+    PlayAlertSound 7 165
+    PlayEffect White Temp
+    MinimapIcon 1 Brown Diamond
+
+Show # Craft35 Expedition T2 general 1
+    BaseType == "Blazing Flux" "Carved Mischief" "Chilling Flux" "Crackling Flux" "Emergent Instinct" "Thaumaturgic Flux (Level 20)" "Vorana's Saga"
+    SetFontSize 34
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 52 37 26 220
+    SetBorderColor 239 181 124 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Expedition T1 general 1
+    BaseType == "Aldur's Saga" "Thaumaturgic Flux (Level 1)" "Thaumaturgic Flux (Level 10)" "Thaumaturgic Flux (Level 11)" "Thaumaturgic Flux (Level 12)" "Thaumaturgic Flux (Level 13)" "Thaumaturgic Flux (Level 14)" "Thaumaturgic Flux (Level 15)" "Thaumaturgic Flux (Level 2)" "Thaumaturgic Flux (Level 3)" "Thaumaturgic Flux (Level 4)" "Thaumaturgic Flux (Level 5)" "Thaumaturgic Flux (Level 6)" "Thaumaturgic Flux (Level 7)" "Thaumaturgic Flux (Level 8)" "Thaumaturgic Flux (Level 9)"
+    SetFontSize 31
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 52 37 26 240
+    SetBorderColor 239 181 124 245
+
+Show # Craft35 Expedition T0 general 1
+    BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 18)" "Thaumaturgic Flux (Level 19)"
+    SetFontSize 29
+    SetTextColor 255 233 200 255
+    SetBackgroundColor 52 37 26 220
+    SetBorderColor 198 147 99 235
+
+Show # Craft35 Forgemark T4 general 1
+    BaseType == "Auric Gold" "Eternal Gold" "Sovereign Iron" "Undying Hide"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 161 67 110 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 6 235
+    PlayEffect White
+    MinimapIcon 0 Pink Diamond
+
+Show # Craft35 Forgemark T3 general 1
+    BaseType == "Bloodvial of Eldra" "Bloodvial of Komaki" "Bloodvial of Sevira" "Incurable Hide" "Raw Bloodstone" "Sanguine Iron"
+    SetFontSize 39
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 113 52 78 255
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 165
+    PlayEffect White Temp
+    MinimapIcon 1 Pink Diamond
+
+Show # Craft35 Forgemark T2 general 1
+    BaseType == "Bloodvial of Rithva" "Sanguar Oil"
+    SetFontSize 34
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 255 159 203 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Forgemark T1 general 1
+    BaseType == "Sanguar Resin" "Sanguar Thread" "Vermilion Gold"
+    SetFontSize 31
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 240
+    SetBorderColor 255 159 203 245
+
+Show # Craft35 Forgemark T0 general 1
+    BaseType == "Crimson Iron" "Scarlet Hide"
+    SetFontSize 29
+    SetTextColor 255 223 237 255
+    SetBackgroundColor 53 23 39 220
+    SetBorderColor 212 127 166 235
+
+Show # Craft35 Idol T4 general 1
+    BaseType == "Fox Idol" "Idol of Sirrius"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 139 115 31 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 7 235
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Diamond
+
+Show # Craft35 Idol T3 general 1
+    BaseType == "Idol of Eeshta" "Idol of Eramir" "Idol of Maxarius" "Idol of Ralakesh" "Rabbit Idol"
+    SetFontSize 39
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 96 82 28 255
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Diamond
+
+Show # Craft35 Idol T2 general 1
+    BaseType == "Hawk Idol" "Idol of Egrin" "Idol of Greust" "Idol of Grold" "Idol of Kraityn" "Idol of Thruldana" "Idol of the Martyr" "Idol of the Sycophant" "Ox Idol" "Panther Idol" "Primate Idol"
+    SetFontSize 34
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 220
+    SetBorderColor 229 206 114 255
+    PlayAlertSound 7 95
+
+Show # Craft35 Idol T1 general 1
+    BaseType == "Bear Idol" "Boar Idol" "Cat Idol" "Idol of Alira" "Idol of Oak" "Idol of Silk" "Idol of Yeena" "Idol of the Pharisee" "Snake Idol" "Stag Idol" "Stoat Idol" "Wolf Idol"
+    SetFontSize 31
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 240
+    SetBorderColor 229 206 114 245
+
+Show # Craft35 Idol T0 general 1
+    BaseType == "Owl Idol"
+    SetFontSize 29
+    SetTextColor 255 243 193 255
+    SetBackgroundColor 48 43 18 220
+    SetBorderColor 189 169 88 235
+
+Show # Craft35 Liquid T4 general 1
+    BaseType == "Concentrated Liquid Isolation" "Concentrated Liquid Suffering" "Potent Liquid Ferocity"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 121 56 165 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 6 235
+    PlayEffect Purple
+    MinimapIcon 0 Purple Diamond
+
+Show # Craft35 Liquid T3 general 1
+    BaseType == "Ancient Concentrated Liquid Isolation" "Ancient Potent Liquid Contempt" "Concentrated Liquid Fear" "Liquid Despair" "Potent Liquid Contempt"
+    SetFontSize 39
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 83 41 107 255
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Craft35 Liquid T2 general 1
+    BaseType == "Ancient Concentrated Liquid Fear" "Ancient Concentrated Liquid Suffering" "Ancient Liquid Despair" "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy" "Liquid Disgust" "Potent Liquid Melancholy"
+    SetFontSize 34
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 220
+    SetBorderColor 213 160 255 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Liquid T1 general 1
+    BaseType == "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Ancient Liquid Disgust" "Ancient Liquid Paranoia" "Diluted Liquid Greed" "Liquid Envy" "Liquid Paranoia"
+    SetFontSize 31
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 240
+    SetBorderColor 213 160 255 245
+
+Show # Craft35 Liquid T0 general 1
+    BaseType == "Ancient Diluted Liquid Greed" "Ancient Liquid Envy" "Diluted Liquid Guilt" "Diluted Liquid Ire"
+    SetFontSize 29
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 220
+    SetBorderColor 174 124 211 235
+
+Show # Craft35 Omen T4 general 1
+    BaseType == "Omen of Abyssal Echoes" "Omen of Chaotic Effectiveness" "Omen of Chaotic Monsters" "Omen of Chaotic Quantity" "Omen of Chaotic Rarity" "Omen of Secret Compartments" "Omen of the Hunt"
+    SetFontSize 44
+    SetTextColor 155 20 40 255
+    SetBackgroundColor 255 255 255 255
+    SetBorderColor 155 20 40 255
+    PlayAlertSound 14 235
+    PlayEffect Red
+    MinimapIcon 0 Red Diamond
+
+Show # Craft35 Omen T3 general 1
+    BaseType == "Omen of Answered Prayers" "Omen of Dextral Crystallisation" "Omen of Dextral Necromancy" "Omen of Reinforcements" "Omen of Sanctification" "Omen of Sinistral Crystallisation" "Omen of Sinistral Necromancy" "Omen of the Blessed"
+    SetFontSize 39
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 113 33 57 255
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 165
+    PlayEffect Red Temp
+    MinimapIcon 1 Red Diamond
+
+Show # Craft35 Omen T2 general 1
+    BaseType == "Omen of Amelioration" "Omen of Catalysing Exaltation" "Omen of Putrefaction" "Omen of Sinistral Exaltation" "Omen of the Ancients" "Omen of the Blackblooded"
+    SetFontSize 34
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 220
+    SetBorderColor 255 157 169 255
+    PlayAlertSound 14 95
+
+Show # Craft35 Omen T1 general 1
+    BaseType == "Omen of Bartering" "Omen of Corruption" "Omen of Dextral Exaltation" "Omen of Greater Exaltation" "Omen of Resurgence"
+    SetFontSize 31
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 240
+    SetBorderColor 255 157 169 245
+
+Show # Craft35 Omen T0 general 1
+    BaseType == "Omen of Gambling" "Omen of Refreshment" "Omen of the Liege" "Omen of the Sovereign"
+    SetFontSize 29
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 220
+    SetBorderColor 212 120 135 235
+
+Show # Craft35 Quality T2 general 1
+    BaseType == "Ancient Infuser" "Vaal Armourer's Infuser"
+    SetFontSize 34
+    SetTextColor 255 235 198 255
+    SetBackgroundColor 46 35 20 220
+    SetBorderColor 217 183 126 255
+    PlayAlertSound 9 95
+
+Show # Craft35 Quality T1 general 1
+    BaseType == "Armourer's Scrap" "Gemcutter's Prism" "Glassblower's Bauble"
+    SetFontSize 31
+    SetTextColor 255 235 198 255
+    SetBackgroundColor 46 35 20 240
+    SetBorderColor 217 183 126 245
+
+Show # Craft35 Quality T0 general 1
+    BaseType == "Arcanist's Etcher" "Blacksmith's Whetstone" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+    SetFontSize 29
+    SetTextColor 255 235 198 255
+    SetBackgroundColor 46 35 20 220
+    SetBorderColor 183 152 101 235
+
+Show # Craft35 Runeforging T3 general 1
+    BaseType == "Celestial Alloy" "Sovereign Alloy" "The Runefather's Alloy" "Transcendent Alloy"
+    SetFontSize 39
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 54 74 96 255
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Craft35 Runeforging T2 general 1
+    BaseType == "Adaptive Alloy" "Expansive Alloy" "Liquid Verisium" "Olroth's Crest of the Sun" "Runic Alloy" "The Runebinder's Alloy" "Uhtred's Crest of the Chalice" "Warding Starlit Ore"
+    SetFontSize 34
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 220
+    SetBorderColor 182 204 227 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Runeforging T1 general 1
+    BaseType == "Cyclonic Alloy" "Mystic Alloy" "Prismatic Alloy" "Protective Alloy" "Revered Starlit Ore" "Starlit Ore" "Swift Alloy" "Venerable Starlit Ore" "Veridical Starlit Ore"
+    SetFontSize 31
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 240
+    SetBorderColor 182 204 227 245
+
+Show # Craft35 Runeforging T0 general 1
+    BaseType == "Exceptional Verisium" "Medved's Crest of the Circle" "Verisium" "Vorana's Crest of the Scythe"
+    SetFontSize 29
+    SetTextColor 227 237 248 255
+    SetBackgroundColor 27 38 51 220
+    SetBorderColor 144 165 188 235
+
+Show # Craft35 Soul Core T4 general 1
+    BaseType == "Guatelitzi's Thesis" "Jiquani's Soul Core of Malediction" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Jiquani's Thesis" "Opiloti's Soul Core of Assault" "Quipolatl's Thesis" "Soul Core of Azcapa" "Tzamoto's Soul Core of Ferocity"
+    SetFontSize 44
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 32 122 97 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 6 235
+    PlayEffect Green
+    MinimapIcon 0 Green Diamond
+
+Show # Craft35 Soul Core T3 general 1
+    BaseType == "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Devotion" "Atziri's Soul Core of Vitality" "Citaqualotl's Thesis" "Jiquani's Soul Core of Abundance" "Quipolatl's Soul Core of Flow" "Soul Core of Citaqualotl" "Soul Core of Jiquani" "Soul Core of Quipolatl" "Soul Core of Tacati"
+    SetFontSize 39
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 32 92 75 255
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 165
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Diamond
+
+Show # Craft35 Soul Core T2 general 1
+    BaseType == "Atmohua's Soul Core of Retreat" "Atziri's Soul Core of Inoculation" "Estazunti's Soul Core of Convalescence" "Guatelitzi's Soul Core of Endurance" "Hayoxi's Soul Core of Heatproofing" "Jiquani's Soul Core of Automation" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Rallying" "Jiquani's Soul Core of Rippling" "Jiquani's Soul Core of Snares" "Jiquani's Soul Core of Squalls" "Jiquani's Soul Core of Targeting" "Jiquani's Soul Core of Thundering" "Soul Core of Atmohua" "Soul Core of Cholotl" "Soul Core of Opiloti" "Soul Core of Puhuarte" "Soul Core of Ticaba" "Soul Core of Topotante" "Soul Core of Tzamoto" "Soul Core of Vizoma" "Soul Core of Xopec" "Soul Core of Zalatl" "Soul Core of Zantipi" "Uromoti's Soul Core of Attenuation" "Xopec's Soul Core of Power"
+    SetFontSize 34
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 17 49 40 220
+    SetBorderColor 134 240 198 255
+    PlayAlertSound 6 95
+
+Show # Craft35 Soul Core T1 general 1
+    BaseType == "Cholotl's Soul Core of War" "Citaqualotl's Soul Core of Foulness" "Tacati's Soul Core of Affliction" "Topotante's Soul Core of Dampening" "Xipocado's Soul Core of Dominion" "Zalatl's Soul Core of Insulation"
+    SetFontSize 31
+    SetTextColor 216 255 241 255
+    SetBackgroundColor 17 49 40 240
+    SetBorderColor 134 240 198 245
+
+Show # Craft35 Wombgift T3 general 1
+    BaseType == "Lavish Wombgift" "Ornate Wombgift" "Revelatory Wombgift"
+    SetFontSize 39
+    SetTextColor 255 233 215 255
+    SetBackgroundColor 136 82 51 255
+    SetBorderColor 255 198 162 255
+    PlayAlertSound 7 165
+    PlayEffect Orange Temp
+    MinimapIcon 1 Orange Diamond
+
+Show # Craft35 Wombgift T1 general 1
+    BaseType == "Banded Wombgift" "Signet Wombgift"
+    SetFontSize 31
+    SetTextColor 255 233 215 255
+    SetBackgroundColor 64 40 26 240
+    SetBorderColor 255 198 162 245
+
+Show # Ancient and premium crafts
+    BaseType == "Aldur's Legacy" "Amanamu's Gaze" "Ancient Collarbone" "Ancient Jawbone" "Ancient Rib" "Kurgal's Gaze" "Mark of Silas" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Raven-Touched Shard" "Tecrod's Gaze" "Ulaman's Gaze"
+    SetFontSize 41
+    SetTextColor 155 20 40 255
+    SetBackgroundColor 255 255 255 255
+    SetBorderColor 155 20 40 255
+    PlayAlertSound 14 215
+    PlayEffect White
+    MinimapIcon 0 Red Kite
+
+Show # Selected crafting materials
+    BaseType == "Astrid's Creativity" "Greater Rune of Alacrity" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Vision Rune" "Perfect Ward Rune"
+    SetFontSize 38
+    SetTextColor 155 20 40 255
+    SetBackgroundColor 255 255 255 255
+    SetBorderColor 155 20 40 255
+    PlayAlertSound 14 155
+    PlayEffect White Temp
+    MinimapIcon 1 Red Kite
+
+Show # uniqueJackpot
+    BaseType == "Diamond" "Golden Charm" "Heavy Belt" "Incense Relic" "Lamellar Mail" "Leather Vest" "Maji Platemail" "Ring" "Runic Fork" "Sapphire" "Silk Robe" "Tethering Bands" "Tribal Mask" "Utility Belt" "Wide Belt"
+    Rarity Unique
+    SetFontSize 45
+    SetTextColor 35 13 0 255
+    SetBackgroundColor 255 184 66 255
+    SetBorderColor 255 255 225 255
+    PlayAlertSound 8 280
+    PlayEffect Orange
+    MinimapIcon 0 Orange Star
+
+Show # uniqueMarket 1
+    BaseType == "Aberrant Sledge" "Amethyst Ring" "Array Buckler" "Brimmed Helm" "Chain Tiara" "Commander Sword" "Composite Bow" "Conqueror Plate" "Covetous Blade" "Crucible Tower Shield" "Cursed Blade" "Decorated Helm" "Embroidered Gloves" "Featherweight Boots" "Garment" "Giant Maul" "Grand Manchettes" "Grand Regalia" "Heartwood Shortbow" "Intricate Crest Shield" "Jade Amulet" "Knight Armour" "Lavish Crown" "Morning Star" "Moulded Mitts" "Ornate Gauntlets" "Ornate Ringmail" "Prismatic Ring" "Sacred Focus" "Shrine Sceptre" "Stellar Amulet" "Torment Club" "Unset Ring" "Vampiric Longsword" "Winged Dagger"
+    Rarity Unique
+    SetFontSize 39
+    SetTextColor 255 226 174 255
+    SetBackgroundColor 77 37 12 245
+    SetBorderColor 255 165 75 255
+    PlayAlertSound 8 165
+    PlayEffect Orange Temp
+    MinimapIcon 1 Orange Star
+
+Show # uniqueMarket 2
+    BaseType == "Abyss Tablet" "Amber Amulet" "Anemic Flask" "Bloodstone Amulet" "Gargantuan Mana Flask" "Gold Ring" "Irradiated Tablet" "Plate Belt" "Ritual Tablet" "Sacrificial Regalia" "Sapphire Ring" "Silver Charm" "Solar Amulet" "Stone Charm" "Time-Lost Diamond" "Timeless Jewel" "Transcendent Mana Flask" "Two-Stone Ring" "Vase Relic"
+    Rarity Unique
+    SetFontSize 39
+    SetTextColor 255 226 174 255
+    SetBackgroundColor 77 37 12 245
+    SetBorderColor 255 165 75 255
+    PlayAlertSound 8 165
+    PlayEffect Orange Temp
+    MinimapIcon 1 Orange Star
+
+Show # uniqueWatch 1
+    BaseType == "Altar Robe" "Amethyst Charm" "Ancient Leggings" "Ashbark Talisman" "Blacksteel Tower Shield" "Cinched Boots" "Covert Hood" "Desolate Crossbow" "Emerald" "Engraved Bracers" "Exquisite Vest" "Fanatic Bow" "Felt Cap" "Fierce Greathelm" "Fine Bracers" "Gilded Vestments" "Glacial Fortress" "Grand Spear" "Heavy Bow" "Heraldric Tower Shield" "Heroic Armour" "Hunting Shoes" "Ironclad Vestments" "Lattice Sandals" "Loaded Belt" "Ornate Belt" "Perching Staff" "Permafrost Staff" "Primal Markings" "Primed Quiver" "Primordial Blade" "Pronged Spear" "Ravenous Staff" "Reflecting Staff" "Revered Vestments" "Ruby" "Scale Mail" "Scarlet Pendant" "Siphoning Wand" "Smuggler Coat"
+    Rarity Unique
+    SetFontSize 31
+    SetTextColor 255 199 137 255
+    SetBackgroundColor 37 27 21 239
+    SetBorderColor 198 127 64 255
+
+Show # uniqueWatch 2
+    BaseType == "Spiral Wraps" "Spiritbone Crown" "Stocky Mitts" "Stoic Sceptre" "Thawing Charm" "Totemic Greatclub" "Trarthan Cannon" "Trimmed Greaves" "Twisted Wand" "Ultimate Mana Flask" "Utility Wraps" "Velvet Cap" "Veridical Chain" "Warding Quarterstaff" "Winged Spear"
+    Rarity Unique
+    SetFontSize 31
+    SetTextColor 255 199 137 255
+    SetBackgroundColor 37 27 21 239
+    SetBorderColor 198 127 64 255
+
+Show # mapSpecial
+    Class == "Waystones"
+    Rarity Unique
+    SetFontSize 37
+    SetTextColor 41 20 1 255
+    SetBackgroundColor 255 178 84 255
+    SetBorderColor 255 240 197 255
+    PlayAlertSound 8 145
+    PlayEffect Orange Temp
+    MinimapIcon 1 Orange Star
+
+Show # tabletUnique
+    Class "Tablet"
+    Rarity Unique
+    SetFontSize 37
+    SetTextColor 41 20 1 255
+    SetBackgroundColor 255 178 84 255
+    SetBorderColor 255 240 197 255
+    PlayAlertSound 8 145
+    PlayEffect Orange Temp
+    MinimapIcon 1 Orange Star
+
+Show # Unique37 watch additions
+    BaseType == "Plumed Cap" "Vermeil Circlet"
+    Rarity Unique
+    SetFontSize 35
+    SetTextColor 255 226 174 255
+    SetBackgroundColor 77 37 12 245
+    SetBorderColor 255 165 75 255
+    PlayAlertSound 8 95
+    MinimapIcon 2 Orange Star
+
+Show # uniqueRest
+    Rarity Unique
+    SetFontSize 31
+    SetTextColor 255 187 127 255
+    SetBackgroundColor 37 27 21 239
+    SetBorderColor 185 114 65 255
+
+# --- V3.7 | Tablet stock, all non-unique rarities ---
+
+Show # tabletRare
+    Class "Tablet"
+    Rarity Rare
+    SetFontSize 38
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 29 109 136 255
+    SetBorderColor 207 252 255 255
+    PlayAlertSound 10 130
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Square
+
+Show # tabletMagic
+    Class "Tablet"
+    Rarity Magic
+    SetFontSize 35
+    SetTextColor 242 255 255 255
+    SetBackgroundColor 22 76 99 255
+    SetBorderColor 125 231 245 255
+    PlayAlertSound 10 105
+    MinimapIcon 2 Cyan Square
+
+Show # tabletNormal
+    Class "Tablet"
+    Rarity Normal
+    SetFontSize 33
+    SetTextColor 228 253 255 255
+    SetBackgroundColor 13 50 65 245
+    SetBorderColor 100 220 232 255
+    PlayAlertSound 10 80
+
+# --- 03 | High tiers and fractured gear ---
+
+Show # Duelist tier 5
+    BaseType == "Blacksteel Gauntlets" "Blacksteel Sabatons" "Gold Amulet" "Gold Ring" "Greatsword" "Heavy Belt" "Paragon Greathelm" "Tawhoan Tower Shield" "Vaal Greaves" "Warlord Cuirass"
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 5
+    SetFontSize 36
+    SetTextColor 255 240 173 255
+    SetBackgroundColor 84 61 12 255
+    SetBorderColor 255 207 85 255
+    PlayAlertSound 16 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Green Hexagon
+
+Show # tier5
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 5
+    SetFontSize 36
+    SetTextColor 255 240 173 255
+    SetBackgroundColor 84 61 12 255
+    SetBorderColor 255 207 85 255
+    PlayAlertSound 16 165
+    PlayEffect Yellow Temp
+    MinimapIcon 1 Yellow Hexagon
+
+Show # Duelist tier 4
+    BaseType == "Blacksteel Gauntlets" "Blacksteel Sabatons" "Gold Amulet" "Gold Ring" "Greatsword" "Heavy Belt" "Paragon Greathelm" "Tawhoan Tower Shield" "Vaal Greaves" "Warlord Cuirass"
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 4
+    SetFontSize 33
+    SetTextColor 237 219 255 255
+    SetBackgroundColor 57 37 89 255
+    SetBorderColor 186 138 251 255
+    MinimapIcon 2 Green Hexagon
+
+Show # tier4
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 4
+    SetFontSize 33
+    SetTextColor 237 219 255 255
+    SetBackgroundColor 57 37 89 255
+    SetBorderColor 186 138 251 255
+    MinimapIcon 2 Purple Hexagon
+
+Show # fracture
+    FracturedItem True
+    SetFontSize 34
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 11 135
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Triangle
+
+# --- 04 | Normal targets. Clean, non-mirrored bases only ---
+
+Show # Rare unique normal base candidates
+    BaseType == "Cursed Blade" "Silk Robe" "Stellar Amulet" "Wide Belt"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    SetFontSize 31
+    SetTextColor 223 255 240 255
+    SetBackgroundColor 22 56 49 235
+    SetBorderColor 98 229 181 255
+    PlayAlertSound 9 75
+
+Show # Chance belts
+    BaseType == "Heavy Belt" "Utility Belt"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    SetFontSize 35
+    SetTextColor 162 255 218 255
+    SetBackgroundColor 5 59 48 255
+    SetBorderColor 82 232 179 255
+    PlayAlertSound 7 125
+    PlayEffect Green Temp
+    MinimapIcon 1 Green Circle
+
+Show # Chance options
+    BaseType == "Silver Charm" "Tribal Mask" "Leather Vest"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    SetFontSize 31
+    SetTextColor 162 255 218 255
+    SetBackgroundColor 5 59 48 255
+    SetBorderColor 82 232 179 255
+    MinimapIcon 2 Green Circle
+
+Show # Select normal jewellery
+    BaseType == "Breach Ring" "Refined Breach Ring" "Stellar Amulet" "Gold Amulet" "Gold Ring" "Jade Amulet"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    ItemLevel >= 80
+    SetFontSize 30
+    SetTextColor 162 255 218 255
+    SetBackgroundColor 5 59 48 255
+    SetBorderColor 82 232 179 255
+
+Show # Select normal craft bases
+    BaseType == "Greatsword" "Warlord Cuirass" "Paragon Greathelm" "Vile Robe" "Ancestral Tiara" "Obliterator Bow" "Dueling Wand" "Withered Wand" "Primed Quiver" "Rattling Sceptre" "Omen Sceptre"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    ItemLevel >= 82
+    SetFontSize 30
+    SetTextColor 162 255 218 255
+    SetBackgroundColor 5 59 48 255
+    SetBorderColor 82 232 179 255
+
+Show # Unusual normal bases
+    BaseType == "Aberrant Sledge" "Abyssal Signet" "Ancient Gauntlets" "Ancient Leggings" "Ancient Mail" "Ancient Visor" "Anemic Flask" "Glacial Fortress" "Heartwood Shortbow" "Loaded Belt" "Ornate Ringmail" "Pearlescent Amulet" "Perching Staff" "Primal Markings" "Primordial Blade" "Reflecting Staff" "Runic Fork" "Sacrificial Regalia" "Scarlet Pendant" "Tenebrous Crown" "Twisted Wand" "Two-Stone Ring" "Venerable Defender" "Veridical Chain" "Warding Quarterstaff" "Dusk Amulet" "Dusk Ring" "Gloam Amulet" "Gloam Ring" "Penumbra Amulet" "Penumbra Ring" "Tenebrous Amulet" "Tenebrous Ring" "Absent Amulet" "Grasping Mail" "Refined Breach Ring" "Biostatic Ring" "Corona Amulet" "Distorted Amulet" "Forking Belt" "Grasping Ring" "Invoking Belt" "Kinetic Ring" "Lament Amulet" "Mnemonic Ring" "Oneiric Ring" "Portent Amulet" "Sinew Belt" "Stalking Belt" "Twisted Amulet" "Vitalic Ring" "Breach Ring"
+    Rarity Normal
+    Corrupted False
+    Mirrored False
+    SetFontSize 30
+    SetTextColor 162 255 218 255
+    SetBackgroundColor 5 59 48 255
+    SetBorderColor 82 232 179 255
+
+# --- 05 | Maps, encounters, gems and crafting materials ---
+
+Show # Encounter37 T4
+    BaseType == "Azmeri Reliquary Key" "Tangmazu's Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness" "The Trialmaster's Reliquary Key" "The Arbiter's Reliquary Key" "Xesht's Reliquary Key" "Breachlord Sac" "Kulemak's Invitation" "Raven's Reflection" "Sevira's Second Signet" "Olroth's Reliquary Key" "Sevira's Third Signet" "Sevira's First Signet" "Ancient Crisis Fragment" "Faded Crisis Fragment" "Weathered Crisis Fragment" "Origin Core" "Origin Spark"
+    SetFontSize 43
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 225
+    PlayEffect Cyan
+    MinimapIcon 0 Cyan Diamond
+
+Show # Encounter37 T3
+    BaseType == "Ritualistic Reliquary Key" "Origin Cradle" "Victorious Fate" "Cowardly Fate" "Deadly Fate" "The Triskelion Reforged"
+    SetFontSize 37
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 140
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # Encounter37 T2
+    BaseType == "Shattered Triskelion" "Twilight Reliquary Key"
+    SetFontSize 34
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 85
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Diamond
+
+Show # vaultRich
+    BaseType == "Azmeri Reliquary Key" "The Trialmaster's Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness" "Tangmazu's Reliquary Key" "The Arbiter's Reliquary Key"
+    SetFontSize 36
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 160
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # Encounter37 other reliquary
+    BaseType "Reliquary Key"
+    SetFontSize 36
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 115
+    MinimapIcon 2 Cyan Diamond
+
+Show # vault
+    Class == "Vault Keys"
+    SetFontSize 33
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Kite
+
+Show # bossRich
+    BaseType == "Breachlord Sac" "Ancient Crisis Fragment" "Faded Crisis Fragment" "Kulemak's Invitation" "Raven's Reflection" "Sevira's Second Signet" "Sevira's Third Signet" "Simulacrum" "Head of the King" "Origin Core" "Origin Spark" "Sevira's First Signet" "Weathered Crisis Fragment" "An Audience with the King" "Breachstone"
+    SetFontSize 36
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayAlertSound 10 160
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # triskelion
+    BaseType == "Shattered Triskelion"
+    SetFontSize 33
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Kite
+
+Show # pinnacle
+    Class == "Map Fragments" "Pinnacle Keys" "Expedition Logbook"
+    SetFontSize 33
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Kite
+
+Show # trials80
+    BaseType == "Inscribed Ultimatum" "Djinn Barya"
+    ItemLevel >= 80
+    SetFontSize 33
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Kite
+
+Show # trials
+    BaseType == "Inscribed Ultimatum" "Djinn Barya" "Test of Cunning Barya" "Test of Strength Barya" "Test of Time Barya" "Test of Will Barya" "Call of the Shadows" "Cowardly Fate" "Deadly Fate" "Idol of Estazunti" "Origin Cradle" "The Triskelion Reforged" "Victorious Fate" "Sacred Bloom"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # map16
+    Class == "Waystones"
+    WaystoneTier >= 16
+    SetFontSize 41
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 20 82 187 255
+    SetBorderColor 235 250 255 255
+    PlayAlertSound 4 145
+    PlayEffect Blue
+    MinimapIcon 0 Blue Star
+
+Show # map15
+    Class == "Waystones"
+    WaystoneTier >= 15
+    SetFontSize 38
+    SetTextColor 255 255 255 255
+    SetBackgroundColor 19 71 159 255
+    SetBorderColor 110 218 255 255
+    PlayAlertSound 4 95
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Square
+
+Show # map14
+    Class == "Waystones"
+    WaystoneTier >= 14
+    SetFontSize 29
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # map13
+    Class == "Waystones"
+    WaystoneTier 13
+    SetFontSize 23
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Hide # mapLow
+    Class == "Waystones"
+    WaystoneTier <= 13
+    AlwaysShow False
+    AreaLevel >= 65
+    DisableDropSound
+
+Show # mapRest
+    Class == "Waystones"
+    SetFontSize 23
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+
+
+
+Show # goldPile
+    BaseType == "Gold"
+    StackSize >= 1500
+    SetFontSize 26
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # gold
+    BaseType == "Gold"
+    SetFontSize 24
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # Gem37 Spirit L20 T4
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 20
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 171 181 255 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Blue
+    MinimapIcon 0 Blue Diamond
+
+Show # Gem37 Skill L20 T4
+    BaseType "Uncut Skill Gem"
+    GemLevel == 20
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 115 220 144 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Green
+    MinimapIcon 0 Green Diamond
+
+Show # Gem37 Spirit L8 T3
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 8
+    SetFontSize 39
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Gem37 Spirit L9 T3
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 9
+    SetFontSize 39
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Gem37 Spirit L14 T3
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 14
+    SetFontSize 39
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Gem37 Spirit L16 T3
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 16
+    SetFontSize 39
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Gem37 Spirit L15 T3
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 15
+    SetFontSize 39
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 165
+    PlayEffect Blue Temp
+    MinimapIcon 1 Blue Diamond
+
+Show # Gem37 Spirit L19 T2
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 19
+    SetFontSize 35
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 100
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Diamond
+
+Show # Gem37 Spirit L4 T2
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 4
+    SetFontSize 35
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 100
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Diamond
+
+Show # Gem37 Skill L19 T2
+    BaseType "Uncut Skill Gem"
+    GemLevel == 19
+    SetFontSize 35
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 100
+    PlayEffect Green Temp
+    MinimapIcon 2 Green Diamond
+
+Show # Gem37 Skill L7 T2
+    BaseType "Uncut Skill Gem"
+    GemLevel == 7
+    SetFontSize 35
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 100
+    PlayEffect Green Temp
+    MinimapIcon 2 Green Diamond
+
+Show # Gem37 Skill L1 T2
+    BaseType "Uncut Skill Gem"
+    GemLevel == 1
+    SetFontSize 35
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 100
+    PlayEffect Green Temp
+    MinimapIcon 2 Green Diamond
+
+Show # Gem37 Spirit L7 T2
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 7
+    SetFontSize 35
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 100
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Diamond
+
+Show # Gem37 Spirit L11 T2
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 11
+    SetFontSize 35
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 100
+    PlayEffect Blue Temp
+    MinimapIcon 2 Blue Diamond
+
+Show # Gem37 Spirit L17 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 17
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L18 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 18
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L5 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 5
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Skill L8 T1
+    BaseType "Uncut Skill Gem"
+    GemLevel == 8
+    SetFontSize 32
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L13 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 13
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Support L4 T1
+    BaseType "Uncut Support Gem"
+    GemLevel == 4
+    SetFontSize 32
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 255
+    SetBorderColor 229 198 113 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L10 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 10
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Support L3 T1
+    BaseType "Uncut Support Gem"
+    GemLevel == 3
+    SetFontSize 32
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 255
+    SetBorderColor 229 198 113 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Support L5 T1
+    BaseType "Uncut Support Gem"
+    GemLevel == 5
+    SetFontSize 32
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 255
+    SetBorderColor 229 198 113 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Skill L5 T1
+    BaseType "Uncut Skill Gem"
+    GemLevel == 5
+    SetFontSize 32
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L12 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 12
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit L6 T1
+    BaseType "Uncut Spirit Gem"
+    GemLevel == 6
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Skill L2 T1
+    BaseType "Uncut Skill Gem"
+    GemLevel == 2
+    SetFontSize 32
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Skill L11 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 11
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L10 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 10
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L9 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 9
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L3 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 3
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L4 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 4
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L16 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 16
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L15 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 15
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Support L2 T0
+    BaseType "Uncut Support Gem"
+    GemLevel == 2
+    SetFontSize 29
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 225
+    SetBorderColor 229 198 113 255
+
+Show # Gem37 Skill L13 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 13
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L6 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 6
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L12 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 12
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L14 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 14
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill L17 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 17
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Support L1 T0
+    BaseType "Uncut Support Gem"
+    GemLevel == 1
+    SetFontSize 29
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 225
+    SetBorderColor 229 198 113 255
+
+Show # Gem37 Skill L18 T0
+    BaseType "Uncut Skill Gem"
+    GemLevel == 18
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # Gem37 Skill future level 20+
+    BaseType "Uncut Skill Gem"
+    GemLevel >= 20
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 115 220 144 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Green
+    MinimapIcon 0 Green Diamond
+
+Show # Gem37 Skill other
+    BaseType "Uncut Skill Gem"
+    SetFontSize 32
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 255
+    SetBorderColor 115 220 144 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Spirit future level 20+
+    BaseType "Uncut Spirit Gem"
+    GemLevel >= 20
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 171 181 255 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Blue
+    MinimapIcon 0 Blue Diamond
+
+Show # Gem37 Spirit other
+    BaseType "Uncut Spirit Gem"
+    SetFontSize 32
+    SetTextColor 234 241 255 255
+    SetBackgroundColor 35 43 100 255
+    SetBorderColor 171 181 255 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Support future level 20+
+    BaseType "Uncut Support Gem"
+    GemLevel >= 20
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 229 198 113 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Yellow
+    MinimapIcon 0 Yellow Diamond
+
+Show # Gem37 Support other
+    BaseType "Uncut Support Gem"
+    SetFontSize 32
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 255
+    SetBorderColor 229 198 113 255
+    PlayAlertSound 10 60
+
+Show # Gem37 Lineage T4
+    BaseType == "Vorana's Siege" "Atalui's Bloodletting" "Seraph's Heart" "Xoph's Pyre" "Esh's Radiance" "Tul's Stillness" "Rakiata's Flow" "Uhtred's Omen" "Medved's Felling" "Zerphi's Infamy" "Sevira's Devotion" "Breachlord's Rift" "Amanamu's Tithe" "Breachlord's Amalgam" "Esh's Prowess" "Hyrri's Draw"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 44
+    SetTextColor 20 16 29 255
+    SetBackgroundColor 243 154 250 255
+    SetBorderColor 255 255 255 255
+    PlayAlertSound 10 235
+    PlayEffect Purple
+    MinimapIcon 0 Purple Diamond
+
+Show # Gem37 Lineage T3
+    BaseType == "Garukhan's Resolve" "Lundara's Gale" "Mórrigan's Insight" "Arbiter's Ignition" "Greatwolf's Bane" "Sin's Lament" "Innocence's Ambition" "Doedre's Undoing" "Ixchel's Torment" "Uhtred's Constellation" "Trickster's Shard" "Sione's Temper" "Kaom's Madness" "Atziri's Allure" "Styrn's Ferocity" "Meginord's Pride"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 39
+    SetTextColor 255 229 255 255
+    SetBackgroundColor 77 27 87 255
+    SetBorderColor 243 154 250 255
+    PlayAlertSound 10 165
+    PlayEffect Purple Temp
+    MinimapIcon 1 Purple Diamond
+
+Show # Gem37 Lineage T2
+    BaseType == "Tangmazu's Thurible" "Xibaqua's Rending" "Tecrod's Revenge" "Uhtred's Rite" "Olroth's Hubris" "Arbiter's Reach" "Zarokh's Refrain" "Dominus' Grasp" "Kalisa's Crescendo" "Hayoxi's Fulmination" "Ahn's Citadel" "Atziri's Impatience" "Zarokh's Revolt" "Uruk's Smelting" "Morgana's Tempest" "Olroth's Conviction" "Solerai's Spite" "Darktongue's Reproach"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 35
+    SetTextColor 255 229 255 255
+    SetBackgroundColor 77 27 87 255
+    SetBorderColor 243 154 250 255
+    PlayAlertSound 10 100
+    PlayEffect Purple Temp
+    MinimapIcon 2 Purple Diamond
+
+Show # Gem37 Lineage T1
+    BaseType == "Styrn's Mountain" "Prototype Seventeen" "Ailith's Chimes" "Eonyr's Thunder" "Daresso's Passion" "Einhar's Beastrite" "Paquate's Pact" "Ngamahu's Fire" "Tul's Avalanche" "Tasalio's Rhythm" "Sevira's Malice" "Romira's Requital" "Arakaali's Lust" "Bhatair's Vengeance" "Viridi's Lead" "Oisín's Oath" "Tacati's Ire" "Ratha's Assault"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 32
+    SetTextColor 255 229 255 255
+    SetBackgroundColor 77 27 87 255
+    SetBorderColor 243 154 250 255
+    PlayAlertSound 10 65
+
+Show # Gem37 Lineage T0
+    BaseType == "Vilenta's Propulsion" "Kurgal's Leash" "Cirel's Cultivation" "Varashta's Blessing" "Kulemak's Dominion" "Arjun's Medal" "Guatelitzi's Ablation" "Helbrym's Hide" "Vruun's Aftermath" "Tawhoa's Tending" "Vruun's Inevitability"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 31
+    SetTextColor 255 229 255 255
+    SetBackgroundColor 77 27 87 225
+    SetBorderColor 243 154 250 255
+    PlayAlertSound 10 65
+
+Show # Gem37 Special L20
+    BaseType == "Animus Exchange" "Animus Splinters" "Bitter Dead" "Concussive Runes" "Conductive Runes" "Detonate Living" "Eternal March" "Explosive Transmutation" "Fist of Kalguur" "Fragments of the Past" "Frostflame Nova" "Grim Pillars" "Healing Runes" "Hollow Shell" "Leylines" "Powered by Verisium" "Rain of Blades" "Remnants of Kalguur" "Repulsion" "Runeforged Blades" "Runic Extraction" "Runic Infusion" "Runic Reprieve" "Scouring Flame" "Skyfall" "Triskelion Cascade" "Verisium Manifestations" "Voltaic Barrier" "Wardbound Minions"
+    Class == "Skill Gems" "Support Gems"
+    GemLevel >= 20
+    SetFontSize 39
+    SetTextColor 225 255 247 255
+    SetBackgroundColor 14 66 65 255
+    SetBorderColor 119 236 215 255
+    PlayAlertSound 10 165
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # Gem37 Special
+    BaseType == "Animus Exchange" "Animus Splinters" "Bitter Dead" "Concussive Runes" "Conductive Runes" "Detonate Living" "Eternal March" "Explosive Transmutation" "Fist of Kalguur" "Fragments of the Past" "Frostflame Nova" "Grim Pillars" "Healing Runes" "Hollow Shell" "Leylines" "Powered by Verisium" "Rain of Blades" "Remnants of Kalguur" "Repulsion" "Runeforged Blades" "Runic Extraction" "Runic Infusion" "Runic Reprieve" "Scouring Flame" "Skyfall" "Triskelion Cascade" "Verisium Manifestations" "Voltaic Barrier" "Wardbound Minions"
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 35
+    SetTextColor 225 255 247 255
+    SetBackgroundColor 14 66 65 255
+    SetBorderColor 119 236 215 255
+    PlayAlertSound 10 100
+    PlayEffect Cyan Temp
+    MinimapIcon 2 Cyan Diamond
+
+Show # Gem37 other L20
+    Class == "Skill Gems" "Support Gems"
+    GemLevel >= 20
+    SetFontSize 39
+    SetTextColor 225 255 247 255
+    SetBackgroundColor 14 66 65 255
+    SetBorderColor 119 236 215 255
+    PlayAlertSound 10 165
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # Gem37 other support
+    Class == "Support Gems"
+    SetFontSize 32
+    SetTextColor 255 242 202 255
+    SetBackgroundColor 64 48 14 255
+    SetBorderColor 229 198 113 255
+    PlayAlertSound 10 60
+
+Show # Gem37 other gems
+    Class == "Skill Gems" "Support Gems"
+    SetFontSize 29
+    SetTextColor 232 255 219 255
+    SetBackgroundColor 14 54 34 225
+    SetBorderColor 115 220 144 255
+
+Show # splinterStack
+    BaseType == "Breach Splinter" "Simulacrum Splinter"
+    StackSize >= 15
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # splinter
+    BaseType == "Breach Splinter" "Simulacrum Splinter"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Show # premium rune market
+    BaseType == "Betrayal of Aldur" "Cadigan's Epiphany" "Countess Seske's Rune of Archery" "Farrul's Rune of the Chase" "Greater Rune of Leadership" "Greater Rune of Nobility" "Greater Rune of Tithing" "Greater Vision Rune" "Hedgewitch Assandra's Rune of Wisdom" "Katla's Gloom" "Kolr's Hunt" "Masterwork Rune" "Medved's Tending" "Rune of Foundations" "Rune of Renown" "Serle's Triumph" "Uhtred's Sidereus" "Vision Rune" "Vorana's Carnage"
+    SetFontSize 37
+    SetTextColor 224 255 255 255
+    SetBackgroundColor 15 61 76 255
+    SetBorderColor 114 239 255 255
+    PlayAlertSound 6 155
+    PlayEffect Cyan Temp
+    MinimapIcon 1 Cyan Diamond
+
+Show # greater rune farm
+    BaseType == "Greater Adept Rune" "Greater Body Rune" "Greater Charging Rune" "Greater Desert Rune" "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Iron Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Resolve Rune" "Greater Robust Rune" "Greater Stone Rune" "Greater Storm Rune" "Greater Ward Rune"
+    SetFontSize 31
+    SetTextColor 210 248 238 255
+    SetBackgroundColor 15 43 43 220
+    SetBorderColor 98 183 174 255
+    PlayAlertSound 9 65
+
+Show # socketPlus
+    BaseType == "Cadigan's Epiphany" "Greater Rune of Leadership" "Greater Rune of Nobility" "Katla's Gloom" "Kolr's Hunt" "Masterwork Rune" "Serle's Triumph" "Vorana's Carnage"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # socket
+    BaseType == "Adept Rune" "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Control" "Ancient Rune of Decay" "Ancient Rune of Detonation" "Ancient Rune of Discovery" "Ancient Rune of Dueling" "Ancient Rune of Mechanism" "Ancient Rune of Prowess" "Ancient Rune of Retaliation" "Ancient Rune of Shattering" "Ancient Rune of Splinters" "Ancient Rune of the Horde" "Ancient Rune of the Titan" "Betrayal of Aldur" "Body Rune" "Breath of Aldur" "Ancient Rune of Extraction" "Ancient Rune of Witchcraft" "Countess Seske's Rune of Archery" "Courtesan Mannan's Rune of Cruelty" "Craiceann's Rune of Recovery" "Craiceann's Rune of Warding" "Farrul's Rune of the Chase" "Farrul's Rune of the Hunt" "Fenumus' Rune of Agony" "Fenumus' Rune of Draining" "Fenumus' Rune of Spinning" "Glacial Rune" "Greater Adept Rune" "Greater Desert Rune" "Greater Inspiration Rune" "Greater Resolve Rune" "Greater Robust Rune" "Greater Stone Rune" "Inspiration Rune" "Iron Rune" "Lesser Desert Rune" "Lesser Inspiration Rune" "Lesser Rebirth Rune" "Lesser Resolve Rune" "Lesser Ward Rune" "Medved's Tending" "Resolve Rune" "Robust Rune" "Rune of Liberation" "Rune of Confrontation" "Rune of Consistency" "Rune of Foundations"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # socketPart2
+    BaseType == "Desert Rune" "Farrul's Rune of Grace" "Greater Body Rune" "Greater Charging Rune" "Greater Glacial Rune" "Greater Iron Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Rune of Tithing" "Greater Storm Rune" "Greater Ward Rune" "Hedgewitch Assandra's Rune of Wisdom" "Ire of Aldur" "Lady Hestra's Rune of Winter" "Lesser Adept Rune" "Lesser Body Rune" "Lesser Glacial Rune" "Lesser Iron Rune" "Lesser Mind Rune" "Lesser Robust Rune" "Lesser Stone Rune" "Lesser Storm Rune" "Mind Rune" "Passion of Aldur" "Rebirth Rune" "Rune of Accumulation" "Rune of Culmination" "Rune of Reach" "Rune of Renown" "Rune of the Blossom" "Saqawal's Rune of Erosion" "Saqawal's Rune of the Sky" "Storm Rune" "Thane Girt's Rune of Wildness" "Thane Grannell's Rune of Mastery" "Thane Leld's Rune of Spring" "The Greatwolf's Rune of Willpower" "Thrud's Might" "Uhtred's Sidereus" "Ward Rune" "Warding Rune of Armature" "Warding Rune of Courage" "Warding Rune of Equinox" "Warding Rune of Heart" "Warding Rune of Hollowing" "Warding Rune of Obsession" "Warding Rune of Reinforcement" "Warding Rune of Salvaging" "Warding Rune of Stability"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # socketPart3
+    BaseType == "Charging Rune" "Rune of Vital Flame" "Rune of Vitality" "Rune of the Hunt" "Rune of the Prism" "Saqawal's Rune of Memory" "Stone Rune" "Thane Myrk's Rune of Summer" "The Greatwolf's Rune of Claws" "Warding Rune of Annihilation" "Warding Rune of Bodyguards" "Warding Rune of Desperation" "Warding Rune of Disintegration" "Warding Rune of Glancing" "Warding Rune of Nourishment" "Warding Rune of Protection" "Warding Rune of Symbiosis"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # socketPart4
+    BaseType == "Lesser Charging Rune"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+
+
+Show # newOmen
+    Class == "Omen"
+    SetFontSize 31
+    SetTextColor 255 229 234 255
+    SetBackgroundColor 50 21 29 240
+    SetBorderColor 255 157 169 245
+
+Show # Craft35 unknown Perfect Essence
+    BaseType "Perfect Essence"
+    Class == "Stackable Currency"
+    SetFontSize 32
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+
+Show # Craft35 unknown Greater Essence
+    BaseType "Greater Essence"
+    Class == "Stackable Currency"
+    SetFontSize 31
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+
+Show # newEssence
+    BaseType "Essence"
+    Class == "Stackable Currency"
+    SetFontSize 34
+    SetTextColor 220 234 255 255
+    SetBackgroundColor 16 32 60 240
+    SetBorderColor 128 170 255 245
+    PlayAlertSound 10 85
+
+Show # newSocket
+    Class == "Augment"
+    SetFontSize 31
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 132 154 175 255
+    PlayAlertSound 10 65
+
+Show # newWombgift
+    Class == "Wombgifts"
+    SetFontSize 31
+    SetTextColor 255 233 215 255
+    SetBackgroundColor 64 40 26 240
+    SetBorderColor 255 198 162 245
+
+Show # newLiquid
+    BaseType "Liquid "
+    Class == "Stackable Currency"
+    SetFontSize 31
+    SetTextColor 243 223 255 255
+    SetBackgroundColor 39 21 50 240
+    SetBorderColor 213 160 255 245
+
+Show # newCatalyst
+    BaseType "Catalyst"
+    Class == "Stackable Currency"
+    SetFontSize 31
+    SetTextColor 237 255 209 255
+    SetBackgroundColor 37 53 15 240
+    SetBorderColor 200 242 119 245
+
+Show # currencyB
+    BaseType == "Albino Rhoa Feather" "Cryptic Key"
+    SetFontSize 29
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # qualityStack
+    BaseType == "Chance Shard"
+    StackSize >= 4
+    SetFontSize 29
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # qualitySingle
+    BaseType == "Chance Shard"
+    SetFontSize 26
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # smallCurrency
+    BaseType == "Alchemy Shard" "Artificer's Shard" "Regal Shard" "Scroll of Wisdom" "Transmutation Shard"
+    StackSize >= 10
+    SetFontSize 29
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Hide # smallCraft
+    AlwaysShow False
+    BaseType == "Alchemy Shard" "Artificer's Shard" "Regal Shard" "Scroll of Wisdom" "Transmutation Shard"
+    AreaLevel >= 65
+    StackSize < 4
+    DisableDropSound
+
+Show # smallRest
+    BaseType == "Alchemy Shard" "Artificer's Shard" "Regal Shard" "Scroll of Wisdom" "Transmutation Shard"
+    SetFontSize 26
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+
+Show # otherCurrency
+    Class == "Stackable Currency" "Incubators"
+    SetFontSize 31
+    SetTextColor 255 218 138 255
+    SetBackgroundColor 41 31 18 245
+    SetBorderColor 182 139 69 255
+    PlayAlertSound 10 65
+
+# --- 06 | Compact equipment and identified modifiers ---
+
+Show # oversocket3
+    Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Talismans" "Traps" "Two Hand Maces" "Two Hand Swords"
+    Sockets >= 3
+    Rarity Normal Magic Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # oversocket2
+    Class == "Boots" "Bucklers" "Crest Shields" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Sceptres" "Spears" "Targes" "Tower Shields" "Wands"
+    Sockets >= 2
+    Rarity Normal Magic Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # overquality
+    Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Talismans" "Traps" "Two Hand Maces" "Two Hand Swords" "Boots" "Bucklers" "Crest Shields" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Sceptres" "Spears" "Targes" "Tower Shields" "Wands" "Quivers" "Amulets" "Rings" "Belts"
+    Quality >= 21
+    Rarity Normal Magic Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # twice
+    TwiceCorrupted True
+    Rarity Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # ruby
+    BaseType == "Ruby" "Time-Lost Ruby"
+    Class == "Jewels"
+    SetFontSize 29
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 128 172 164 255
+
+Show # jewels
+    Class == "Jewels"
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # swordRoll
+    Class == "Two Hand Swords" "One Hand Swords"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Merciless" "Flaring" "Dictator's" "of War" "of Celebration"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # swordPair
+    Class == "Two Hand Swords" "One Hand Swords"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=2 "Amazon's" "of the Vampire" "of Shattering"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # bootsRoll
+    Class == "Boots"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Hellion's"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # armourRoll
+    Class == "Body Armours"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Prime" "Queen's" "of Thermokryptance" "Impervious"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # helmPair
+    Class == "Helmets"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=2 "Fecund" "of Furring" "of Bameth" "Crocodile's" "of Haast" "of Tzteosh" "of Ephij"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # glovePair
+    Class == "Gloves"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=2 "Flaring" "of Renown" "Amazon's" "Athlete's" "of Bameth"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # amuletRoll
+    Class == "Amulets"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Countess'" "of Battle" "of the Infinite" "Confident"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # ringRoll
+    Class == "Rings"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Flaring"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # beltPair
+    Class == "Belts"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=2 "of the Gods" "of Bameth" "Fecund" "Unmoving"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # shieldRoll
+    Class == "Tower Shields"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "of the Everlasting" "of Thermokryptance"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # crossbowRoll
+    Class == "Crossbows"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Merciless" "of the Sniper"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # bowRoll
+    Class == "Bows"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Merciless" "of Many" "of the Sniper"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # casterRoll
+    Class == "Wands" "Staves"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "Runic" "of Finesse"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # minionRoll
+    Class == "Sceptres"
+    Identified True
+    Rarity Magic Rare
+    HasExplicitMod >=1 "King's" "Slavedriver's" "Empowering"
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+    MinimapIcon 2 Cyan Square
+
+Show # priority Duelist rare or magic 80+
+    BaseType == "Blacksteel Gauntlets" "Blacksteel Sabatons" "Gold Amulet" "Gold Ring" "Greatsword" "Heavy Belt" "Paragon Greathelm" "Tawhoan Tower Shield" "Vaal Greaves" "Warlord Cuirass"
+    Rarity Magic Rare
+    ItemLevel >= 80
+    Corrupted False
+    Mirrored False
+    SetFontSize 29
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 128 172 164 255
+
+Show # priority Duelist normal 81+
+    BaseType == "Blacksteel Gauntlets" "Blacksteel Sabatons" "Gold Amulet" "Gold Ring" "Greatsword" "Heavy Belt" "Paragon Greathelm" "Tawhoan Tower Shield" "Vaal Greaves" "Warlord Cuirass"
+    Rarity Normal
+    ItemLevel >= 81
+    Corrupted False
+    Mirrored False
+    SetFontSize 29
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 128 172 164 255
+
+Show # high jewellery trade
+    Class == "Amulets" "Rings" "Belts"
+    ItemLevel >= 82
+    Rarity Magic Rare
+    Corrupted False
+    Mirrored False
+    SetFontSize 29
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 128 172 164 255
+
+Show # specialBases
+    BaseType == "Aberrant Sledge" "Abyssal Signet" "Ancient Gauntlets" "Ancient Leggings" "Ancient Mail" "Ancient Visor" "Anemic Flask" "Glacial Fortress" "Heartwood Shortbow" "Loaded Belt" "Ornate Ringmail" "Pearlescent Amulet" "Perching Staff" "Primal Markings" "Primordial Blade" "Reflecting Staff" "Runic Fork" "Sacrificial Regalia" "Scarlet Pendant" "Tenebrous Crown" "Twisted Wand" "Two-Stone Ring" "Venerable Defender" "Veridical Chain" "Warding Quarterstaff" "Dusk Amulet" "Dusk Ring" "Gloam Amulet" "Gloam Ring" "Penumbra Amulet" "Penumbra Ring" "Tenebrous Amulet" "Tenebrous Ring" "Absent Amulet" "Grasping Mail" "Refined Breach Ring" "Biostatic Ring" "Corona Amulet" "Distorted Amulet" "Forking Belt" "Grasping Ring" "Invoking Belt" "Kinetic Ring" "Lament Amulet" "Mnemonic Ring" "Oneiric Ring" "Portent Amulet" "Sinew Belt" "Stalking Belt" "Twisted Amulet"
+    Rarity Normal Magic Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # specialBasesPart2
+    BaseType == "Vitalic Ring" "Breach Ring"
+    Rarity Normal Magic Rare
+    SetFontSize 30
+    SetTextColor 244 250 255 255
+    SetBackgroundColor 25 53 73 255
+    SetBorderColor 142 219 255 255
+
+Show # tier3
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 3
+    SetFontSize 28
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 156 170 186 255
+
+Show # tier2focus
+    BaseType == "Greatsword" "Ancestral Sword" "Tyrant Blade" "Holy Longsword" "Khanda" "Balanced Longsword" "Warlord Cuirass" "Paragon Greathelm" "Imperial Greathelm" "Vaal Greaves" "Blacksteel Sabatons" "Blacksteel Gauntlets" "Tawhoan Tower Shield" "Gold Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet" "Dark Blade" "Messer" "Kalguuran Shortsword" "Molten Shortsword" "Imperial Sword" "Soldier Cuirass" "Abyssal Cuirass" "Utzaal Cuirass" "Gladiatorial Helm" "Commander Gauntlets" "Polished Bracers" "Vaal Mitts" "Massive Mitts" "Vaal Gloves" "Tasalian Greaves" "Fortress Sabatons" "Vaal Tower Shield" "Blacksteel Crest Shield" "Golden Targe" "Heavy Belt" "Utility Belt" "Plate Belt" "Ruby Ring" "Topaz Ring" "Sapphire Ring" "Amethyst Ring" "Stellar Amulet" "Amber Amulet" "Iron Ring" "Ancestral Tiara" "Crescent Dagger" "Daggerfoot Shoes" "Falconer's Jacket"
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 2
+    SetFontSize 25
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # tier2focusPart2
+    BaseType == "Maji Talisman" "Obliterator Bow" "Ornate Knife" "Ritual Dagger" "Slipstrike Vest" "Spectral Kris" "Storm Dagger" "Vile Robe" "Desolate Crossbow" "Drakeskin Boots" "Gemini Bow" "Gemini Crossbow" "Heavy Trap" "Kamasan Tiara" "Masterwork Trap" "Mechanised Trap" "Sanctified Staff" "Siege Crossbow" "Sirenscale Gloves" "Sleek Jacket" "Tasalian Focus" "Extravagant Crossbow" "Primed Quiver" "Visceral Quiver" "Warmonger Bow" "Razor Quarterstaff" "Sinister Quarterstaff" "Withered Wand" "Dueling Wand" "Galvanic Wand" "Rattling Sceptre" "Omen Sceptre" "Chiming Staff" "Alpha Talisman" "Swiftstalker Coat" "Cinquedea" "Leyline Focus" "Adherent Cuffs" "Akoyan Spear" "Amphora Trap" "Bolting Quarterstaff" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Dastard Armour" "Death Mail" "Desert Buckler" "Fanatic Greathammer" "Flying Spear"
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 2
+    SetFontSize 25
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # tier2focusPart3
+    BaseType == "Freebooter Cap" "Grinning Mask" "Honed Dagger" "Jade Talisman" "Marauding Mace" "Massive Greathammer" "Paralysing Staff" "Secured Wraps" "Sekhema Sandals" "Skullcrusher Quarterstaff" "Trarthan Cannon" "Wolfskin Mantle" "Volant Quiver" "Penetrating Quiver" "Chronal Sceptre" "Wrath Sceptre" "Attuned Wand" "Frigid Wand" "Voltaic Staff" "Sacred Focus" "Sorcerous Tiara" "Sacramental Robe" "Dreaming Quarterstaff" "Wyrmscale Coat" "Vaal Wraps" "Fanatic Bow" "Guardian Bow" "Flowing Raiment" "Gleaming Cuffs" "Luxurious Slippers"
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 2
+    SetFontSize 25
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # tier2craft
+    Rarity Rare
+    Identified False
+    UnidentifiedItemTier >= 2
+    ItemLevel >= 81
+    SetFontSize 25
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # main82
+    BaseType == "Greatsword" "Ancestral Sword" "Tyrant Blade" "Holy Longsword" "Khanda" "Balanced Longsword" "Warlord Cuirass" "Paragon Greathelm" "Imperial Greathelm" "Vaal Greaves" "Blacksteel Sabatons" "Blacksteel Gauntlets" "Tawhoan Tower Shield" "Gold Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet"
+    ItemLevel >= 82
+    Corrupted False
+    Mirrored False
+    Rarity Normal Magic Rare
+    SetFontSize 27
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # main81
+    BaseType == "Greatsword" "Ancestral Sword" "Tyrant Blade" "Holy Longsword" "Khanda" "Balanced Longsword" "Warlord Cuirass" "Paragon Greathelm" "Imperial Greathelm" "Vaal Greaves" "Blacksteel Sabatons" "Blacksteel Gauntlets" "Tawhoan Tower Shield" "Gold Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet"
+    ItemLevel >= 81
+    Corrupted False
+    Mirrored False
+    Rarity Normal Magic Rare
+    SetFontSize 27
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # main80
+    BaseType == "Greatsword" "Ancestral Sword" "Tyrant Blade" "Holy Longsword" "Khanda" "Balanced Longsword" "Warlord Cuirass" "Paragon Greathelm" "Imperial Greathelm" "Vaal Greaves" "Blacksteel Sabatons" "Blacksteel Gauntlets" "Tawhoan Tower Shield" "Gold Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet"
+    ItemLevel >= 80
+    Corrupted False
+    Mirrored False
+    Rarity Normal Magic Rare
+    SetFontSize 25
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # offhand82
+    BaseType == "Dark Blade" "Messer" "Kalguuran Shortsword" "Molten Shortsword" "Imperial Sword" "Soldier Cuirass" "Abyssal Cuirass" "Utzaal Cuirass" "Gladiatorial Helm" "Commander Gauntlets" "Polished Bracers" "Vaal Mitts" "Massive Mitts" "Vaal Gloves" "Tasalian Greaves" "Fortress Sabatons" "Vaal Tower Shield" "Blacksteel Crest Shield" "Golden Targe" "Heavy Belt" "Utility Belt" "Plate Belt" "Ruby Ring" "Topaz Ring" "Sapphire Ring" "Amethyst Ring" "Stellar Amulet" "Amber Amulet" "Iron Ring"
+    ItemLevel >= 82
+    Corrupted False
+    Mirrored False
+    Rarity Magic Rare
+    SetFontSize 27
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # meta82
+    BaseType == "Ancestral Tiara" "Crescent Dagger" "Daggerfoot Shoes" "Falconer's Jacket" "Maji Talisman" "Obliterator Bow" "Ornate Knife" "Ritual Dagger" "Slipstrike Vest" "Spectral Kris" "Storm Dagger" "Vile Robe" "Desolate Crossbow" "Drakeskin Boots" "Gemini Bow" "Gemini Crossbow" "Heavy Trap" "Kamasan Tiara" "Masterwork Trap" "Mechanised Trap" "Sanctified Staff" "Siege Crossbow" "Sirenscale Gloves" "Sleek Jacket" "Tasalian Focus" "Extravagant Crossbow" "Primed Quiver" "Visceral Quiver" "Warmonger Bow" "Razor Quarterstaff" "Sinister Quarterstaff" "Withered Wand" "Dueling Wand" "Galvanic Wand" "Rattling Sceptre" "Omen Sceptre" "Chiming Staff" "Alpha Talisman" "Swiftstalker Coat" "Cinquedea" "Leyline Focus"
+    ItemLevel >= 82
+    Corrupted False
+    Mirrored False
+    Rarity Magic Rare
+    SetFontSize 27
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # more82
+    BaseType == "Adherent Cuffs" "Akoyan Spear" "Amphora Trap" "Bolting Quarterstaff" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Dastard Armour" "Death Mail" "Desert Buckler" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Grinning Mask" "Honed Dagger" "Jade Talisman" "Marauding Mace" "Massive Greathammer" "Paralysing Staff" "Secured Wraps" "Sekhema Sandals" "Skullcrusher Quarterstaff" "Trarthan Cannon" "Wolfskin Mantle" "Volant Quiver" "Penetrating Quiver" "Chronal Sceptre" "Wrath Sceptre" "Attuned Wand" "Frigid Wand" "Voltaic Staff" "Sacred Focus" "Sorcerous Tiara" "Sacramental Robe" "Dreaming Quarterstaff" "Wyrmscale Coat" "Vaal Wraps" "Fanatic Bow" "Guardian Bow" "Flowing Raiment" "Gleaming Cuffs" "Luxurious Slippers"
+    ItemLevel >= 82
+    Corrupted False
+    Mirrored False
+    Rarity Magic Rare
+    SetFontSize 27
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # socketCraft
+    Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Talismans" "Traps" "Two Hand Maces" "Two Hand Swords"
+    Sockets >= 2
+    ItemLevel >= 80
+    Rarity Normal Magic Rare
+    Corrupted False
+    Mirrored False
+    SetFontSize 23
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # charmsGood
+    BaseType == "Golden Charm" "Silver Charm" "Amethyst Charm"
+    ItemLevel >= 80
+    SetFontSize 26
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # flaskQuality
+    BaseType == "Lesser Life Flask" "Medium Life Flask" "Greater Life Flask" "Grand Life Flask" "Giant Life Flask" "Colossal Life Flask" "Gargantuan Life Flask" "Transcendent Life Flask" "Ultimate Life Flask" "Lesser Mana Flask" "Medium Mana Flask" "Greater Mana Flask" "Grand Mana Flask" "Giant Mana Flask" "Colossal Mana Flask" "Gargantuan Mana Flask" "Transcendent Mana Flask" "Ultimate Mana Flask" "Thawing Charm" "Staunching Charm" "Antidote Charm" "Dousing Charm" "Grounding Charm" "Stone Charm" "Silver Charm" "Ruby Charm" "Sapphire Charm" "Topaz Charm" "Amethyst Charm" "Golden Charm" "Cleansing Charm"
+    Quality >= 15
+    SetFontSize 23
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 88 99 109 150
+
+Show # protected
+    AlwaysShow True
+    SetFontSize 28
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 132 154 175 255
+
+# --- 07 | Existing endgame exclusions and visible fallback ---
+
+Hide # flaskLow
+    AlwaysShow False
+    BaseType == "Lesser Life Flask" "Medium Life Flask" "Greater Life Flask" "Grand Life Flask" "Giant Life Flask" "Colossal Life Flask" "Gargantuan Life Flask" "Transcendent Life Flask" "Ultimate Life Flask" "Lesser Mana Flask" "Medium Mana Flask" "Greater Mana Flask" "Grand Mana Flask" "Giant Mana Flask" "Colossal Mana Flask" "Gargantuan Mana Flask" "Transcendent Mana Flask" "Ultimate Mana Flask" "Thawing Charm" "Staunching Charm" "Antidote Charm" "Dousing Charm" "Grounding Charm" "Stone Charm" "Silver Charm" "Ruby Charm" "Sapphire Charm" "Topaz Charm" "Amethyst Charm" "Golden Charm" "Cleansing Charm"
+    AreaLevel >= 65
+    Rarity Normal Magic Rare
+    DisableDropSound
+
+Hide # gearLowGloves
+    AlwaysShow False
+    BaseType == "Adherent Cuffs" "Adorned Gloves" "Aged Cuffs" "Ancient Cuffs" "Barbed Bracers" "Blacksteel Gauntlets" "Bolstered Mitts" "Bound Cuffs" "Buckled Wraps" "Burnished Gauntlets" "Commander Gauntlets" "Cultist Gauntlets" "Destroyer Mitts" "Detailed Mitts" "Doubled Gauntlets" "Elegant Wraps" "Embroidered Gloves" "Engraved Bracers" "Fine Bracers" "Firm Bracers" "Furtive Wraps" "Gauze Wraps" "Gleaming Cuffs" "Goldcast Cuffs" "Grand Bracers" "Grand Manchettes" "Grim Gloves" "Hardened Bracers" "Intricate Gloves" "Jewelled Gloves" "Kalguuran Cuffs" "Knightly Mitts" "Layered Gauntlets" "Linen Wraps" "Massive Mitts" "Moulded Mitts" "Opulent Gloves" "Ornate Gauntlets" "Ornate Mitts" "Pauascale Gloves" "Plate Gauntlets" "Polished Bracers" "Righteous Cuffs" "Ringmail Gauntlets" "Riveted Mitts" "Rope Cuffs" "Sectioned Bracers" "Secured Wraps" "Signet Cuffs" "Sirenscale Gloves"
+    Class == "Gloves"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowGlovesPart2
+    AlwaysShow False
+    BaseType == "Sombre Gloves" "Spined Bracers" "Spiral Wraps" "Stalking Bracers" "Steelmail Gauntlets" "Stitched Gloves" "Stocky Mitts" "Suede Bracers" "Tempered Mitts" "Titan Mitts" "Torn Gloves" "Utility Wraps" "Vaal Gloves" "Vaal Mitts" "Vaal Wraps" "War Wraps"
+    Class == "Gloves"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowSpears
+    AlwaysShow False
+    BaseType == "Akoyan Spear" "Barbed Spear" "Flying Spear" "Forked Spear" "Grand Spear" "Guardian Spear" "Hardwood Spear" "Helix Spear" "Hunting Spear" "Ironhead Spear" "Orichalcum Spear" "Pronged Spear" "Seaglass Spear" "Soaring Spear" "Spiked Spear" "Stalking Spear" "Striking Spear" "Temple Spear" "War Spear" "Winged Spear"
+    Class == "Spears"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTalismans
+    AlwaysShow False
+    BaseType == "Alpha Talisman" "Ashbark Talisman" "Changeling Talisman" "Condemned Talisman" "Familial Talisman" "Fang Talisman" "Fungal Talisman" "Jade Talisman" "Lumbering Talisman" "Maji Talisman" "Nettle Talisman" "Roaring Talisman" "Spiny Talisman" "Thunder Talisman" "Vicious Talisman" "Wildwood Talisman" "Wingbeat Talisman"
+    Class == "Talismans"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTraps
+    AlwaysShow False
+    BaseType == "Amphora Trap" "Arsonist's Trap" "Clockwork Trap" "Heavy Trap" "Hook Trap" "Jaw Trap" "Lead Trap" "Lethal Trap" "Masterwork Trap" "Mechanised Trap" "Medallion Trap" "Refined Trap" "Voltaic Trap"
+    Class == "Traps"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowHelmets
+    AlwaysShow False
+    BaseType == "Ancestral Tiara" "Archon Crown" "Beaded Circlet" "Brigand Mask" "Brimmed Helm" "Chain Tiara" "Champion Helm" "Closed Helm" "Corsair Cap" "Covert Hood" "Cowled Helm" "Cryptic Crown" "Cryptic Helm" "Cultist Crown" "Death Mask" "Decorated Helm" "Desert Cap" "Divine Crown" "Druidic Crown" "Elite Greathelm" "Face Mask" "Faridun Mask" "Feathered Tiara" "Felt Cap" "Fierce Greathelm" "Freebooter Cap" "Gallant Helm" "Gladiatorial Helm" "Gold Circlet" "Goliath Greathelm" "Grand Visage" "Grinning Mask" "Guarded Helm" "Guardian Greathelm" "Heavy Crown" "Hewn Mask" "Hooded Mask" "Horned Crown" "Hunter Hood" "Imperial Greathelm" "Iron Crown" "Jade Tiara" "Kamasan Tiara" "Lace Hood" "Lavish Crown" "Leatherbound Hood" "Magus Tiara" "Martyr Crown" "Masked Greathelm" "Noble Circlet"
+    Class == "Helmets"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowHelmetsPart2
+    AlwaysShow False
+    BaseType == "Paragon Greathelm" "Plumed Cap" "Rusted Greathelm" "Saintly Crown" "Sentinel Greathelm" "Shabby Hood" "Shaded Mask" "Shielded Helm" "Skycrown Tiara" "Soaring Mask" "Soldier Greathelm" "Solid Mask" "Sorcerous Tiara" "Spired Greathelm" "Spiritbone Crown" "Trapper Hood" "Tribal Mask" "Twig Circlet" "Twilight Tiara" "Veiled Mask" "Velvet Cap" "Vermeil Circlet" "Viper Cap" "Visored Helm" "Warded Helm" "Warmonger Greathelm" "Warrior Greathelm" "Wicker Tiara" "Woven Cap" "Wrapped Greathelm"
+    Class == "Helmets"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTwoHandSwords
+    AlwaysShow False
+    BaseType == "Ancestral Sword" "Balanced Longsword" "Cursed Blade" "Dread Longsword" "Flamberge" "Greatsword" "Holy Longsword" "Hungering Longsword" "Khanda" "Lithe Blade" "Ornate Longsword" "Regalia Longsword" "Tyrant Blade"
+    Class == "Two Hand Swords"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowCrestShields
+    AlwaysShow False
+    BaseType == "Blacksteel Crest Shield" "Blazon Crest Shield" "Deified Crest Shield" "Emblem Crest Shield" "Empyreal Crest Shield" "Intricate Crest Shield" "Jingling Crest Shield" "Omen Crest Shield" "Sekheman Crest Shield" "Sigil Crest Shield" "Vaal Crest Shield"
+    Class == "Crest Shields"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBoots
+    AlwaysShow False
+    BaseType == "Apostle Leggings" "Blacksteel Sabatons" "Bladed Shoes" "Bold Sabatons" "Bound Sandals" "Braced Sabatons" "Bronze Greaves" "Bulwark Greaves" "Cavalry Boots" "Charmed Shoes" "Cinched Boots" "Covered Sabatons" "Cryptic Leggings" "Daggerfoot Shoes" "Dragonscale Boots" "Drakeskin Boots" "Elaborate Sandals" "Embossed Boots" "Embroidered Boots" "Faithful Leggings" "Feathered Sandals" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Fortress Sabatons" "Gilt Leggings" "Grand Cuisses" "Hunting Shoes" "Iron Greaves" "Laced Boots" "Lattice Sandals" "Leatherplate Boots" "Lizardscale Boots" "Luxurious Slippers" "Mail Sabatons" "Noble Sabatons" "Ornate Greaves" "Pious Leggings" "Quickslip Shoes" "Reefsteel Greaves" "Rough Greaves" "Sandsworn Sandals" "Secured Leggings" "Sekhema Sandals" "Silk Slippers" "Stacked Sabatons" "Steelpoint Shoes" "Stone Greaves" "Straw Sandals" "Studded Sandals"
+    Class == "Boots"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBootsPart2
+    AlwaysShow False
+    BaseType == "Tasalian Greaves" "Threaded Shoes" "Totemic Greaves" "Trimmed Greaves" "Vaal Greaves" "Velour Shoes" "Veteran Sabatons" "Wanderer Shoes" "Warlock Leggings" "Weaver Leggings" "Wrapped Sandals"
+    Class == "Boots"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowQuarterstaves
+    AlwaysShow False
+    BaseType == "Aegis Quarterstaff" "Aeonic Quarterstaff" "Anima Quarterstaff" "Bolting Quarterstaff" "Crescent Quarterstaff" "Dreaming Quarterstaff" "Gothic Quarterstaff" "Graceful Quarterstaff" "Long Quarterstaff" "Lunar Quarterstaff" "Pious Quarterstaff" "Razor Quarterstaff" "Sinister Quarterstaff" "Skullcrusher Quarterstaff" "Smooth Quarterstaff" "Steelpoint Quarterstaff" "Striking Quarterstaff" "Wrapped Quarterstaff"
+    Class == "Quarterstaves"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowStaves
+    AlwaysShow False
+    BaseType == "Ashen Staff" "Chiming Staff" "Druidic Staff" "Gelid Staff" "Paralysing Staff" "Permafrost Staff" "Pyrophyte Staff" "Ravenous Staff" "Reaping Staff" "Rending Staff" "Roaring Staff" "Sanctified Staff" "Voltaic Staff"
+    Class == "Staves"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowDaggers
+    AlwaysShow False
+    BaseType == "Charged Dirk" "Cinquedea" "Crescent Dagger" "Hexed Blade" "Honed Dagger" "Mail Breaker" "Midnight Dirk" "Ornate Knife" "Parrying Dagger" "Phantom Kris" "Plate Piercer" "Ritual Dagger" "Simple Dagger" "Spectral Kris" "Storm Dagger"
+    Class == "Daggers"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBodyArmours
+    AlwaysShow False
+    BaseType == "Abyssal Cuirass" "Adorned Coat" "Altar Robe" "Ancestral Mail" "Anchorite Garb" "Arcane Raiment" "Assassin Garb" "Austere Garb" "Belted Coat" "Bone Raiment" "Chain Mail" "Champion Cuirass" "Cleric Vestments" "Cloaked Mail" "Conjurer Mantle" "Conqueror Plate" "Corsair Coat" "Corvus Mantle" "Dastard Armour" "Death Mail" "Death Mantle" "Elementalist Robe" "Enlightened Robe" "Explorer Armour" "Exquisite Vest" "Falconer's Jacket" "Feathered Raiment" "Feathered Robe" "Flowing Raiment" "Full Plate" "Fur Plate" "Garment" "Gilded Vestments" "Gladiator Armour" "Glorious Plate" "Grand Regalia" "Hardleather Coat" "Havoc Raiment" "Hermit Garb" "Heroic Armour" "Hexer's Robe" "Iron Cuirass" "Ironclad Vestments" "Keth Raiment" "Knight Armour" "Lamellar Mail" "Leather Vest" "Mail Vestments" "Maji Platemail" "Marabout Garb"
+    Class == "Body Armours"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBodyArmoursPart2
+    AlwaysShow False
+    BaseType == "Maraketh Cuirass" "Monastic Garb" "Ornate Plate" "Overclad Armour" "Pathfinder Coat" "Pilgrim Vestments" "Plated Vestments" "Quilted Vest" "Raider Plate" "Rambler Jacket" "Reckoner Jacket" "Revered Vestments" "Rhoahide Coat" "Rogue Armour" "Rusted Cuirass" "Sacramental Robe" "Sacrificial Mantle" "Scale Mail" "Scout's Vest" "Seastorm Mantle" "Serpentscale Coat" "Shaman Mantle" "Shrouded Vest" "Silk Robe" "Sleek Jacket" "Slipstrike Vest" "Smuggler Coat" "Soldier Cuirass" "Steel Plate" "Strider Vest" "Studded Vest" "Swiftstalker Coat" "Tattered Robe" "Thane Mail" "Tideseer Mantle" "Tournament Mail" "Umbral Garb" "Utzaal Cuirass" "Vaal Cuirass" "Vagabond Armour" "Venerated Mantle" "Vile Robe" "Votive Raiment" "Warlord Cuirass" "Waxed Jacket" "Wayfarer Jacket" "Wolfskin Mantle" "Wyrmscale Coat" "Zenith Vestments"
+    Class == "Body Armours"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowOneHandSwords
+    AlwaysShow False
+    BaseType == "Commander Sword" "Dark Blade" "Gothic Sword" "Imperial Sword" "Kalguuran Shortsword" "Machete" "Messer" "Molten Shortsword" "Mortuary Sword" "Runic Shortsword" "Sabre" "Temporal Blade" "Vampiric Sword"
+    Class == "One Hand Swords"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBucklers
+    AlwaysShow False
+    BaseType == "Aegis Buckler" "Ancient Buckler" "Array Buckler" "Desert Buckler" "Edged Buckler" "Gutspike Buckler" "Iron Buckler" "Laminate Buckler" "Leather Buckler" "Ornate Buckler" "Pearl Buckler" "Plated Buckler" "Ridged Buckler" "Spiked Buckler" "Wooden Buckler"
+    Class == "Bucklers"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowCrossbows
+    AlwaysShow False
+    BaseType == "Conscripted Instrument" "Desolate Crossbow" "Dyad Crossbow" "Elegant Crossbow" "Engraved Crossbow" "Esoteric Crossbow" "Extravagant Crossbow" "Flexed Crossbow" "Gemini Crossbow" "Infernal Crossbow" "Intricate Crossbow" "Makeshift Crossbow" "Siege Crossbow" "Stout Crossbow" "Tense Crossbow" "Trarthan Cannon"
+    Class == "Crossbows"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowWands
+    AlwaysShow False
+    BaseType == "Acrid Wand" "Attuned Wand" "Bone Wand" "Dueling Wand" "Frigid Wand" "Galvanic Wand" "Searing Wand" "Siphoning Wand" "Volatile Wand" "Withered Wand"
+    Class == "Wands"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTwoHandMaces
+    AlwaysShow False
+    BaseType == "Anvil Maul" "Crumbling Maul" "Cultist Greathammer" "Fanatic Greathammer" "Felled Greatclub" "Forge Maul" "Giant Maul" "Ironwood Greathammer" "Leaden Greathammer" "Massive Greathammer" "Oak Greathammer" "Pointed Maul" "Precise Greathammer" "Ruination Maul" "Sacred Maul" "Studded Greatclub" "Tawhoan Greatclub" "Temple Maul" "Totemic Greatclub"
+    Class == "Two Hand Maces"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBows
+    AlwaysShow False
+    BaseType == "Artillery Bow" "Cavalry Bow" "Chieftain Bow" "Composite Bow" "Crude Bow" "Dualstring Bow" "Fanatic Bow" "Gemini Bow" "Guardian Bow" "Heavy Bow" "Ironwood Shortbow" "Obliterator Bow" "Recurve Bow" "Shortbow" "Warbow" "Warden Bow" "Warmonger Bow" "Zealot Bow"
+    Class == "Bows"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTarges
+    AlwaysShow False
+    BaseType == "Aureate Targe" "Baroque Targe" "Crescent Targe" "Golden Targe" "Grand Targe" "Hardwood Targe" "Mammoth Targe" "Mosaic Targe" "Pelage Targe" "Soaring Targe"
+    Class == "Targes"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowOneHandMaces
+    AlwaysShow False
+    BaseType == "Akoyan Club" "Crown Mace" "Execratus Hammer" "Flanged Mace" "Fortified Hammer" "Kalguuran Forgehammer" "Lumen Mace" "Marauding Mace" "Molten Hammer" "Morning Star" "Plated Mace" "Slim Mace" "Smithing Hammer" "Spiked Club" "Strife Pick" "Torment Club" "Warpick" "Wooden Club"
+    Class == "One Hand Maces"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowSceptres
+    AlwaysShow False
+    BaseType == "Chronal Sceptre" "Clasped Sceptre" "Omen Sceptre" "Rattling Sceptre" "Shrine Sceptre" "Stoic Sceptre" "Wrath Sceptre"
+    Class == "Sceptres"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowQuivers
+    AlwaysShow False
+    BaseType == "Blunt Quiver" "Broadhead Quiver" "Fire Quiver" "Penetrating Quiver" "Primed Quiver" "Sacral Quiver" "Serrated Quiver" "Toxic Quiver" "Two-Point Quiver" "Visceral Quiver" "Volant Quiver"
+    Class == "Quivers"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowFoci
+    AlwaysShow False
+    BaseType == "Antler Focus" "Attuned Focus" "Crystal Focus" "Druidic Focus" "Engraved Focus" "Leyline Focus" "Oracular Focus" "Radiant Focus" "Sacred Focus" "Tasalian Focus" "Tonal Focus" "Twig Focus" "Voodoo Focus" "Woven Focus"
+    Class == "Foci"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowTowerShields
+    AlwaysShow False
+    BaseType == "Barricade Tower Shield" "Blacksteel Tower Shield" "Braced Tower Shield" "Crucible Tower Shield" "Defiant Tower Shield" "Effigial Tower Shield" "Fortress Tower Shield" "Heraldric Tower Shield" "Painted Tower Shield" "Phalanx Tower Shield" "Rampart Tower Shield" "Royal Tower Shield" "Splintered Tower Shield" "Stone Tower Shield" "Tawhoan Tower Shield" "Vaal Tower Shield"
+    Class == "Tower Shields"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowRings
+    AlwaysShow False
+    BaseType == "Amethyst Ring" "Emerald Ring" "Gold Ring" "Iron Ring" "Lazuli Ring" "Pearl Ring" "Prismatic Ring" "Ring" "Ruby Ring" "Sapphire Ring" "Topaz Ring" "Unset Ring"
+    Class == "Rings"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowAmulets
+    AlwaysShow False
+    BaseType == "Amber Amulet" "Azure Amulet" "Bloodstone Amulet" "Crimson Amulet" "Gold Amulet" "Jade Amulet" "Lapis Amulet" "Lunar Amulet" "Solar Amulet" "Stellar Amulet"
+    Class == "Amulets"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Hide # gearLowBelts
+    AlwaysShow False
+    BaseType == "Double Belt" "Fine Belt" "Heavy Belt" "Linen Belt" "Long Belt" "Mail Belt" "Ornate Belt" "Plate Belt" "Rawhide Belt" "Utility Belt" "Wide Belt"
+    Class == "Belts"
+    Rarity Normal Magic Rare
+    AreaLevel >= 65
+    DisableDropSound
+
+Show # fallback
+    SetFontSize 28
+    SetTextColor 215 223 230 255
+    SetBackgroundColor 16 22 27 226
+    SetBorderColor 132 154 175 255

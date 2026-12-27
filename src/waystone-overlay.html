@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: file:">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PoE 2 Waystone Analyzer</title>
+  <link rel="stylesheet" href="waystone-overlay.css">
+</head>
+<body>
+  <main class="wo-shell">
+    <header class="wo-titlebar">
+      <div class="wo-brand"><span class="wo-diamond"></span><span>Waystone Intelligence</span></div>
+      <div class="wo-top-actions">
+        <button type="button" id="wo-close" class="wo-close" title="Close (Esc)">✕</button>
+      </div>
+    </header>
+
+    <section id="wo-content" class="wo-content">
+      <div class="wo-empty">Waiting for Waystone data…</div>
+    </section>
+
+    <footer class="wo-footer">
+      <button type="button" id="wo-open-full" class="wo-btn primary">Open Full Analysis ↗</button>
+      <button type="button" id="wo-open-trade" class="wo-btn">Trade Check</button>
+    </footer>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="waystone-data.js"></script>
+  <script src="waystone-modifier-registry.js"></script>
+  <script src="waystone-parser.js"></script>
+  <script src="waystone-reward-engine.js"></script>
+  <script src="waystone-difficulty-engine.js"></script>
+  <script src="waystone-synergy-engine.js"></script>
+  <script src="waystone-build-compatibility.js"></script>
+  <script src="waystone-scoring.js"></script>
+  <script src="waystone-context.js"></script>
+  <script src="waystone-presentation.js"></script>
+  <script src="waystone-storage.js"></script>
+  <script src="waystone-overlay.js"></script>
+</body>
+</html>
