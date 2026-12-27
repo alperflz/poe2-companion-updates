@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const APP_RELEASE_VERSION = '0.8.13';
+const APP_RELEASE_VERSION = '0.8.14';
 const CLASS_PRESETS = {
   Warrior: ['One Hand Maces', 'Two Hand Maces', 'Tower Shields'],
   Ranger: ['Bows', 'Quivers'],

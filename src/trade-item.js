@@ -4,8 +4,19 @@ try { CraftingCoreRef = require('./crafting-core'); } catch {}
 const RARITIES = new Set(['normal', 'magic', 'rare', 'unique']);
 const MOD_KINDS = new Set(['explicit', 'implicit', 'fractured', 'crafted', 'enchant', 'rune', 'augment', 'desecrated', 'mutated', 'bonded', 'sanctified', 'veiled']);
 const METADATA = /^(?:Item Level|Requires|Requirements|Quality|Sockets|Item Class|Rarity|Level|Stack Size|Unidentified|Corrupted|Mirrored|Split|Note|Fractured Item)(?:\s*:|$)|^(?:Armour|Evasion Rating|Energy Shield|Chance to Block|Block Chance|Physical Damage|Elemental Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Charm Slots)\s*:/i;
-const ARMOUR_CLASSES = /^(?:Body Armours|Boots|Gloves|Helmets|Bucklers|Crest Shields|Targes|Tower Shields)$/;
-const LOCAL_DEFENCE = /^(?:[+-]?\d+(?:\.\d+)? to |\d+(?:\.\d+)?% increased )(?:armour|evasion rating|maximum energy shield)(?: and (?:armour|evasion rating|maximum energy shield))*$/;
+const ARMOUR_CLASSES = /^(?:Body Armours|Boots|Gloves|Helmets|Bucklers|Crest Shields|Targes|Tower Shields|Foci)$/;
+const MARTIAL_WEAPON_CLASSES = /^(?:One Hand Swords|Two Hand Swords|One Hand Axes|Two Hand Axes|One Hand Maces|Two Hand Maces|Bows|Crossbows|Daggers|Claws|Quarterstaves|Spears|Flails|Talons)$/;
+const LOCAL_DEFENCE = /^(?:[+-]?\d+(?:\.\d+)? to |\d+(?:\.\d+)?% increased )(?:armour|evasion rating|maximum energy shield|block chance)(?: and (?:armour|evasion rating|maximum energy shield))*$/;
+const LOCAL_WEAPON = /^(?:[+-]?\d+(?:\.\d+)? to accuracy rating|\d+(?:\.\d+)?% increased attack speed)$/;
+const CANONICAL_DUP_HASHES = new Set([
+  'stat_3981240776', // # to Spirit (equipment)
+  'stat_587431675',  // #% increased Critical Hit Chance (equipment/global)
+  'stat_1379411836', // # to all Attributes
+  'stat_3984865854', // #% increased Spirit
+  'stat_2582079000', // Has # Charm Slot
+  'stat_3336230913', // # to maximum Runic Ward
+  'stat_57434274'    // #% increased Experience gain
+]);
 
 function plainStat(text) {
   return text.replace(/\[[^\[\]|]+\|([^\[\]]+)\]/g, '$1')
@@ -27,8 +38,29 @@ function statPattern(template) {
   return new RegExp('^' + pattern + '$');
 }
 
+function invertPolarity(normalized) {
+  const hasReduced = /\breduced\b/i.test(normalized);
+  const hasIncreased = /\bincreased\b/i.test(normalized);
+  const hasLess = /\bless\b/i.test(normalized);
+  const hasMore = /\bmore\b/i.test(normalized);
+  if (hasReduced !== hasIncreased && !hasLess && !hasMore) {
+    return normalized.replace(/\b(?:reduced|increased)\b/gi, m => (m.toLowerCase() === 'reduced' ? 'increased' : 'reduced'));
+  }
+  if (hasLess !== hasMore && !hasReduced && !hasIncreased) {
+    return normalized.replace(/\b(?:less|more)\b/gi, m => (m.toLowerCase() === 'less' ? 'more' : 'less'));
+  }
+  return '';
+}
+
 function statValues(template, description) {
-  return statPattern(template).exec(normalizeStat(description))?.slice(1).map(Number);
+  const norm = normalizeStat(description);
+  const pat = statPattern(template);
+  const direct = pat.exec(norm);
+  if (direct) return direct.slice(1).map(Number);
+  const flipped = invertPolarity(norm);
+  if (!flipped) return undefined;
+  const inv = pat.exec(flipped);
+  return inv ? inv.slice(1).map(v => -Number(v)) : undefined;
 }
 
 function parseItem(raw) {
@@ -151,29 +183,71 @@ function modLine(line, inheritedKind) {
   return { text, kind, tagged: tags.length > 0 };
 }
 
-function findStat(text, kind, index, ordinaryArmour) {
+function findStat(text, kind, index, ctx) {
+  const opts = typeof ctx === 'boolean' ? { ordinaryArmour: ctx, martialWeapon: false, isArmourClass: ctx } : (ctx || {});
   const hasLocalTag = /\s+\(Local\)$/i.test(text);
   const normalized = normalizeStat(text.replace(/\s+\(Local\)$/i, ''));
-  const matches = new Map();
   const kinds = kind === 'rune' || kind === 'augment' ? ['rune', 'augment'] : [kind];
-  for (const bucket of kinds) {
-    for (const entry of index.get(bucket) || []) {
-      const match = entry.pattern.exec(normalized);
-      if (match) matches.set(entry.id, { entry, rolls: match.slice(1).map(Number) });
+  const lookup = probe => {
+    const matches = new Map();
+    for (const bucket of kinds) {
+      for (const entry of index.get(bucket) || []) {
+        const match = entry.pattern.exec(probe);
+        if (match) matches.set(entry.id, { entry, rolls: match.slice(1).map(Number) });
+      }
+    }
+    return [...matches.values()];
+  };
+
+  let negated = false;
+  let probeNorm = normalized;
+  let candidates = lookup(normalized);
+  if (!candidates.length) {
+    const flipped = invertPolarity(normalized);
+    if (flipped) {
+      const invCandidates = lookup(flipped);
+      if (invCandidates.length) {
+        candidates = invCandidates;
+        probeNorm = flipped;
+        negated = true;
+      }
     }
   }
-  let candidates = [...matches.values()];
   if (hasLocalTag) candidates = candidates.filter(({ entry }) => entry.local);
-  // Defensive affixes on ordinary armour modify the item's own defences.
-  if (!hasLocalTag && candidates.length > 1 && ordinaryArmour && LOCAL_DEFENCE.test(normalized)
-    && ['explicit', 'fractured', 'crafted', 'desecrated'].includes(kind)) {
-    const local = candidates.filter(({ entry }) => entry.local);
-    if (local.length) candidates = local;
+  // Defensive affixes on ordinary armour modify the item's own defences; on weapons, Accuracy/Attack Speed are local.
+  if (!hasLocalTag && candidates.length > 1 && ['explicit', 'fractured', 'crafted', 'desecrated'].includes(kind)) {
+    if (LOCAL_DEFENCE.test(probeNorm)) {
+      const scoped = opts.ordinaryArmour
+        ? candidates.filter(({ entry }) => entry.local)
+        : !opts.isArmourClass ? candidates.filter(({ entry }) => !entry.local) : [];
+      if (scoped.length) candidates = scoped;
+    } else if (LOCAL_WEAPON.test(probeNorm)) {
+      const scoped = opts.martialWeapon
+        ? candidates.filter(({ entry }) => entry.local)
+        : candidates.filter(({ entry }) => !entry.local);
+      if (scoped.length) candidates = scoped;
+    }
+  }
+  if (!hasLocalTag && candidates.length > 1) {
+    const direct = candidates.filter(({ entry }) => !entry.id.includes('|'));
+    if (direct.length > 0 && direct.length < candidates.length) candidates = direct;
+  }
+  if (!hasLocalTag && candidates.length > 1) {
+    const canonical = candidates.filter(({ entry }) => CANONICAL_DUP_HASHES.has(entry.id.split('.')[1]?.split('|')[0]));
+    if (canonical.length === 1) candidates = canonical;
   }
   if (candidates.length !== 1) return { kind, reason: candidates.length ? 'Multiple Trade stats matched' : 'No Trade stat matched' };
   const [{ entry, rolls }] = candidates;
   // Use the copied roll only when the catalogue defines one numeric field.
-  return { id: entry.id, kind, local: entry.local, template: entry.template, roll: rolls.length === 1 ? rolls[0] : undefined, numeric: rolls.length > 0 };
+  return {
+    id: entry.id,
+    kind,
+    local: entry.local,
+    template: entry.template,
+    roll: rolls.length === 1 ? rolls[0] : undefined,
+    numeric: rolls.length > 0,
+    ...(negated ? { negated: true } : {})
+  };
 }
 
 function resolveAffixTierCode(text, kind, itemClass, headerMeta = {}) {
@@ -211,7 +285,12 @@ function resolveAffixTierCode(text, kind, itemClass, headerMeta = {}) {
 function resolveMods(item, index) {
   const stats = [];
   const seen = new Map();
-  const ordinaryArmour = item.rarity !== 'unique' && ARMOUR_CLASSES.test(item.itemClass);
+  const isArmourClass = ARMOUR_CLASSES.test(item.itemClass);
+  const statCtx = {
+    ordinaryArmour: item.rarity !== 'unique' && isArmourClass,
+    isArmourClass,
+    martialWeapon: item.rarity !== 'unique' && MARTIAL_WEAPON_CLASSES.test(item.itemClass)
+  };
   for (const section of item.modSections) {
     let kind = 'explicit';
     let headerMeta = {};
@@ -232,7 +311,7 @@ function resolveMods(item, index) {
         continue;
       }
       const first = modLine(line, kind);
-      let stat = findStat(first.text, first.kind, index, ordinaryArmour);
+      let stat = findStat(first.text, first.kind, index, statCtx);
       let text = first.text;
       for (let length = 2; length <= 4 && i + length <= section.length; length++) {
         const lines = section.slice(i, i + length);
@@ -242,7 +321,7 @@ function resolveMods(item, index) {
         if (tagged.size > 1) break;
         const groupKind = [...tagged][0] || kind;
         const joined = parts.map(part => part.text).join('\n');
-        const candidate = findStat(joined, groupKind, index, ordinaryArmour);
+        const candidate = findStat(joined, groupKind, index, statCtx);
         if (candidate.id) {
           stat = candidate;
           text = joined;
@@ -320,6 +399,14 @@ function buildQuery(item, options = {}) {
       if (stat.numeric && Number.isFinite(input[bound])) value[bound] = input[bound];
     }
     if (value.min > value.max) throw new Error(`Minimum exceeds maximum: ${stat.text}`);
+    if (stat.negated && Object.keys(value).length) {
+      const inverted = {};
+      if (Number.isFinite(value.min)) inverted.max = -value.min;
+      if (Number.isFinite(value.max)) inverted.min = -value.max;
+      delete value.min;
+      delete value.max;
+      Object.assign(value, inverted);
+    }
     selected.add(stat.id);
     filters.push({ id: stat.id, ...(Object.keys(value).length ? { value } : {}) });
   }

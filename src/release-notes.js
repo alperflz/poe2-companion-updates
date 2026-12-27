@@ -9,6 +9,54 @@
 
   const RELEASE_NOTES = [
     {
+      version: '0.8.14',
+      date: '2026-12-27',
+      title: {
+        en: 'Trade Rune Socket Filter, Unmatched Stat Fix & Build Planner Tier Cards',
+        tr: 'Trade Rün Slotu Filtresi, Stat Eşleşme Düzeltmesi & Build Planlayıcı Tier Kartları'
+      },
+      summary: {
+        en: 'Adds minimum Rune Socket filtering (rune_sockets) in Trade Overlay, resolves previously unmatched Spirit / Accuracy / Attack Speed / Reduced Duration & Attribute Requirement stats against the official PoE 2 Trade catalogue, and brings live P1–P10 / S1–S10 tier badges to Build Planner item tooltips and inspector.',
+        tr: 'Trade Overlay\'e hızlı Rün Slotu filtresi (Sockets ≥), resmî PoE 2 kataloğunda eşleşmeyen Spirit / Accuracy / Attack Speed / Reduced Duration ve Attribute Requirements statlarının düzeltilmesi ile Build Planlayıcı eşya hover kartları ve inceleyicisine P1–P10 / S1–S10 tier rozetleri eklendi.'
+      },
+      sections: [
+        {
+          heading: {
+            en: 'Trade Overlay — Rune Sockets & Stat Matching Fixes',
+            tr: 'Trade Overlay — Rün Slotu Filtresi & Stat Eşleşme Düzeltmeleri'
+          },
+          items: {
+            en: [
+              'Added a compact Rune Sockets selector (Sockets ≥ Any / 1+ / 2+ / 3+ / 4+) mapped directly to PoE 2 Trade equipment_filters.rune_sockets, plus header socket count display (e.g. 3S).',
+              'Fixed duplicate Trade hash collisions (such as +to Spirit on body armours, to all Attributes, Critical Hit Chance, and Keystone variants) and added Martial Weapon vs Ring/Armour Local/Global disambiguation (Accuracy Rating, Attack Speed, Foci ES).',
+              'Added automatic inverted polarity handling for negated PoE 2 stats stored as negative "increased" values on the Trade server (reduced Poison Duration on you, reduced Attribute Requirements, reduced Slowing Potency) with clean positive UI bounds and green listing comparison.'
+            ],
+            tr: [
+              'Trade Overlay\'e doğrudan PoE 2 Trade equipment_filters.rune_sockets ile çalışan Rün Slotu ≥ (Hepsi / 1+ / 2+ / 3+ / 4+) seçici ve eşya başlığında soket sayısı (3S) göstergesi eklendi.',
+              'Zırhlardaki +to Spirit, tüm nitelikler, Critical Hit Chance ve Keystone çakışmalarının "Eşleşmedi" hatası vermesi düzeltildi; silah ve yüzük/eldivenlerdeki yerel/global (Accuracy, Attack Speed, Foci ES) ayrımı netleştirildi.',
+              'PoE 2 Trade sunucusunda negatif "increased" olarak tutulan statlar (reduced Poison Duration on you, reduced Attribute Requirements, reduced Slowing Potency) otomatik çözülür; arayüzde normal pozitif Min/Fark değerleriyle çalışır.'
+            ]
+          }
+        },
+        {
+          heading: {
+            en: 'Build Planner — Hover Item Cards & Affix Tier Badges',
+            tr: 'Build Planlayıcı — Eşya Hover Kartları & Affix Tier Rozetleri'
+          },
+          items: {
+            en: [
+              'Hovering equipped gear slots, flasks, charms, or Passive Tree jewels in Build Planner now opens a rarity-themed PoE 2 card displaying core stats and square P1–P10 / S1–S10 / I / R / F / D / C / B / U tier badges.',
+              'Added matching square tier badges with Prefix/Suffix, Tier, and modifier level tooltips in the right-side Equipment Inspector and improved Mobalytics standalone range tier matching.'
+            ],
+            tr: [
+              'Build Planlayıcı\'da ekipman slotları, flasklar, charmlar ve jewel\'ların üzerine gelince nadirlik renkli PoE 2 kartı içinde tüm statlar ve P1–P10 / S1–S10 / I / R / F / D / C / B / U tier rozetleri görüntülenir.',
+              'Sağ Eşya İnceleyici satırlarına da aynı kare tier rozetleri ve hover detayları eklendi; Mobalytics parantezli aralık modları (45-54% gibi) için tier eşleştirmesi güçlendirildi.'
+            ]
+          }
+        }
+      ]
+    },
+    {
       version: '0.8.13',
       date: '2026-12-27',
       title: {

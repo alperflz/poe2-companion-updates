@@ -271,3 +271,90 @@ test('parseItem extracts socket count and minSockets populates equipment_filters
   assert.deepEqual(capturedQuery.filters.equipment_filters, { filters: { rune_sockets: { min: 3 } } });
   assert.equal(res.applied.sockets, 3);
 });
+
+test('matches Spirit duplicate hashes, negated reduced/increased stats, and weapon vs ring local/global disambiguation', async () => {
+  const cuirass = [
+    'Item Class: Body Armours', 'Rarity: Rare', 'Rapture Ward', 'Warlord Cuirass',
+    '--------', 'Armour: 1007', '--------', 'Item Level: 80',
+    '--------', '{ Implicit Modifier }', '+23(15-25)% of Armour also applies to Elemental Damage',
+    '--------',
+    '{ Prefix Modifier "Girded" (Tier: 1) }', '103(101-110)% increased Armour',
+    '{ Prefix Modifier (Tier: 5) }', '+45(43-46) to Spirit',
+    '{ Prefix Modifier "Vigorous" (Tier: 3) }', '+188(180-199) to maximum Life',
+    '{ Suffix Modifier (Tier: 2) }', '54(55-51)% reduced Poison Duration on you',
+    '{ Suffix Modifier (Tier: 1) }', '35% reduced Attribute Requirements',
+    '{ Suffix Modifier (Tier: 4) }', '+27(26-30)% to Cold Resistance'
+  ].join('\r\n');
+
+  let capturedQuery;
+  const client = createTradeClient(async (url, options) => {
+    if (url.includes('/data/')) return new Response('', { status: 503 });
+    if (url.includes('/search/')) {
+      capturedQuery = JSON.parse(options.body).query;
+      return Response.json({ id: 'neg-q', result: ['row-neg'], total: 1 });
+    }
+    return Response.json({
+      result: [{
+        id: 'row-neg',
+        item: {
+          name: 'Test Plate',
+          baseType: 'Warlord Cuirass',
+          explicitMods: [
+            { hash: 'stat.explicit.stat_3981240776', description: '+46 to Spirit' },
+            { hash: 'stat.explicit.stat_3301100256', description: '56% reduced Poison Duration on you' },
+            { hash: 'stat.explicit.stat_3639275092', description: '30% reduced Attribute Requirements' }
+          ]
+        },
+        listing: { price: { amount: 2, currency: 'exalted' } }
+      }]
+    });
+  }, 'Companion test');
+
+  const item = await client.prepare(cuirass);
+  assert.equal(item.stats.length, 7);
+  assert.ok(item.stats.every(s => Boolean(s.id)), 'All 7 mods must resolve to a Trade stat ID');
+
+  const spirit = item.stats.find(s => /Spirit/.test(s.text));
+  const poison = item.stats.find(s => /Poison Duration/.test(s.text));
+  const attrReq = item.stats.find(s => /Attribute Requirements/.test(s.text));
+  assert.equal(spirit.id, 'explicit.stat_3981240776');
+  assert.equal(poison.id, 'explicit.stat_3301100256');
+  assert.equal(poison.negated, true);
+  assert.equal(attrReq.id, 'explicit.stat_3639275092');
+  assert.equal(attrReq.negated, true);
+
+  const res = await client.search(item, 'Conquerors of Wraeclast', {
+    stats: [
+      { id: spirit.id, min: 45 },
+      { id: poison.id, min: 54 },
+      { id: attrReq.id, min: 35 }
+    ],
+    minimum: 3
+  });
+  assert.deepEqual(capturedQuery.stats[0].filters, [
+    { id: 'explicit.stat_3981240776', value: { min: 45 } },
+    { id: 'explicit.stat_3301100256', value: { max: -54 } },
+    { id: 'explicit.stat_3639275092', value: { max: -35 } }
+  ]);
+  assert.deepEqual(res.listings[0].statMatches.map(m => [m.state, m.roll, m.range]), [
+    ['matched', 46, { min: 45 }],
+    ['matched', 56, { min: 54 }],
+    ['outside', 30, { min: 35 }]
+  ]);
+
+  const weapon = await client.prepare([
+    'Item Class: Two Hand Swords', 'Rarity: Rare', 'Test Blade', 'Greatsword',
+    '--------', 'Item Level: 81', '--------',
+    '+172 to Accuracy Rating', '8% increased Attack Speed'
+  ].join('\r\n'));
+  assert.equal(weapon.stats[0].id, 'explicit.stat_691932474');
+  assert.equal(weapon.stats[1].id, 'explicit.stat_210067635');
+
+  const ring = await client.prepare([
+    'Item Class: Rings', 'Rarity: Rare', 'Test Band', 'Gold Ring',
+    '--------', 'Item Level: 81', '--------',
+    '+172 to Accuracy Rating', '8% increased Attack Speed'
+  ].join('\r\n'));
+  assert.equal(ring.stats[0].id, 'explicit.stat_803737631');
+  assert.equal(ring.stats[1].id, 'explicit.stat_681332047');
+});

@@ -486,12 +486,14 @@ function renderApplied(applied) {
     type, name, rarity, league, corruption === 'true' ? 'Corrupted' : corruption === 'false' ? tr('Uncorrupted', 'Corrupted Değil') : '',
     level && 'iLvl ≥ ' + level, sockets && `${tr('Sockets ≥', 'Rün Slotu ≥')} ${sockets}`, currency, applied.market === 'securable' ? tr('Instant buyout', 'Anında Alım') : tr('All available', 'Tüm İlanlar')
   ].filter(Boolean).join(' · ');
-  $('applied-stats').replaceChildren(...stats.map(({ text, id, value, components }) => {
+  $('applied-stats').replaceChildren(...stats.map(({ text, id, value, components, negated }) => {
     const kind = id.split('.')[0];
+    const dispMin = negated ? (Number.isFinite(value?.max) ? -value.max : undefined) : value?.min;
+    const dispMax = negated ? (Number.isFinite(value?.min) ? -value.min : undefined) : value?.max;
     const label = [modLabel(kind),
       combinedText(components),
-      Number.isFinite(value?.min) && 'Min ' + format.format(value.min),
-      Number.isFinite(value?.max) && 'Max ' + format.format(value.max)].filter(Boolean).join(' · ');
+      Number.isFinite(dispMin) && 'Min ' + format.format(dispMin),
+      Number.isFinite(dispMax) && 'Max ' + format.format(dispMax)].filter(Boolean).join(' · ');
     const row = element('li', text);
     row.append(element('small', label));
     return row;
@@ -512,7 +514,7 @@ function comparisonValues(stat) {
   const baseline = stat.roll > max ? max : Number.isFinite(min) ? min : max;
   const delta = Number.isFinite(stat.roll) && Number.isFinite(baseline) ? stat.roll - baseline : null;
   const beneficial = stat.state === 'matched' && delta > 0 && Number.isFinite(min) && !Number.isFinite(max) &&
-    !/\b(reduced|less|slower)\b/i.test(stat.text);
+    (stat.negated || !/\b(reduced|less|slower)\b/i.test(stat.text));
   return { bounds: bounds || tr('Present', 'Mevcut'), listed, delta: delta === null ? '—' : (delta > 0 ? '+' : '') + format.format(delta), beneficial };
 }
 

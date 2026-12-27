@@ -55,19 +55,36 @@ function listingMods(item) {
 }
 
 function compareListingStats(mods, filters, itemStats) {
-  return filters.map(({ id, text, value }) => {
+  return filters.map(({ id, text, value, negated }) => {
     const target = itemStats.get(id);
+    const isNegated = Boolean(negated ?? target?.negated);
+    const displayRange = isNegated && value
+      ? {
+          ...(Number.isFinite(value.max) ? { min: -value.max } : {}),
+          ...(Number.isFinite(value.min) ? { max: -value.min } : {})
+        }
+      : value;
     const candidates = mods.filter(mod => mod.id === id);
     const range = Number.isFinite(value?.min) || Number.isFinite(value?.max);
     const rolls = candidates.map(mod => statValues(target.template, mod.text));
     const known = rolls.filter(numbers => numbers?.length === 1).map(([number]) => number);
     const matching = range ? known.find(roll => !(roll < value.min || roll > value.max)) : undefined;
-    if (range ? matching !== undefined : candidates.length) return { id, text, range: value, state: 'matched', roll: matching };
+    const toDisplayRoll = r => (r === undefined ? undefined : (isNegated ? -r : r));
+    if (range ? matching !== undefined : candidates.length) {
+      return { id, text, range: displayRange, state: 'matched', roll: toDisplayRoll(matching), ...(isNegated ? { negated: true } : {}) };
+    }
     if (!candidates.length) {
       const unhashed = mods.some(mod => !mod.id && statValues(target.template, mod.text));
-      return { id, text, range: value, state: unhashed ? 'unverified' : 'missing' };
+      return { id, text, range: displayRange, state: unhashed ? 'unverified' : 'missing', ...(isNegated ? { negated: true } : {}) };
     }
-    return { id, text, range: value, state: known.length === candidates.length ? 'outside' : 'unverified', roll: known[0] };
+    return {
+      id,
+      text,
+      range: displayRange,
+      state: known.length === candidates.length ? 'outside' : 'unverified',
+      roll: toDisplayRoll(known[0]),
+      ...(isNegated ? { negated: true } : {})
+    };
   });
 }
 
@@ -208,8 +225,8 @@ function createTradeClient(fetch, userAgent) {
       market: body.query.status.option,
       minimum: group?.value?.min ?? group?.filters.length ?? 0,
       stats: (group?.filters || []).map(filter => {
-        const { text, components } = byId.get(filter.id);
-        return { text, components, ...filter };
+        const st = byId.get(filter.id);
+        return { text: st?.text, components: st?.components, ...(st?.negated ? { negated: true } : {}), ...filter };
       })
     };
     function buildPaginatedSearchResult(data, tradeUrl, applied, byId) {
