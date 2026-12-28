@@ -268,3 +268,25 @@ test('E6. Cumulative sparkline conversion stays > -100%, deduplicates apostrophe
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('E7. Economy categories include Conquerors Forgemarks (Crimson Iron, Scarlet/Undying Hide) & Verisium plus metadata images', () => {
+  const Ninja = require('../src/economy-provider-ninja');
+  assert.ok(Ninja.NINJA_EXCHANGE_CATEGORIES.includes('Forgemarks'));
+  assert.ok(Ninja.NINJA_EXCHANGE_CATEGORIES.includes('Verisium'));
+
+  assert.equal(Registry.classifyEconomyItem({ id: 'crimson-iron', name: 'Crimson Iron', rawCategory: 'Forgemarks' }), 'forgemarks');
+  assert.equal(Registry.classifyEconomyItem({ id: 'scarlet-hide', name: 'Scarlet Hide', rawCategory: 'Forgemarks' }), 'forgemarks');
+  assert.equal(Registry.classifyEconomyItem({ id: 'undying-hide', name: 'Undying Hide' }), 'forgemarks');
+  assert.equal(Registry.classifyEconomyItem({ id: 'adaptive-alloy', name: 'Adaptive Alloy', rawCategory: 'Verisium' }), 'crafting_materials');
+
+  const staticIdx = Registry.buildStaticIndex([
+    { id: 'UncutGems', entries: [{ id: 'uncut-skill-gem-20', text: 'Uncut Skill Gem (Level 20)', image: '/gen/image/mock/UncutSkill20.png' }] },
+    { id: 'Runes', entries: [{ id: 'perfect-iron-rune', text: 'Perfect Iron Rune', image: '/gen/image/mock/PerfectRuneEnhance.png' }] }
+  ]);
+  const gemIdent = Registry.resolveMetadataIdentity('Metadata/Items/Gems/SkillGemUncut20', staticIdx);
+  assert.equal(gemIdent.name, 'Uncut Skill Gem (Level 20)');
+  assert.match(gemIdent.image, /web\.poecdn\.com/);
+  const runeIdent = Registry.resolveMetadataIdentity('Metadata/Items/SoulCores/RuneEnhancePerfect', staticIdx);
+  assert.equal(runeIdent.name, 'Perfect Iron Rune');
+  assert.match(runeIdent.image, /web\.poecdn\.com/);
+});

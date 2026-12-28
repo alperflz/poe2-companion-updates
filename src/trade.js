@@ -55,23 +55,28 @@ function listingMods(item) {
 }
 
 function compareListingStats(mods, filters, itemStats) {
-  return filters.map(({ id, text, value, negated }) => {
+  return filters.map(({ id, altIds, text, value, negated }) => {
     const target = itemStats.get(id);
     const isNegated = Boolean(negated ?? target?.negated);
+    const idSet = new Set(Array.isArray(altIds) && altIds.length ? altIds : [id]);
     const displayRange = isNegated && value
       ? {
           ...(Number.isFinite(value.max) ? { min: -value.max } : {}),
           ...(Number.isFinite(value.min) ? { max: -value.min } : {})
         }
       : value;
-    const candidates = mods.filter(mod => mod.id === id);
+    const candidates = mods.filter(mod => idSet.has(mod.id));
     const range = Number.isFinite(value?.min) || Number.isFinite(value?.max);
     const rolls = candidates.map(mod => statValues(target.template, mod.text));
     const known = rolls.filter(numbers => numbers?.length === 1).map(([number]) => number);
-    const matching = range ? known.find(roll => !(roll < value.min || roll > value.max)) : undefined;
+    const combinedRoll = known.length > 1 ? Number(known.reduce((acc, n) => acc + n, 0).toPrecision(12)) : known[0];
+    const matching = range
+      ? known.find(roll => !(roll < value.min || roll > value.max))
+        ?? (known.length > 1 && !(combinedRoll < value.min || combinedRoll > value.max) ? combinedRoll : undefined)
+      : undefined;
     const toDisplayRoll = r => (r === undefined ? undefined : (isNegated ? -r : r));
     if (range ? matching !== undefined : candidates.length) {
-      return { id, text, range: displayRange, state: 'matched', roll: toDisplayRoll(matching), ...(isNegated ? { negated: true } : {}) };
+      return { id, text, range: displayRange, state: 'matched', roll: toDisplayRoll(matching ?? combinedRoll), ...(isNegated ? { negated: true } : {}) };
     }
     if (!candidates.length) {
       const unhashed = mods.some(mod => !mod.id && statValues(target.template, mod.text));
@@ -82,7 +87,7 @@ function compareListingStats(mods, filters, itemStats) {
       text,
       range: displayRange,
       state: known.length === candidates.length ? 'outside' : 'unverified',
-      roll: toDisplayRoll(known[0]),
+      roll: toDisplayRoll(combinedRoll),
       ...(isNegated ? { negated: true } : {})
     };
   });
@@ -212,22 +217,50 @@ function createTradeClient(fetch, userAgent) {
   async function search(item, league, options, signal) {
     if (!league || typeof league !== 'string' || league.length > 100) throw new Error('Choose a valid league.');
     const body = buildQuery(item, options);
-    const group = body.query.stats[0];
     const byId = new Map(item.stats.map(stat => [stat.id, stat]));
+    const eqFilters = body.query.filters.equipment_filters?.filters || {};
+    const dpsFilter = Number.isFinite(eqFilters.dps?.min) ? { kind: 'dps', min: eqFilters.dps.min }
+      : Number.isFinite(eqFilters.pdps?.min) ? { kind: 'pdps', min: eqFilters.pdps.min }
+      : Number.isFinite(eqFilters.edps?.min) ? { kind: 'edps', min: eqFilters.edps.min } : null;
+
+    // Collect selected stat filters whether packed in single and/count or expanded OR count groups
+    const singleGroup = body.query.stats.length === 1 ? body.query.stats[0] : null;
+    const appliedFilters = [];
+    let requiredMinimum = 0;
+    if (singleGroup && (!singleGroup.filters?.every(f => byId.get(singleGroup.filters[0]?.id)?.altIds?.includes(f.id)) || options.minimum < (options.stats?.length || 0))) {
+      for (const f of (singleGroup.filters || [])) {
+        const st = byId.get(f.id);
+        appliedFilters.push({ text: st?.text, components: st?.components, ...(st?.negated ? { negated: true } : {}), ...(st?.altIds ? { altIds: st.altIds } : {}), ...f });
+      }
+      requiredMinimum = singleGroup.value?.min ?? singleGroup.filters.length ?? 0;
+    } else {
+      for (const g of body.query.stats) {
+        if (g.type === 'and') {
+          for (const f of (g.filters || [])) {
+            const st = byId.get(f.id);
+            appliedFilters.push({ text: st?.text, components: st?.components, ...(st?.negated ? { negated: true } : {}), ...f });
+          }
+        } else if (g.type === 'count' && g.filters?.length) {
+          const primary = g.filters.find(f => byId.has(f.id)) || g.filters[0];
+          const st = byId.get(primary.id);
+          appliedFilters.push({ text: st?.text, components: st?.components, ...(st?.negated ? { negated: true } : {}), altIds: g.filters.map(f => f.id), ...primary });
+        }
+      }
+      requiredMinimum = appliedFilters.length;
+    }
+
     const applied = {
       league, type: item.type, name: item.rarity === 'unique' ? item.name : '',
       rarity: body.query.filters.type_filters?.filters.rarity.option,
       corruption: body.query.filters.misc_filters?.filters.corrupted?.option,
       level: body.query.filters.misc_filters?.filters.ilvl?.min,
-      sockets: body.query.filters.equipment_filters?.filters?.rune_sockets?.min,
+      sockets: eqFilters.rune_sockets?.min,
+      dpsFilter,
       currency: CURRENCY_NAMES[body.query.filters.trade_filters?.filters.price.option],
       priceOrder: body.sort.price,
       market: body.query.status.option,
-      minimum: group?.value?.min ?? group?.filters.length ?? 0,
-      stats: (group?.filters || []).map(filter => {
-        const st = byId.get(filter.id);
-        return { text: st?.text, components: st?.components, ...(st?.negated ? { negated: true } : {}), ...filter };
-      })
+      minimum: requiredMinimum,
+      stats: appliedFilters
     };
     function buildPaginatedSearchResult(data, tradeUrl, applied, byId) {
       const ids = [...new Set(data.result.filter(id => typeof id === 'string' && id))].slice(0, LISTING_LIMIT);

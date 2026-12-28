@@ -18,7 +18,8 @@
     { id: 'soul_cores', labelEn: 'Soul Cores', labelTr: 'Soul Core\'lar' },
     { id: 'catalysts', labelEn: 'Catalysts', labelTr: 'Katalizörler' },
     { id: 'fragments', labelEn: 'Fragments & Keys', labelTr: 'Parça & Anahtarlar' },
-    { id: 'crafting_materials', labelEn: 'Crafting Materials', labelTr: 'Alloy, Flux & Infuser' },
+    { id: 'forgemarks', labelEn: 'Forgemarks & Hides', labelTr: 'Forgemark & Deriler' },
+    { id: 'crafting_materials', labelEn: 'Alloys & Craft Mats', labelTr: 'Alloy, Flux & Verisium' },
     { id: 'delirium', labelEn: 'Delirium', labelTr: 'Delirium' },
     { id: 'expedition', labelEn: 'Expedition', labelTr: 'Expedition' },
     { id: 'idols', labelEn: 'Idols & Tablets', labelTr: 'İdol & Tabletler' },
@@ -61,7 +62,22 @@
     'Metadata/Items/Currency/OmenOnChaosRemoveLowest': { id: 'omen-of-whittling', name: 'Omen of Whittling', category: 'omens' },
     'Metadata/Items/Currency/OmenOnChaosRemovePrefix': { id: 'omen-of-sinistral-erasure', name: 'Omen of Sinistral Erasure', category: 'omens' },
     'Metadata/Items/Currency/OmenOnChaosRemoveSuffix': { id: 'omen-of-dextral-erasure', name: 'Omen of Dextral Erasure', category: 'omens' },
-    'Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod': { id: 'omen-of-light', name: 'Omen of Light', category: 'omens' }
+    'Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod': { id: 'omen-of-light', name: 'Omen of Light', category: 'omens' },
+    'Metadata/Items/SoulCores/RuneEnhance': { id: 'iron-rune', name: 'Iron Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneEnhanceGreater': { id: 'greater-iron-rune', name: 'Greater Iron Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneEnhancePerfect': { id: 'perfect-iron-rune', name: 'Perfect Iron Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneFire': { id: 'desert-rune', name: 'Desert Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneFireGreater': { id: 'greater-desert-rune', name: 'Greater Desert Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneFirePerfect': { id: 'perfect-desert-rune', name: 'Perfect Desert Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneCold': { id: 'glacial-rune', name: 'Glacial Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneColdGreater': { id: 'greater-glacial-rune', name: 'Greater Glacial Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneColdPerfect': { id: 'perfect-glacial-rune', name: 'Perfect Glacial Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneLightning': { id: 'storm-rune', name: 'Storm Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneLightningGreater': { id: 'greater-storm-rune', name: 'Greater Storm Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneLightningPerfect': { id: 'perfect-storm-rune', name: 'Perfect Storm Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneStrength': { id: 'body-rune', name: 'Body Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneStrengthGreater': { id: 'greater-body-rune', name: 'Greater Body Rune', category: 'runes' },
+    'Metadata/Items/SoulCores/RuneStrengthPerfect': { id: 'perfect-body-rune', name: 'Perfect Body Rune', category: 'runes' }
   };
 
   function slugify(name) {
@@ -90,9 +106,12 @@
     }
     if (/\bcatalyst\b/.test(lc)) return 'catalysts';
     if (/\bdistilled\b|\bliquid (?:isolation|suffering|greed|fear|despair|disgust|envy|paranoia|ire|guilt)\b|simulacrum/i.test(lc) || cat === 'delirium') return 'delirium';
-    if (/\balloy\b|\bflux\b|\binfuser\b|destabiliser|cultivation orb/i.test(lc)) {
+    if (/\balloy\b|\bflux\b|\binfuser\b|destabiliser|cultivation orb|starlit ore|crest of|verisium/i.test(lc) || cat === 'verisium') {
       if (cat === 'expedition' && /\bartifact|coinage|logbook/i.test(lc)) return 'expedition';
       return 'crafting_materials';
+    }
+    if (cat === 'forgemarks' || /\b(?:crimson|sanguine|sovereign) iron\b|\b(?:scarlet|incurable|undying) hide\b|\bbloodvial\b|\bsanguar\b|\braw bloodstone\b|\b(?:auric|eternal|vermilion) gold\b/i.test(lc)) {
+      return 'forgemarks';
     }
     if (cat === 'expedition' || /\blogbook\b|coinage|artifact\b/i.test(lc)) return 'expedition';
     if (cat === 'idols' || /\bidol\b|\btablet\b|\bsaga\b/i.test(lc)) return 'idols';
@@ -100,7 +119,7 @@
     if (cat === 'currency' || /\borb\b|shard\b|scroll of wisdom|whetstone|scrap\b|etcher\b|bauble\b|mirror of kalandra|hinekora/i.test(lc) || /^divine$|^chaos$|^exalted$/.test(idLc)) {
       return 'currency';
     }
-    if (cat === 'vaal' || cat === 'breach' || cat === 'ritual' || cat === 'forgemarks' || cat === 'verisium') {
+    if (cat === 'vaal' || cat === 'breach' || cat === 'ritual') {
       if (/\bcatalyst\b/.test(lc)) return 'catalysts';
       if (/\bsoul core\b/.test(lc)) return 'soul_cores';
       if (/\bsplinter\b|stone\b/.test(lc)) return 'fragments';
@@ -132,6 +151,7 @@
     const byName = new Map();
     const byNormName = new Map();
     const byId = new Map();
+    const byLeaf = new Map();
 
     for (const grp of (staticGroups || [])) {
       const grpId = grp?.id || 'other';
@@ -152,39 +172,52 @@
         byName.set(entry.text.toLowerCase(), rec);
         const nk = normAlphaKey(entry.text);
         if (nk && !byNormName.has(nk)) byNormName.set(nk, rec);
+        const lk = normAlphaKey(leaf);
+        if (lk && !byLeaf.has(lk)) byLeaf.set(lk, rec);
         if (fPath) {
           const normMeta = fPath.startsWith('Metadata/') ? fPath : `Metadata/Items/${fPath.replace(/^2DItems\//i, '')}`;
           if (!byMeta.has(normMeta)) byMeta.set(normMeta, rec);
         }
       }
     }
-    return { byMeta, byName, byNormName, byId };
+    return { byMeta, byName, byNormName, byId, byLeaf };
   }
 
   function resolveMetadataIdentity(metaPath, staticIndex = null) {
     if (!metaPath) return null;
-    if (GGG_METADATA_ALIAS[metaPath]) return GGG_METADATA_ALIAS[metaPath];
+    if (GGG_METADATA_ALIAS[metaPath]) {
+      const alias = GGG_METADATA_ALIAS[metaPath];
+      const hit = staticIndex?.byId?.get(alias.id) || staticIndex?.byName?.get(alias.name.toLowerCase());
+      return hit ? { ...alias, image: hit.image || '' } : alias;
+    }
     if (staticIndex?.byMeta?.has(metaPath)) return staticIndex.byMeta.get(metaPath);
 
     // Heuristic human-readable extraction ONLY for unmapped GGG Metadata leaves without inventing prices
     const leaf = String(metaPath).split('/').pop() || metaPath;
     if (/^SkillGemUncut(\d+)$/i.test(leaf)) {
       const lvl = RegExp.$1;
-      return { id: `uncut-skill-gem-level-${lvl}`, name: `Uncut Skill Gem (Level ${lvl})`, category: 'gems' };
+      const hit = staticIndex?.byId?.get(`uncut-skill-gem-${lvl}`) || staticIndex?.byName?.get(`uncut skill gem (level ${lvl})`);
+      return hit || { id: `uncut-skill-gem-level-${lvl}`, name: `Uncut Skill Gem (Level ${lvl})`, category: 'gems' };
     }
     if (/^ReservationGemUncut(\d+)$/i.test(leaf)) {
       const lvl = RegExp.$1;
-      return { id: `uncut-spirit-gem-level-${lvl}`, name: `Uncut Spirit Gem (Level ${lvl})`, category: 'gems' };
+      const hit = staticIndex?.byId?.get(`uncut-spirit-gem-${lvl}`) || staticIndex?.byName?.get(`uncut spirit gem (level ${lvl})`);
+      return hit || { id: `uncut-spirit-gem-level-${lvl}`, name: `Uncut Spirit Gem (Level ${lvl})`, category: 'gems' };
     }
     if (/^SupportGemUncut(\d+)$/i.test(leaf)) {
       const lvl = RegExp.$1;
-      return { id: `uncut-support-gem-level-${lvl}`, name: `Uncut Support Gem (Level ${lvl})`, category: 'gems' };
+      const hit = staticIndex?.byId?.get(`uncut-support-gem-${lvl}`) || staticIndex?.byName?.get(`uncut support gem (level ${lvl})`);
+      return hit || { id: `uncut-support-gem-level-${lvl}`, name: `Uncut Support Gem (Level ${lvl})`, category: 'gems' };
     }
 
     const strippedLeaf = leaf.replace(/^(?:Currency|SoulCore|Rune|SupportGem|SkillGem)/, '');
     const normLeaf = normAlphaKey(strippedLeaf);
     if (normLeaf && staticIndex?.byNormName?.has(normLeaf)) {
       return staticIndex.byNormName.get(normLeaf);
+    }
+    const fullLeafNorm = normAlphaKey(leaf);
+    if (fullLeafNorm && staticIndex?.byLeaf?.has(fullLeafNorm)) {
+      return staticIndex.byLeaf.get(fullLeafNorm);
     }
 
     const spaced = strippedLeaf

@@ -52,6 +52,18 @@
             <option value="4">4+</option>
           </select></label>
         </div>
+        <div class="combat-filters" id="combat-filters" hidden aria-label="DPS filters">
+          <label><span>DPS Metric</span>
+            <select id="dps-kind">
+              <option value="dps">Total DPS ≥</option>
+              <option value="pdps">Phys DPS ≥</option>
+              <option value="edps">Ele DPS ≥</option>
+            </select>
+          </label>
+          <label><span>Min DPS</span>
+            <input type="number" id="min-dps" min="0" step="10" placeholder="Any">
+          </label>
+        </div>
         <div class="filter-header">
           <div class="section-heading"><h2>Search filters</h2><span id="selected-count"></span></div>
           <div class="filter-labels">

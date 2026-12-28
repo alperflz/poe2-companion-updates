@@ -100,3 +100,25 @@ test('Utility classification separates Flasks vs Charms strictly by metadata', (
   assert.equal(classifyUtilityKind(util[1]), 'charm');
   assert.equal(classifyUtilityKind(util[2]), 'charm');
 });
+
+test('Augment registry resolves slot-specific effects for Perfect Iron Rune, Astrid Creativity (+1 Crafted Mod), and Idols', () => {
+  const greatsword = {
+    itemClass: 'Two Hand Swords',
+    baseType: 'Greatsword',
+    sockets: 2,
+    runes: ['Perfect Iron Rune', "Astrid's Creativity"]
+  };
+  const summary = buildSocketSummary(greatsword);
+  assert.equal(summary.occupied, 2);
+  assert.equal(summary.sockets[0].name, 'Perfect Iron Rune');
+  assert.equal(summary.sockets[0].primaryEffect, '20% increased Physical Damage');
+  assert.ok(summary.sockets[0].allEffects.length >= 2);
+  assert.match(summary.sockets[0].icon, /cdn\.poe2db\.tw/);
+
+  assert.equal(summary.sockets[1].name, "Astrid's Creativity");
+  assert.equal(summary.sockets[1].primaryEffect, 'Can have 1 additional Crafted Modifiers');
+  assert.deepEqual(summary.sockets[1].enchants, ['Socket-bound']);
+
+  const wandSummary = buildSocketSummary({ itemClass: 'Wands', baseType: 'Attuned Wand', sockets: 1, runes: ['Perfect Iron Rune'] });
+  assert.equal(wandSummary.sockets[0].primaryEffect, '60% increased Spell Damage');
+});

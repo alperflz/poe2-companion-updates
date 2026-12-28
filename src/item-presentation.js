@@ -1,8 +1,13 @@
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PoeItemPresentation = factory();
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const SOCKETABLE_TYPE_RX = /\b(Soul Core|Rune|Idol)\b/i;
+  if (typeof module === 'object' && module.exports) {
+    let aug = null;
+    try { aug = require('./augments-data'); } catch {}
+    module.exports = factory(aug);
+  } else {
+    root.PoeItemPresentation = factory(root.PoeAugmentsData);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (AugData) {
+  const SOCKETABLE_TYPE_RX = /\b(Soul Core|Rune|Idol|Talisman)\b/i;
 
   /**
    * Resolve consistent display naming without mutating real item identity, BaseType or Trade fields.
@@ -59,19 +64,26 @@
     };
   }
 
+  function augmentSlug(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
   function isBareSocketableName(line) {
     const clean = String(line || '').trim();
-    if (!clean || !SOCKETABLE_TYPE_RX.test(clean)) return false;
+    if (!clean) return false;
     // Bare augment item names do not start with numeric stat prefixes or stat verbs
     if (/^[+\-\d%]|\b(?:adds|increased|reduced|more|less|to maximum|to all|grants|bonded:|while|when|per second|regenerate|recover)\b/i.test(clean)) {
       return false;
     }
-    return true;
+    if (AugData?.AUGMENTS_BY_NAME?.[augmentSlug(clean)]) return true;
+    return SOCKETABLE_TYPE_RX.test(clean);
   }
 
   function detectAugmentType(name) {
+    const rec = AugData?.AUGMENTS_BY_NAME?.[augmentSlug(name)];
+    if (rec?.kind) return rec.kind;
     const s = String(name || '').toLowerCase();
-    if (/soul core/.test(s)) return 'soul_core';
+    if (/soul core|thesis/.test(s)) return 'soul_core';
     if (/idol/.test(s)) return 'idol';
     if (/talisman/.test(s)) return 'talisman';
     if (/rune/.test(s)) return 'rune';
@@ -84,6 +96,75 @@
     if (type === 'talisman') return 'Talisman';
     if (type === 'rune') return 'Rune';
     return 'Augment';
+  }
+
+  function resolveAugmentSlotTags(item) {
+    const cls = String(item?.itemClass || '').toLowerCase();
+    const base = String(item?.baseType || '').toLowerCase();
+    const slot = String(item?.slot || '').toLowerCase();
+    const tags = ['all equipment'];
+    if (/wand|staff|staves/.test(cls) && !/quarterstaff/.test(cls + ' ' + base)) {
+      tags.push('wand or staff', 'wands', 'staves', 'caster');
+    } else if (/sceptre/.test(cls + ' ' + base)) {
+      tags.push('sceptres', 'caster');
+    } else if (/shield|buckler|targe/.test(cls + ' ' + base)) {
+      if (/buckler|parry/.test(cls + ' ' + base)) tags.push('parrying shields', 'bucklers', 'shield');
+      else tags.push('other shields', 'shields', 'shield');
+    } else if (/focus|foci/.test(cls + ' ' + base)) {
+      tags.push('foci', 'focus');
+    } else if (/quiver/.test(cls + ' ' + base)) {
+      tags.push('quivers');
+    } else if (/sword|axe|mace|bow|crossbow|dagger|claw|quarterstaff|spear|flail|talon/.test(cls + ' ' + base) || /weapon/.test(slot)) {
+      tags.push('martial weapon', 'weapons');
+      if (/bow/.test(cls + ' ' + base) && !/crossbow/.test(cls)) tags.push('bows');
+      if (/crossbow/.test(cls + ' ' + base)) tags.push('crossbows');
+      if (/spear/.test(cls + ' ' + base)) tags.push('spears');
+      if (/quarterstaff/.test(cls + ' ' + base)) tags.push('quarterstaves');
+      if (/one hand|dagger|claw|talon/.test(cls + ' ' + base)) tags.push('one handed');
+      if (/two hand|great|warstaff|quarterstaff|bow|crossbow/.test(cls + ' ' + base)) tags.push('two handed');
+    }
+    if (/body armour|cuirass|plate|robe|jacket|coat|vest|mail|jerkin/.test(cls + ' ' + base) || /body/.test(slot)) {
+      tags.push('body armours', 'armour');
+    } else if (/helmet|helm|crown|hood|circlet|mask|cap|visage/.test(cls + ' ' + base) || /helm/.test(slot)) {
+      tags.push('helmets', 'armour');
+    } else if (/glove|gauntlet|mitts|wrap|bracer/.test(cls + ' ' + base) || /glove/.test(slot)) {
+      tags.push('gloves', 'armour');
+    } else if (/boot|greave|shoe|sabaton|slipper/.test(cls + ' ' + base) || /boot/.test(slot)) {
+      tags.push('boots', 'armour');
+    }
+    return tags;
+  }
+
+  function resolveAugmentDetails(name, item = null) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return null;
+    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const rec = AugData?.AUGMENTS_BY_NAME?.[slug] || null;
+    if (!rec) return null;
+    const mods = Array.isArray(rec.mods) ? rec.mods : [];
+    const enchants = Array.isArray(rec.enchants) ? rec.enchants : [];
+    let slotEffects = [];
+    if (item && mods.length) {
+      const tags = resolveAugmentSlotTags(item);
+      slotEffects = mods.filter(line => {
+        const colon = line.indexOf(':');
+        if (colon < 0) return true;
+        const prefix = line.slice(0, colon).trim().toLowerCase();
+        return tags.some(t => prefix === t || prefix.includes(t) || t.includes(prefix));
+      });
+    }
+    if (!slotEffects.length && mods.length) slotEffects = [mods[0]];
+    const primaryLine = slotEffects[0] || mods[0] || enchants[0] || '';
+    const primaryEffect = primaryLine.includes(':') ? primaryLine.slice(primaryLine.indexOf(':') + 1).trim() : primaryLine;
+    return {
+      name: rec.name,
+      kind: rec.kind,
+      icon: rec.icon || '',
+      enchants,
+      allEffects: mods,
+      slotEffects,
+      primaryEffect
+    };
   }
 
   function buildSocketSummary(item) {
@@ -112,13 +193,20 @@
     for (let i = 0; i < knownTotal; i++) {
       const aug = explicitAugments[i];
       if (aug) {
+        const augDet = resolveAugmentDetails(aug.name, item);
+        const existingEffects = Array.isArray(aug.effects) ? aug.effects : [];
+        const resolvedEffects = existingEffects.length ? existingEffects : (augDet?.slotEffects || []);
         sockets.push({
           index: i + 1,
           state: 'occupied',
           name: aug.name,
-          augmentType: aug.augmentType || detectAugmentType(aug.name),
-          typeLabel: aug.typeLabel || formatAugmentTypeLabel(aug.augmentType || detectAugmentType(aug.name)),
-          effects: Array.isArray(aug.effects) ? aug.effects : [],
+          augmentType: aug.augmentType || augDet?.kind || detectAugmentType(aug.name),
+          typeLabel: aug.typeLabel || formatAugmentTypeLabel(aug.augmentType || augDet?.kind || detectAugmentType(aug.name)),
+          effects: resolvedEffects,
+          allEffects: augDet?.allEffects || resolvedEffects,
+          primaryEffect: existingEffects[0] || augDet?.primaryEffect || '',
+          enchants: augDet?.enchants || [],
+          icon: augDet?.icon || '',
           unresolved: Boolean(aug.unresolved)
         });
       } else {
@@ -129,6 +217,10 @@
           augmentType: '',
           typeLabel: 'Empty Socket',
           effects: [],
+          allEffects: [],
+          primaryEffect: '',
+          enchants: [],
+          icon: '',
           unresolved: false
         });
       }
@@ -194,6 +286,7 @@
     isBareSocketableName,
     detectAugmentType,
     formatAugmentTypeLabel,
+    resolveAugmentDetails,
     buildSocketSummary,
     classifyUtilityKind,
     buildModifierDisplayGroups

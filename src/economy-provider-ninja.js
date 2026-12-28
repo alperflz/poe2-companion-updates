@@ -11,6 +11,8 @@
   const NINJA_EXCHANGE_CATEGORIES = [
     'Currency',
     'Fragments',
+    'Forgemarks',
+    'Verisium',
     'Ritual',
     'Essences',
     'Abyss',

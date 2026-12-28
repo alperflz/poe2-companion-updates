@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const APP_RELEASE_VERSION = '0.8.14';
+const APP_RELEASE_VERSION = '0.8.15';
 const CLASS_PRESETS = {
   Warrior: ['One Hand Maces', 'Two Hand Maces', 'Tower Shields'],
   Ranger: ['Bows', 'Quivers'],
@@ -1301,9 +1301,9 @@ function neutralAugmentSvg(isEmpty) {
 
 function renderAugmentIconHtml(aug) {
   if (!aug || aug.state === 'empty') return neutralAugmentSvg(true);
-  const url = findIconInMapLoose(aug.name);
-  if (url && typeof url === 'string' && !/SkillIcons|passives/i.test(url)) {
-    return `<img class="aug-icon-img" src="${escapeHtml(url)}" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="aug-svg-fallback" style="display:none">${neutralAugmentSvg(false)}</span>`;
+  const url = aug.icon || findIconInMapLoose(aug.name);
+  if (url && typeof url === 'string' && !/SkillIcons|passives|runesocketfilled|soulcoressocketfilled/i.test(url)) {
+    return `<img class="aug-icon-img" src="${escapeHtml(url)}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="aug-svg-fallback" style="display:none">${neutralAugmentSvg(false)}</span>`;
   }
   return neutralAugmentSvg(false);
 }
@@ -1489,12 +1489,17 @@ function renderGearInspector(model) {
         <div class="insp-sockets-bar">
           ${sockSummary.sockets.map(s => {
             const tipTitle = s.state === 'occupied' ? s.name : `Socket #${s.index} (Empty)`;
-            const tipSub = s.state === 'occupied' ? `${s.typeLabel} · Socket #${s.index}` : 'Available empty socket';
+            const effectList = s.allEffects?.length ? s.allEffects.join('\n') : '';
+            const boundTag = s.enchants?.includes('Socket-bound') ? ' · Socket-bound' : '';
+            const tipSub = s.state === 'occupied'
+              ? `${s.typeLabel}${boundTag} · Socket #${s.index}${effectList ? `\n${effectList}` : ''}`
+              : 'Available empty socket';
             return `<div class="insp-socket-chip ${s.state === 'occupied' ? 'is-occupied' : 'is-empty'}${s.unresolved ? ' is-unresolved' : ''}" tabindex="0" data-tip-title="${escapeHtml(tipTitle)}" data-tip-sub="${escapeHtml(tipSub)}">
               <span class="aug-icon-wrap">${renderAugmentIconHtml(s)}</span>
               <span class="aug-meta">
-                <strong class="aug-name">${escapeHtml(s.state === 'occupied' ? s.name : 'Empty Socket')}</strong>
+                <strong class="aug-name">${escapeHtml(s.state === 'occupied' ? s.name : 'Empty Socket')}${s.enchants?.includes('Socket-bound') ? ' <em class="aug-bound-pill">Bound</em>' : ''}</strong>
                 <small class="aug-type">${escapeHtml(s.typeLabel)}</small>
+                ${s.primaryEffect ? `<span class="aug-effect">${escapeHtml(s.primaryEffect)}</span>` : ''}
               </span>
             </div>`;
           }).join('')}
@@ -3191,13 +3196,20 @@ function renderGearTooltipHtml(entry) {
   ].filter(Boolean);
 
   const coreLine = core.slice(0, 6).map(s => `<span class="gear-tip-stat"><b>${escapeHtml(s.k)}:</b> ${escapeHtml(s.v)}</span>`).join('');
+  const occupiedSockets = sockSummary.sockets.filter(s => s.state === 'occupied');
+  const augTipHtml = occupiedSockets.length
+    ? `<div class="gear-tip-group">
+        <div class="gear-tip-ghead">Socketed Augments (${occupiedSockets.length}/${sockSummary.knownTotal})</div>
+        ${occupiedSockets.map(s => `<div class="insp-mod-line"><span class="tier-sq is-rune" title="${escapeHtml(s.typeLabel)}">R</span><span class="insp-mod-text"><b>${escapeHtml(s.name)}</b>${s.primaryEffect ? `: ${escapeHtml(s.primaryEffect)}` : ''}</span></div>`).join('')}
+      </div>`
+    : '';
   const modsHtml = groups.length
     ? groups.map(g => `
         <div class="gear-tip-group">
           <div class="gear-tip-ghead">${escapeHtml(g.label)}</div>
           ${formatModLinesHtml(g.lines, it, g.key, headerMap, entry.slotLabel)}
         </div>`).join('')
-    : '<div class="gear-tip-empty">No modifiers on item.</div>';
+    : (!occupiedSockets.length ? '<div class="gear-tip-empty">No modifiers on item.</div>' : '');
 
   return `<div class="gear-tip-card ${rMeta.cls}">
     <div class="gear-tip-head ${rMeta.cls}">
@@ -3209,7 +3221,7 @@ function renderGearTooltipHtml(entry) {
       </div>
     </div>
     ${coreLine ? `<div class="gear-tip-core">${coreLine}</div>` : ''}
-    <div class="gear-tip-body">${modsHtml}</div>
+    <div class="gear-tip-body">${augTipHtml}${modsHtml}</div>
   </div>`;
 }
 
@@ -3278,7 +3290,7 @@ function showFloatingTooltip(el) {
   if (!title) return;
   activeTooltipEl = el;
   appTooltipEl.className = 'app-tooltip';
-  appTooltipEl.innerHTML = `<strong>${escapeHtml(title)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}`;
+  appTooltipEl.innerHTML = `<strong>${escapeHtml(title)}</strong>${sub ? `<small>${escapeHtml(sub).replace(/\n/g, '<br>')}</small>` : ''}`;
   appTooltipEl.hidden = false;
   positionFloatingTooltip(el);
 }

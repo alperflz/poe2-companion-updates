@@ -1,6 +1,6 @@
 {
   "name": "poe2-companion",
-  "version": "0.8.14",
+  "version": "0.8.15",
   "description": "Path of Exile 2 loot filters and trade price overlay",
   "main": "src/main.js",
   "scripts": {

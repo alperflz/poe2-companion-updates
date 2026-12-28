@@ -111,12 +111,13 @@
         if (sBase) gggPricesByNorm.set(Registry.normAlphaKey(sBase), gInfo);
       }
 
-      const findStaticAsset = (id, name) => {
+      const findStaticAsset = (id, name, metaPath = '') => {
         if (!cachedStaticIndex) return null;
         return cachedStaticIndex.byId?.get(id)
           || cachedStaticIndex.byName?.get(String(name || '').toLowerCase())
           || cachedStaticIndex.byNormName?.get(Registry.normAlphaKey(name))
           || cachedStaticIndex.byNormName?.get(Registry.normAlphaKey(id))
+          || (metaPath ? cachedStaticIndex.byLeaf?.get(Registry.normAlphaKey(String(metaPath).split('/').pop() || '')) : null)
           || null;
       };
 
@@ -195,7 +196,7 @@
           || mergedByNormName.has(normIdKey)
           || [...mergedById.values()].some(x => x.id === itemId || Registry.normAlphaKey(x.name) === normNameKey);
         if (already) continue;
-        const staticRec = findStaticAsset(itemId, rawName);
+        const staticRec = findStaticAsset(itemId, rawName, sampleEdge?.baseMeta);
         const gggHist = gggSeriesByBase.get(itemId) || [];
         const cat = staticRec?.category || sampleEdge?.baseCategory || Registry.classifyEconomyItem({ id: itemId, name: rawName, metadataPath: sampleEdge?.baseMeta });
         const key = `${cat}:${itemId}`;

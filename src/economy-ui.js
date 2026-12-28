@@ -57,11 +57,29 @@
     '</svg>'
   );
 
+  const LOCAL_CAT_ICONS = {
+    currency: '../assets/currency/exalted.png',
+    gems: '../assets/gems/skill.png',
+    omens: '../assets/currency/chaos.png',
+    essences: '../assets/currency/alch.png',
+    forgemarks: '../assets/currency/whetstone.png',
+    crafting_materials: '../assets/currency/artificers.png'
+  };
+
+  function resolveFallbackArt(item) {
+    if (item?.fallbackImage) return item.fallbackImage;
+    const nm = String(item?.name || '').toLowerCase();
+    if (/spirit gem/.test(nm)) return '../assets/gems/spirit.png';
+    if (/support gem|lineage/.test(nm)) return '../assets/gems/support.png';
+    if (/skill gem/.test(nm)) return '../assets/gems/skill.png';
+    return LOCAL_CAT_ICONS[item?.category] || NEUTRAL_ICON_URI;
+  }
+
   function itemArtHtml(item, cls = 'eco-item-ico', eager = false) {
-    const altFb = item?.fallbackImage ? esc(item.fallbackImage) : '';
+    const altFb = resolveFallbackArt(item);
     const src = item?.image || altFb || NEUTRAL_ICON_URI;
     const loadAttr = eager ? '' : 'loading="lazy"';
-    return `<img class="${cls}" src="${esc(src)}" ${loadAttr} data-fb="${altFb}" alt="" onerror="if(this.dataset.fb && this.src !== this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.src='${NEUTRAL_ICON_URI}';}">`;
+    return `<img class="${cls}" src="${esc(src)}" referrerpolicy="no-referrer" ${loadAttr} data-fb="${esc(altFb)}" alt="" onerror="if(this.dataset.fb && this.src !== this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.src='${NEUTRAL_ICON_URI}';}">`;
   }
 
   function currencyBadgeHtml(unit, ratios) {

@@ -9,6 +9,68 @@
 
   const RELEASE_NOTES = [
     {
+      version: '0.8.15',
+      date: '2026-12-28',
+      title: {
+        en: 'Economy Forgemarks & Hides, Unique/Diamond Trade Stats, DPS Filter & Full Rune Effects',
+        tr: 'Ekonomi Forgemark/Iron/Hide, Unique/Diamond Trade Statları, DPS Filtresi & Tam Rün Özellikleri'
+      },
+      summary: {
+        en: 'Adds missing Conquerors Forgemarks (Crimson/Sanguine/Sovereign Iron & Scarlet/Incurable/Undying Hide) and Verisium items with fixed icons in Economy Hub; makes Unique/Diamond (Prism of Belief, Megalomaniac, From Nothing, Astramentis, Grants Skill) stats selectable; adds weapon Total/Phys/Ele DPS filtering, Q20 DPS normalization, and T1 hybrid tier merging in Trade Overlay; and syncs all 319 PoE 2 Rune, Soul Core & Idol effects in Build Planner.',
+        tr: 'Ekonomi Merkezine eksik Conquerors Forgemark (Crimson/Sanguine/Sovereign Iron, Scarlet/Incurable/Undying Hide) ve Verisium kategorileri ile görseller eklendi; Trade Overlay\'de Unique/Diamond statları seçilebilir yapıldı, silah Total/Phys/Ele DPS filtresi ve T1 hibrit eşleşme düzeltildi; Build Planlayıcı\'da tüm 319 PoE 2 Rün/Soul Core/Idol özellikleri senkronize edildi.'
+      },
+      sections: [
+        {
+          heading: {
+            en: 'Economy Hub — Conquerors Forgemarks, Verisium & Item Icons',
+            tr: 'Ekonomi & Piyasa — Forgemark, Verisium & Görsel Çözümlemesi'
+          },
+          items: {
+            en: [
+              'Added Forgemarks & Hides (Crimson Iron, Sanguine Iron, Sovereign Iron, Scarlet Hide, Incurable Hide, Undying Hide, Bloodvials, Sanguar items) and Verisium Alloys/Crests to Economy syncing.',
+              'Improved GGG metadata leaf matching for Uncut Gems and Runes, and added no-referrer CDN loading with category fallback icons.'
+            ],
+            tr: [
+              'Ekonomi senkronizasyonuna Forgemark & Deriler (Crimson/Sanguine/Sovereign Iron, Scarlet/Incurable/Undying Hide, Bloodvial\'lar) ve Verisium Alloy/Crest kalemleri eklendi.',
+              'Uncut Gem ve Rün metadata görsel eşlemeleri iyileştirildi; harici görseller için fallback koruması eklendi.'
+            ]
+          }
+        },
+        {
+          heading: {
+            en: 'Trade Overlay — Unique/Diamond Stats, DPS Filtering & Hybrid T1 Fix',
+            tr: 'Trade Overlay — Unique/Diamond Statları, DPS Filtreleme & T1 Hibrit Düzeltmesi'
+          },
+          items: {
+            en: [
+              'Refreshed bundled PoE 2 stat & item catalogues (9,666 stats / 4,445 items) and fixed selection on Diamond/Unique jewels (Prism of Belief, Megalomaniac with OR altIds, Astramentis, Grants Skill, Limited to/Radius headers).',
+              'Added Fire/Cold/Lightning Damage parsing + Q20 normalized DPS display and a Total DPS / Phys DPS / Ele DPS ≥ search filter for weapons.',
+              'Preserved highest combined tier (e.g. P1 + P4) on T1 Hybrid Physical weapons and summed multi-line same-hash rolls during listing comparison.'
+            ],
+            tr: [
+              'Güncel PoE 2 stat ve eşya katalogları yenilendi; Diamond ve Unique eşya statları (Prism of Belief, Megalomaniac, Astramentis, Grants Skill) seçilebilir hale getirildi.',
+              'Silah DPS hesabına Fire/Cold/Lightning hasarları ve Q20 normalize DPS eklendi; Total DPS / Phys DPS / Ele DPS ≥ arama filtresi getirildi.',
+              'T1 Hibrit stat birleşimlerinde en yüksek tier korunur ve ilan karşılaştırmasında aynı hash satırları toplam değer üzerinden eşleştirilir.'
+            ]
+          }
+        },
+        {
+          heading: {
+            en: 'Build Planner — Complete PoE 2 Rune, Soul Core & Idol Sync',
+            tr: 'Build Planlayıcı — Tam PoE 2 Rün, Soul Core & Idol Özellikleri'
+          },
+          items: {
+            en: [
+              'Synchronized 319 PoE 2 Augments (including Perfect Iron Rune and special Socket-bound runes like Astrid\'s Creativity +1 Crafted Modifiers) with slot-aware effects on socket chips and hover cards.'
+            ],
+            tr: [
+              'Perfect Iron Rune ve Astrid\'s Creativity (+1 Crafted Modifiers / Socket-bound) dahil 319 PoE 2 Rün/Soul Core/Idol özelliğinin tamamı yuva çiplerine ve hover kartlarına entegre edildi.'
+            ]
+          }
+        }
+      ]
+    },
+    {
       version: '0.8.14',
       date: '2026-12-27',
       title: {

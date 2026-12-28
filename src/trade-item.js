@@ -2,20 +2,22 @@ let CraftingCoreRef = null;
 try { CraftingCoreRef = require('./crafting-core'); } catch {}
 
 const RARITIES = new Set(['normal', 'magic', 'rare', 'unique']);
-const MOD_KINDS = new Set(['explicit', 'implicit', 'fractured', 'crafted', 'enchant', 'rune', 'augment', 'desecrated', 'mutated', 'bonded', 'sanctified', 'veiled']);
-const METADATA = /^(?:Item Level|Requires|Requirements|Quality|Sockets|Item Class|Rarity|Level|Stack Size|Unidentified|Corrupted|Mirrored|Split|Note|Fractured Item)(?:\s*:|$)|^(?:Armour|Evasion Rating|Energy Shield|Chance to Block|Block Chance|Physical Damage|Elemental Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Charm Slots)\s*:/i;
+const MOD_KINDS = new Set(['explicit', 'implicit', 'fractured', 'crafted', 'enchant', 'rune', 'augment', 'desecrated', 'mutated', 'bonded', 'sanctified', 'veiled', 'skill']);
+const METADATA = /^(?:Item Level|Requires|Requirements|Quality|Sockets|Item Class|Rarity|Level|Stack Size|Unidentified|Corrupted|Mirrored|Split|Note|Fractured Item|Limited to|Radius)(?:\s*:|$)|^(?:Armour|Evasion Rating|Energy Shield|Chance to Block|Block Chance|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Charm Slots)\s*:/i;
 const ARMOUR_CLASSES = /^(?:Body Armours|Boots|Gloves|Helmets|Bucklers|Crest Shields|Targes|Tower Shields|Foci)$/;
 const MARTIAL_WEAPON_CLASSES = /^(?:One Hand Swords|Two Hand Swords|One Hand Axes|Two Hand Axes|One Hand Maces|Two Hand Maces|Bows|Crossbows|Daggers|Claws|Quarterstaves|Spears|Flails|Talons)$/;
 const LOCAL_DEFENCE = /^(?:[+-]?\d+(?:\.\d+)? to |\d+(?:\.\d+)?% increased )(?:armour|evasion rating|maximum energy shield|block chance)(?: and (?:armour|evasion rating|maximum energy shield))*$/;
 const LOCAL_WEAPON = /^(?:[+-]?\d+(?:\.\d+)? to accuracy rating|\d+(?:\.\d+)?% increased attack speed)$/;
 const CANONICAL_DUP_HASHES = new Set([
-  'stat_3981240776', // # to Spirit (equipment)
-  'stat_587431675',  // #% increased Critical Hit Chance (equipment/global)
-  'stat_1379411836', // # to all Attributes
-  'stat_3984865854', // #% increased Spirit
-  'stat_2582079000', // Has # Charm Slot
-  'stat_3336230913', // # to maximum Runic Ward
-  'stat_57434274'    // #% increased Experience gain
+  'stat_3981240776',     // # to Spirit (equipment)
+  'stat_587431675',      // #% increased Critical Hit Chance (equipment/global)
+  'stat_1379411836',     // # to all Attributes
+  'stat_3984865854',     // #% increased Spirit
+  'stat_2582079000',     // Has # Charm Slot
+  'stat_3336230913',     // # to maximum Runic Ward
+  'stat_57434274',       // #% increased Experience gain
+  'stat_448592698|161',  // +# to Level of all Skeletal Sniper Skills (live active ID)
+  'stat_448592698|199'   // +# to Level of all Herald of Blood Skills (live active ID)
 ]);
 
 function plainStat(text) {
@@ -92,23 +94,28 @@ function parseItem(raw) {
     item.corrupted ||= section.includes('Corrupted');
     item.unidentified ||= section.includes('Unidentified');
     for (const line of section) {
-      const m = line.match(/^(Armour|Evasion Rating|Energy Shield|Quality|Sockets|Physical Damage|Elemental Damage|Chaos Damage|Attacks per Second|Critical Hit Chance):\s*(.+)$/i);
+      const m = line.match(/^(Armour|Evasion Rating|Energy Shield|Quality|Sockets|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Attacks per Second|Critical Hit Chance):\s*(.+)$/i);
       if (m) props[m[1].toLowerCase()] = m[2].trim();
     }
     if (section.length && !section.some(line => METADATA.test(line))) item.modSections.push(section);
   }
   const aps = Number(String(props['attacks per second'] || '').match(/[\d.]+/)?.[0]) || 0;
   const physAvg = parseNumRangeAvg(props['physical damage']);
-  const eleAvg = parseNumRangeAvg(props['elemental damage']);
+  const eleAvg = parseNumRangeAvg(props['elemental damage'])
+    + parseNumRangeAvg(props['fire damage'])
+    + parseNumRangeAvg(props['cold damage'])
+    + parseNumRangeAvg(props['lightning damage']);
   const chaosAvg = parseNumRangeAvg(props['chaos damage']);
-  const pdps = aps && physAvg ? Math.round(physAvg * aps) : 0;
-  const edps = aps && eleAvg ? Math.round(eleAvg * aps) : 0;
-  const cdps = aps && chaosAvg ? Math.round(chaosAvg * aps) : 0;
-  const totalDps = pdps + edps + cdps;
+  const pdps = aps && physAvg ? Number((physAvg * aps).toFixed(1)) : 0;
+  const edps = aps && eleAvg ? Number((eleAvg * aps).toFixed(1)) : 0;
+  const cdps = aps && chaosAvg ? Number((chaosAvg * aps).toFixed(1)) : 0;
+  const totalDps = Number((pdps + edps + cdps).toFixed(1));
   const ar = Number(String(props['armour'] || '').match(/\d+/)?.[0]) || 0;
   const ev = Number(String(props['evasion rating'] || '').match(/\d+/)?.[0]) || 0;
   const es = Number(String(props['energy shield'] || '').match(/\d+/)?.[0]) || 0;
   const q = Number(String(props['quality'] || '').match(/\d+/)?.[0]) || 0;
+  const q20Pdps = pdps && q < 20 ? Number((pdps * (1.2 / (1 + q / 100))).toFixed(1)) : pdps;
+  const q20TotalDps = totalDps && q < 20 && pdps ? Number((q20Pdps + edps + cdps).toFixed(1)) : totalDps;
   const socketsRaw = String(props['sockets'] || '').trim();
   const parsedSockets = /^\d+$/.test(socketsRaw)
     ? Number(socketsRaw)
@@ -116,7 +123,8 @@ function parseItem(raw) {
   if (parsedSockets > 0) item.sockets = parsedSockets;
   if (totalDps || ar || ev || es || q || aps) {
     item.combatSummary = {
-      ...(totalDps ? { totalDps, pdps, edps, cdps } : {}),
+      ...(totalDps ? { totalDps: Math.round(totalDps), pdps: Math.round(pdps), edps: Math.round(edps), cdps: Math.round(cdps) } : {}),
+      ...(q < 20 && q20TotalDps > totalDps ? { q20TotalDps: Math.round(q20TotalDps), q20Pdps: Math.round(q20Pdps) } : {}),
       ...(aps ? { aps } : {}),
       ...(ar ? { ar } : {}),
       ...(ev ? { ev } : {}),
@@ -187,7 +195,9 @@ function findStat(text, kind, index, ctx) {
   const opts = typeof ctx === 'boolean' ? { ordinaryArmour: ctx, martialWeapon: false, isArmourClass: ctx } : (ctx || {});
   const hasLocalTag = /\s+\(Local\)$/i.test(text);
   const normalized = normalizeStat(text.replace(/\s+\(Local\)$/i, ''));
-  const kinds = kind === 'rune' || kind === 'augment' ? ['rune', 'augment'] : [kind];
+  const kinds = kind === 'rune' || kind === 'augment'
+    ? ['rune', 'augment']
+    : (kind === 'explicit' && /^grants skill:/i.test(normalized) ? ['explicit', 'skill'] : [kind]);
   const lookup = probe => {
     const matches = new Map();
     for (const bucket of kinds) {
@@ -202,6 +212,11 @@ function findStat(text, kind, index, ctx) {
   let negated = false;
   let probeNorm = normalized;
   let candidates = lookup(normalized);
+  if (!candidates.length && /\bto physical damage taken\b/i.test(normalized)) {
+    const droppedTo = normalized.replace(/\bto physical damage taken\b/i, 'physical damage taken');
+    candidates = lookup(droppedTo);
+    if (candidates.length) probeNorm = droppedTo;
+  }
   if (!candidates.length) {
     const flipped = invertPolarity(normalized);
     if (flipped) {
@@ -233,19 +248,27 @@ function findStat(text, kind, index, ctx) {
     if (direct.length > 0 && direct.length < candidates.length) candidates = direct;
   }
   if (!hasLocalTag && candidates.length > 1) {
-    const canonical = candidates.filter(({ entry }) => CANONICAL_DUP_HASHES.has(entry.id.split('.')[1]?.split('|')[0]));
+    const canonical = candidates.filter(({ entry }) => {
+      const hashFull = entry.id.split('.')[1] || '';
+      const hashBase = hashFull.split('|')[0];
+      return CANONICAL_DUP_HASHES.has(hashFull) || CANONICAL_DUP_HASHES.has(hashBase);
+    });
     if (canonical.length === 1) candidates = canonical;
   }
-  if (candidates.length !== 1) return { kind, reason: candidates.length ? 'Multiple Trade stats matched' : 'No Trade stat matched' };
+  if (!candidates.length || candidates.length > 4) {
+    return { kind, reason: candidates.length ? 'Multiple Trade stats matched' : 'No Trade stat matched' };
+  }
   const [{ entry, rolls }] = candidates;
+  const altIds = candidates.length > 1 ? candidates.map(c => c.entry.id) : undefined;
   // Use the copied roll only when the catalogue defines one numeric field.
   return {
     id: entry.id,
-    kind,
+    kind: entry.id.split('.')[0] || kind,
     local: entry.local,
     template: entry.template,
     roll: rolls.length === 1 ? rolls[0] : undefined,
     numeric: rolls.length > 0,
+    ...(altIds ? { altIds } : {}),
     ...(negated ? { negated: true } : {})
   };
 }
@@ -343,14 +366,27 @@ function resolveMods(item, index) {
         seen.set(key, next);
         stats.push(next);
       } else if (Number.isFinite(previous.roll) && Number.isFinite(next.roll)) {
+        const tierRank = t => {
+          const m = /^([PS])(\d+)$/i.exec(String(t || ''));
+          return m ? Number(m[2]) : 99;
+        };
         previous.components ??= [previous.roll];
         previous.components.push(next.roll);
+        if (previous.tier || next.tier) {
+          previous.tiers ??= previous.tier ? [previous.tier] : [];
+          if (next.tier) previous.tiers.push(next.tier);
+        }
         previous.roll = Number(previous.components.reduce((total, roll) => total + roll, 0).toPrecision(12));
         previous.text = previous.template.replace('#', String(previous.roll));
+        if (next.tier && (!previous.tier || tierRank(next.tier) < tierRank(previous.tier))) {
+          previous.tier = next.tier;
+        }
+        if (next.id && previous.id && next.id !== previous.id) {
+          previous.altIds = [...new Set([...(previous.altIds || [previous.id]), ...(next.altIds || [next.id])])];
+        }
         if (domain === 'desecrated') {
           previous.id = next.id;
           previous.kind = next.kind;
-          if (next.tier) previous.tier = next.tier;
           if (next.affix) previous.affix = next.affix;
         }
       } else {
@@ -381,6 +417,10 @@ function buildQuery(item, options = {}) {
   if (Number.isFinite(options.minSockets) && options.minSockets > 0) {
     equip.rune_sockets = { min: Math.floor(options.minSockets) };
   }
+  const dpsKey = ['dps', 'pdps', 'edps'].includes(options.dpsKind) ? options.dpsKind : 'dps';
+  if (Number.isFinite(options.minDps) && options.minDps > 0) {
+    equip[dpsKey] = { min: Math.floor(options.minDps) };
+  }
   if (Object.keys(equip).length) query.filters.equipment_filters = { filters: equip };
   const priceFilter = {};
   if (['exalted', 'divine', 'chaos'].includes(options.currency)) priceFilter.option = options.currency;
@@ -389,6 +429,7 @@ function buildQuery(item, options = {}) {
   if (Object.keys(priceFilter).length) query.filters.trade_filters = { filters: { price: priceFilter } };
 
   const filters = [];
+  const orGroups = [];
   const selected = new Set();
   const available = new Map(item.stats.filter(stat => stat.id).map(stat => [stat.id, stat]));
   for (const input of Array.isArray(options.stats) ? options.stats : []) {
@@ -408,11 +449,30 @@ function buildQuery(item, options = {}) {
       Object.assign(value, inverted);
     }
     selected.add(stat.id);
-    filters.push({ id: stat.id, ...(Object.keys(value).length ? { value } : {}) });
+    const valPart = Object.keys(value).length ? { value } : {};
+    filters.push({ id: stat.id, ...valPart });
+    if (Array.isArray(stat.altIds) && stat.altIds.length > 1) {
+      orGroups.push({ statId: stat.id, altIds: stat.altIds, valPart });
+    }
   }
   if (filters.length) {
     const min = Number.isInteger(options.minimum) ? Math.max(1, Math.min(filters.length, options.minimum)) : filters.length;
-    query.stats.push(min < filters.length ? { type: 'count', value: { min }, filters } : { type: 'and', filters });
+    if (min < filters.length) {
+      query.stats.push({ type: 'count', value: { min }, filters });
+    } else if (orGroups.length) {
+      const orSet = new Set(orGroups.map(g => g.statId));
+      const directFilters = filters.filter(f => !orSet.has(f.id));
+      if (directFilters.length) query.stats.push({ type: 'and', filters: directFilters });
+      for (const grp of orGroups) {
+        query.stats.push({
+          type: 'count',
+          value: { min: 1 },
+          filters: grp.altIds.map(id => ({ id, ...grp.valPart }))
+        });
+      }
+    } else {
+      query.stats.push({ type: 'and', filters });
+    }
   }
   return { query, sort: { price: options.priceOrder === 'desc' ? 'desc' : 'asc' } };
 }

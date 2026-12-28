@@ -358,3 +358,84 @@ test('matches Spirit duplicate hashes, negated reduced/increased stats, and weap
   assert.equal(ring.stats[0].id, 'explicit.stat_803737631');
   assert.equal(ring.stats[1].id, 'explicit.stat_681332047');
 });
+
+test('Unique Diamonds, Grants Skill, DPS parsing (Fire/Cold/Q20), DPS filter, and T1 hybrid merging work cleanly', async () => {
+  const prism = [
+    'Item Class: Jewels', 'Rarity: Unique', 'Prism of Belief', 'Diamond',
+    '--------', 'Limited to: 1', '--------', 'Item Level: 81',
+    '--------', '+2 to Level of all Skeletal Sniper Skills', 'Grants Skill: Level 18 Blink'
+  ].join('\r\n');
+  const megalomaniac = [
+    'Item Class: Jewels', 'Rarity: Unique', 'Megalomaniac', 'Diamond',
+    '--------', 'Limited to: 1', '--------', 'Item Level: 82',
+    '--------', 'Allocates Strike True (enchant)', 'Allocates Devastation (enchant)'
+  ].join('\r\n');
+  const hybridWeapon = [
+    'Item Class: Two Hand Swords', 'Rarity: Rare', 'Blood Rend', 'Greatsword',
+    '--------', 'Physical Damage: 200-400', 'Fire Damage: 40-60', 'Attacks per Second: 1.25',
+    '--------', 'Item Level: 82',
+    '--------',
+    '{ Prefix Modifier "Champion\'s" (Tier: 4) }', '46% increased Physical Damage',
+    '{ Prefix Modifier "Tyrannical" (Tier: 1) }', '165% increased Physical Damage'
+  ].join('\r\n');
+
+  let lastQuery;
+  const client = createTradeClient(async (url, options) => {
+    if (url.includes('/data/')) return new Response('', { status: 503 });
+    if (url.includes('/search/')) {
+      lastQuery = JSON.parse(options.body).query;
+      return Response.json({ id: 'hyb-q', result: ['row-hyb'], total: 1 });
+    }
+    return Response.json({
+      result: [{
+        id: 'row-hyb',
+        item: {
+          name: 'Corpse Splitter',
+          baseType: 'Greatsword',
+          explicitMods: [
+            { hash: 'stat.explicit.stat_1509134228', description: '165% increased Physical Damage' },
+            { hash: 'stat.explicit.stat_1509134228', description: '50% increased Physical Damage' }
+          ]
+        },
+        listing: { price: { amount: 5, currency: 'divine' } }
+      }]
+    });
+  }, 'Companion test');
+
+  const prismItem = await client.prepare(prism);
+  assert.equal(prismItem.stats.some(s => /Limited to/i.test(s.text)), false);
+  assert.equal(prismItem.stats.find(s => /Skeletal Sniper/i.test(s.text))?.id, 'explicit.stat_448592698|161');
+  assert.ok(prismItem.stats.find(s => /Grants Skill/i.test(s.text))?.id);
+
+  const megaItem = await client.prepare(megalomaniac);
+  assert.equal(megaItem.stats.length, 2);
+  assert.ok(megaItem.stats.every(s => Boolean(s.id) && Array.isArray(s.altIds) && s.altIds.length === 2));
+  await client.search(megaItem, 'Conquerors of Wraeclast', {
+    stats: megaItem.stats.map(s => ({ id: s.id })),
+    minimum: 2
+  });
+  assert.equal(lastQuery.stats.length, 2);
+  assert.equal(lastQuery.stats[0].type, 'count');
+  assert.equal(lastQuery.stats[0].value.min, 1);
+
+  const wpn = await client.prepare(hybridWeapon);
+  assert.equal(wpn.combatSummary.pdps, 375);
+  assert.equal(wpn.combatSummary.edps, 63);
+  assert.equal(wpn.combatSummary.totalDps, 438);
+  assert.equal(wpn.combatSummary.q20TotalDps, 513);
+
+  const phys = wpn.stats[0];
+  assert.equal(phys.tier, 'P1');
+  assert.deepEqual(phys.tiers, ['P4', 'P1']);
+  assert.equal(phys.roll, 211);
+
+  const wpnRes = await client.search(wpn, 'Conquerors of Wraeclast', {
+    stats: [{ id: phys.id, min: 211 }],
+    minimum: 1,
+    minDps: 450,
+    dpsKind: 'pdps'
+  });
+  assert.deepEqual(lastQuery.filters.equipment_filters.filters.pdps, { min: 450 });
+  assert.equal(wpnRes.listings[0].statMatches[0].state, 'matched');
+  assert.equal(wpnRes.listings[0].statMatches[0].roll, 215);
+});

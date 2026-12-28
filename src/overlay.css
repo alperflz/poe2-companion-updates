@@ -268,6 +268,22 @@ input[type=checkbox] {
 .base-filters label:has(> select)::after {
   bottom: 7px;
 }
+.combat-filters {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr;
+  gap: 8px;
+  margin: 6px var(--gutter) 0;
+  flex-shrink: 0;
+}
+.combat-filters[hidden] { display: none; }
+.combat-filters label { font-size: 11px; color: var(--muted); }
+.combat-filters select, .combat-filters input[type=number] {
+  height: 28px;
+  margin-top: 3px;
+  font-size: 12px;
+  display: block;
+  width: 100%;
+}
 h1 {
   color: var(--gold-bright);
   font: 600 22px/1.18 Georgia, "Times New Roman", serif;
