@@ -41,6 +41,7 @@
       plannedAtlases: [planned1],
       activePlannedId: planned1.id,
       editingTarget: 'planned', // 'current' | 'planned'
+      buildBasis: 'current_gear', // 'current_gear' | 'target_build'
       progression: createDefaultProgression(),
       mapUserData: {
         favorites: [],

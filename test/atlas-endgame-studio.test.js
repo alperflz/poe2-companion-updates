@@ -274,3 +274,166 @@ test('Castles API Service & Snapshot History: valid parse, choke points, 429 rat
   assert.equal(res429.rateLimited, true);
   assert.equal(res429.retryAfterSec, 15);
 });
+
+test('Pre-Map Readiness Engine: exact source modifiers, Current vs Target basis, stale snapshot guard, Unknown fallback & non-zero unpriced cost', () => {
+  const ds = Dataset.buildFullDataset();
+  const WaystoneParser = require('../src/waystone-parser');
+  const WaystoneScoring = require('../src/waystone-scoring');
+  const WaystoneContext = require('../src/waystone-context');
+
+  const rawRecoveryWs = [
+    'Item Class: Waystones',
+    'Rarity: Rare',
+    'Shattered Refuge',
+    'Waystone (Tier 15)',
+    '--------',
+    'Waystone Tier: 15',
+    'Monster Level: 79',
+    'Revives Available: 1',
+    '--------',
+    'Players have 40% less Recovery Rate of Life and Energy Shield',
+    'Area has patches of Ignited Ground'
+  ].join('\n');
+
+  const tab = TabletEngine.createCatalogTablet({
+    baseType: 'Abyss Tablet',
+    modIds: ['tab_mod_qty'],
+    dataset: ds
+  });
+
+  // 1. Empty Waystone history -> status: 'empty', riskLevel: 'Unknown', missing price NEVER becomes 0
+  const emptyCheck = EffectEngine.evaluatePreMapReadiness({
+    dataset: ds,
+    atlasPlan: TreeEngine.createEmptyAtlasPlan(ds),
+    tablets: [tab],
+    economyState: { items: [] },
+    latestWaystoneEntry: null,
+    buildContext: { mode: 'current_gear', slots: {}, signature: 'current_gear:empty' },
+    currentBuildSignature: 'current_gear:empty'
+  });
+  assert.equal(emptyCheck.status, 'empty');
+  assert.equal(emptyCheck.riskLevel, 'Unknown');
+  assert.equal(emptyCheck.cost.status, 'unpriced');
+  assert.equal(emptyCheck.cost.valueExalted, null);
+
+  // 2. Target Build context surfaces exact Waystone source modifier text & flags isTargetAssumption
+  const targetCtx = WaystoneContext.resolveBuildContext({
+    mode: 'target_build',
+    buildName: 'ES Guide Build',
+    getProfiles: () => [{ name: 'ES Guide Build' }],
+    getTargetBuildData: () => ({
+      buildName: 'ES Guide Build',
+      slots: { Body: { itemClass: 'Body Armours', defences: { energyShield: 500 }, mods: [] } },
+      keystones: ['Chaos Inoculation'],
+      skillsText: '',
+      passivesText: 'Chaos Inoculation'
+    })
+  });
+
+  const readyCheck = EffectEngine.evaluatePreMapReadiness({
+    dataset: ds,
+    atlasPlan: TreeEngine.createEmptyAtlasPlan(ds),
+    tablets: [tab],
+    economyState: { items: [{ id: 'abyss tablet', name: 'Abyss Tablet', exaltedValue: 40 }] },
+    latestWaystoneEntry: {
+      title: 'Waystone (Tier 15)',
+      subtitle: 'Shattered Refuge',
+      tier: 15,
+      rawText: rawRecoveryWs,
+      buildContextMeta: { signature: 'other_old_build_sig', sourceLabel: 'Old Build' }
+    },
+    buildContext: targetCtx,
+    currentBuildSignature: targetCtx.signature,
+    parseWaystoneFn: WaystoneParser.parseWaystone,
+    analyzeWaystoneFn: WaystoneScoring.analyzeWaystone
+  });
+  assert.equal(readyCheck.status, 'ready');
+  assert.equal(readyCheck.staleSnapshot, true);
+  assert.equal(readyCheck.provenance, 'recalculated_for_build');
+  assert.equal(readyCheck.buildContext.isTargetAssumption, true);
+  assert.equal(readyCheck.cost.status, 'verified');
+  assert.equal(readyCheck.cost.valueExalted, 4);
+  assert.ok(readyCheck.warnings.some(w => /less Recovery Rate/i.test(w.sourceModText)));
+
+  // 3. Stale snapshot without rawText cannot masquerade as valid for active build
+  const unparseableStale = EffectEngine.evaluatePreMapReadiness({
+    dataset: ds,
+    atlasPlan: TreeEngine.createEmptyAtlasPlan(ds),
+    tablets: [],
+    latestWaystoneEntry: {
+      title: 'Waystone (Tier 15)',
+      tier: 15,
+      rawText: '',
+      buildContextMeta: { signature: 'old_sig', sourceLabel: 'Old Build' }
+    },
+    buildContext: targetCtx,
+    currentBuildSignature: targetCtx.signature,
+    parseWaystoneFn: WaystoneParser.parseWaystone,
+    analyzeWaystoneFn: WaystoneScoring.analyzeWaystone
+  });
+  assert.equal(unparseableStale.status, 'stale_needs_reanalysis');
+  assert.equal(unparseableStale.riskLevel, 'Unknown');
+
+  // 4. Unidentified Waystone yields Unknown risk
+  const unidCheck = EffectEngine.evaluatePreMapReadiness({
+    dataset: ds,
+    atlasPlan: TreeEngine.createEmptyAtlasPlan(ds),
+    tablets: [],
+    latestWaystoneEntry: {
+      title: 'Waystone (Tier 15)',
+      tier: 15,
+      unidentified: true,
+      rawText: WaystoneContext.getSampleWaystones()[3].rawText
+    },
+    buildContext: targetCtx,
+    currentBuildSignature: targetCtx.signature,
+    parseWaystoneFn: WaystoneParser.parseWaystone,
+    analyzeWaystoneFn: WaystoneScoring.analyzeWaystone
+  });
+  assert.equal(unidCheck.riskLevel, 'Unknown');
+});
+
+test('Next Atlas Goal & Route Preview enforce budget/locks cleanly and apply ONLY to Planned Atlas with Undo', () => {
+  const ds = Dataset.buildFullDataset();
+  const coreTree = ds.trees.find(t => t.id === 'core');
+  const progBefore = { completedIds: ['prog_ziggurat'], highestWaystoneTier: 4 };
+  const current = TreeEngine.createEmptyAtlasPlan(ds, 'Current', 'current');
+  current.poolsEarned.core = 0;
+  let planned = TreeEngine.createEmptyAtlasPlan(ds, 'Planned', 'planned');
+  planned.poolsEarned.core = 2;
+
+  const topGoal = TreeEngine.getTopActionableGoal(ds, progBefore, current, planned);
+  assert.ok(topGoal);
+  assert.equal(topGoal.targetTreeId, 'core');
+  assert.ok(Array.isArray(topGoal.prerequisites));
+  // Reading/opening a goal MUST NEVER mutate progression state
+  assert.deepEqual(progBefore.completedIds, ['prog_ziggurat']);
+
+  // Valid short route vs over-budget route on Planned Atlas
+  const eonsDom = coreTree.nodes.find(n => n.name === 'Eons of Domination');
+  const tightPreview = TreeEngine.previewRouteToNode(coreTree, planned, eonsDom.id, progBefore, { budget: 1 });
+  assert.equal(tightPreview.canApply, false);
+  assert.equal(tightPreview.blocker.code, 'budget_exceeded');
+
+  // Locked node preview
+  const lockedPreview = TreeEngine.previewRouteToNode(coreTree, planned, '58273', progBefore, { budget: 75 });
+  assert.equal(lockedPreview.canApply, false);
+  assert.equal(lockedPreview.blocker.code, 'prerequisite_incomplete');
+
+  // Increase Planned budget -> valid route previews and applies ONLY to Planned Atlas + supports Undo
+  planned.poolsEarned.core = 20;
+  const okPreview = TreeEngine.previewRouteToNode(coreTree, planned, eonsDom.id, progBefore, { budget: 20 });
+  assert.equal(okPreview.canApply, true);
+  assert.ok(okPreview.neededCost >= 2);
+
+  const curCountBefore = TreeEngine.getAllocatedPointCount(coreTree, new Set(current.trees.core.allocated));
+  const history = TreeEngine.createUndoHistory(planned);
+  const applied = TreeEngine.allocateNodeWithPath(coreTree, planned, eonsDom.id, progBefore, { respectEarnedCap: true });
+  assert.equal(applied.ok, true);
+  planned = history.push(applied.plan);
+  assert.equal(TreeEngine.getAllocatedPointCount(coreTree, new Set(current.trees.core.allocated)), curCountBefore);
+  assert.equal(TreeEngine.getAllocatedPointCount(coreTree, new Set(planned.trees.core.allocated)), okPreview.neededCost);
+
+  const undone = history.undo();
+  assert.equal(TreeEngine.getAllocatedPointCount(coreTree, new Set(undone.trees.core.allocated)), 0);
+});

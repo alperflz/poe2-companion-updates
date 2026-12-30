@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const APP_RELEASE_VERSION = '0.8.15';
+const APP_RELEASE_VERSION = '0.9.0';
 const CLASS_PRESETS = {
   Warrior: ['One Hand Maces', 'Two Hand Maces', 'Tower Shields'],
   Ranger: ['Bows', 'Quivers'],
@@ -20,6 +20,7 @@ function initClassOptions() {
   }
 }
 let activeProfile = null;
+let currentIconMap = {};
 function decodeEntities(s) {
   return String(s || '').replace(/&apos;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
@@ -42,8 +43,15 @@ let selectedLibraryBuildName = '';
 let editingLibraryBuildOriginalName = '';
 let libHasUnsavedChanges = false;
 let pendingImportDraft = null;
+let importModalReturnTarget = null;
 let pendingDeleteBuildName = '';
 let openRowMenuName = '';
+let activeMarketHotkey = '';
+let selectedMarketHistoryId = '';
+const pendingBuildUpdates = new Map();
+const buildSyncCheckCooldown = new Map();
+let syncModalBuildName = '';
+let activeSyncState = null;
 
 function getProfiles(){try{return JSON.parse(localStorage.getItem('poe2-profiles')||'[]')}catch{return []}}
 function saveProfilesList(list){localStorage.setItem('poe2-profiles', JSON.stringify(list));}
@@ -75,19 +83,30 @@ function profileData(){
     league: activeBuildState.league || '',
     level: activeBuildState.level || '',
     source: activeBuildState.source || '',
+    sourceTitle: activeBuildState.sourceTitle || '',
     importedAt: activeBuildState.importedAt || '',
     url: activeBuildState.url || '',
     buildText: activeBuildState.buildText || '',
+    lastSyncedAt: activeBuildState.lastSyncedAt || '',
+    lastSyncFingerprint: activeBuildState.lastSyncFingerprint || '',
+    dismissedSyncFingerprint: activeBuildState.dismissedSyncFingerprint || '',
+    updateHistory: Array.isArray(activeBuildState.updateHistory) ? activeBuildState.updateHistory : [],
     updatedAt: new Date().toISOString()
   };
 }
 function applyProfile(p){
   if (!p) {
     activeProfile = null;
-    activeBuildState = { name: '', className: 'Shadow', ascendancy: '', skill: '', notes: '', url: '', league: '', level: '', source: '', importedAt: '', buildText: '' };
+    activeBuildState = {
+      name: '', className: 'Shadow', ascendancy: '', skill: '', notes: '',
+      url: '', league: '', level: '', source: '', sourceTitle: '',
+      importedAt: '', buildText: '', lastSyncedAt: '',
+      lastSyncFingerprint: '', dismissedSyncFingerprint: '', updateHistory: []
+    };
     if ($('topbar-active-build')) $('topbar-active-build').textContent = 'No active build';
     window.filterWorkspace?.onActiveBuildChanged?.();
     renderBuildLibrary();
+    renderHomePage();
     return;
   }
   activeBuildState = {
@@ -100,25 +119,57 @@ function applyProfile(p){
     league: p.league || '',
     level: p.level || '',
     source: p.source || '',
+    sourceTitle: p.sourceTitle || '',
     importedAt: p.importedAt || '',
-    buildText: p.buildText || ''
+    buildText: p.buildText || '',
+    lastSyncedAt: p.lastSyncedAt || '',
+    lastSyncFingerprint: p.lastSyncFingerprint || '',
+    dismissedSyncFingerprint: p.dismissedSyncFingerprint || '',
+    updateHistory: Array.isArray(p.updateHistory) ? p.updateHistory : []
   };
   activeProfile = p.name || '';
   window.filterWorkspace?.onActiveBuildChanged?.();
   renderBuildLibrary();
+  renderHomePage();
 }
-document.querySelectorAll('.nav').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('page-'+btn.dataset.page).classList.add('active');$('page-title').textContent=btn.querySelector('span').textContent;if(btn.dataset.page==='filter')window.filterWorkspace?.init();if(btn.dataset.page==='upgrade')upgradeWorkspace?.init();if(btn.dataset.page==='map')mapWorkspace?.init();if(btn.dataset.page==='atlas')atlasWorkspace?.init();if(btn.dataset.page==='economy')window.economyWorkspace?.init();if(btn.dataset.page==='crafting')window.craftingWorkspace?.init();}));
+function syncPageBackdrop(pageId) {
+  const backdrop = document.getElementById('page-backdrop');
+  if (!backdrop) return;
+  const activeId = pageId || document.querySelector('.nav.active')?.dataset.page || 'home';
+  backdrop.dataset.page = activeId;
+  if (activeId === 'atlas') {
+    const isTreeView = Boolean(document.querySelector('#page-atlas .atlas-tree-workspace'));
+    backdrop.dataset.atlasView = isTreeView ? 'tree' : 'overview';
+  } else {
+    delete backdrop.dataset.atlasView;
+  }
+}
+
+document.querySelectorAll('.nav').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('page-'+btn.dataset.page).classList.add('active');$('page-title').textContent=btn.querySelector('span').textContent;syncPageBackdrop(btn.dataset.page);if(btn.dataset.page==='home')renderHomePage();if(btn.dataset.page==='filter')window.filterWorkspace?.init();if(btn.dataset.page==='upgrade')upgradeWorkspace?.init();if(btn.dataset.page==='map')mapWorkspace?.init();if(btn.dataset.page==='atlas')atlasWorkspace?.init();if(btn.dataset.page==='economy')window.economyWorkspace?.init();if(btn.dataset.page==='crafting')window.craftingWorkspace?.init();syncPageBackdrop(btn.dataset.page);}));
+
+{
+  const atlasHost = document.getElementById('page-atlas');
+  if (atlasHost && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (document.querySelector('.nav.active')?.dataset.page === 'atlas') syncPageBackdrop('atlas');
+    }).observe(atlasHost, { childList: true });
+  }
+  syncPageBackdrop();
+}
 $('open-market').addEventListener('click',async()=>{try{const lg=encodeURIComponent($('market-league')?.value||'Conquerors of Wraeclast');await window.poeCompanion.openOfficialMarket(`https://www.pathofexile.com/trade2/search/poe2/${lg}`);}catch(e){alert(e.message);}});
 window.poeCompanion.getMarketSettings().then(({ league, hotkey }) => {
   $('market-league').value = league;
+  activeMarketHotkey = hotkey || '';
   $('market-hotkey').textContent = hotkey || 'Clipboard';
   if (hotkey) $('market-key-inline').textContent = hotkey;
   else $('market-instructions').textContent = 'Shortcut unavailable. Hover over an item in-game, press Ctrl+C, then load the clipboard.';
+  renderHomePage();
 }).catch(() => {});
 $('save-league').addEventListener('click', async () => {
   try {
     const league = await window.poeCompanion.setLeague($('market-league').value);
     $('market-message').textContent = 'Saved league: ' + league;
+    renderHomePage();
   } catch (error) { $('market-message').textContent = error.message; }
 });
 $('market-league').addEventListener('focus', async () => {
@@ -146,16 +197,30 @@ function savePriceHistoryList(list) {
 }
 function formatRelativeTime(ts) {
   const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts || Date.now())) / 1000));
-  if (diffSec < 60) return 'just now';
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-  return `${Math.floor(diffSec / 86400)}d ago`;
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  if (diffSec < 60) return isTr ? 'az önce' : 'just now';
+  if (diffSec < 3600) return isTr ? `${Math.floor(diffSec / 60)} dk önce` : `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return isTr ? `${Math.floor(diffSec / 3600)} sa önce` : `${Math.floor(diffSec / 3600)}h ago`;
+  return isTr ? `${Math.floor(diffSec / 86400)} gün önce` : `${Math.floor(diffSec / 86400)}d ago`;
+}
+function currencyIconForPrice(text) {
+  const s = String(text || '').toLowerCase();
+  if (/divine/.test(s)) return '../assets/currency/divine.png';
+  if (/exalted/.test(s)) return '../assets/currency/exalted.png';
+  if (/chaos/.test(s)) return '../assets/currency/chaos.png';
+  if (/mirror/.test(s)) return '../assets/currency/mirror.png';
+  if (/vaal/.test(s)) return '../assets/currency/vaal.png';
+  if (/regal/.test(s)) return '../assets/currency/regal.png';
+  if (/alchemy|alch/.test(s)) return '../assets/currency/alch.png';
+  if (/annul/.test(s)) return '../assets/currency/annul.png';
+  return '';
 }
 function recordPriceHistoryItem(entry) {
   if (!window.PoeGearEditor?.recordPriceHistoryEntry) return;
   const next = window.PoeGearEditor.recordPriceHistoryEntry(loadPriceHistoryList(), entry, 80);
   savePriceHistoryList(next);
   renderMarketHistory();
+  if (document.querySelector('.nav.active')?.dataset.page === 'home') renderHomePage();
 }
 function renderMarketLiveResult(res) {
   const box = $('market-live-result');
@@ -177,7 +242,10 @@ function renderMarketLiveResult(res) {
       ${res.url ? `<button type="button" class="secondary compact-btn" data-open-trade-url="${escapeHtml(res.url)}">Official Trade ↗</button>` : ''}
     </div>
     ${listings.length
-      ? `<div class="mh-live-rows">${listings.slice(0, 6).map(l => `<div class="mh-live-row"><span class="mh-live-price">${escapeHtml(`${l.amount} ${l.currency}`)}</span><span class="mh-live-meta">${escapeHtml(l.account || 'Seller')}</span><span class="mh-live-time">${escapeHtml(l.indexed ? String(l.indexed).slice(0, 10) : '')}</span></div>`).join('')}</div>`
+      ? `<div class="mh-live-rows">${listings.slice(0, 6).map(l => {
+          const ico = currencyIconForPrice(l.currency);
+          return `<div class="mh-live-row"><span class="mh-live-price">${ico ? `<img class="mh-curr-ico" src="${ico}" alt="">` : ''}${escapeHtml(`${l.amount} ${l.currency}`)}</span><span class="mh-live-meta">${escapeHtml(l.account || 'Seller')}</span><span class="mh-live-time">${escapeHtml(l.indexed ? String(l.indexed).slice(0, 10) : '')}</span></div>`;
+        }).join('')}</div>`
       : '<div class="mh-live-empty"><small>No live listings matched these filters.</small></div>'}`;
 }
 function renderMarketHistory() {
@@ -195,27 +263,35 @@ function renderMarketHistory() {
   box.innerHTML = list.map(item => {
     const rCls = item.rarity === 'unique' ? 'is-unique' : item.rarity === 'magic' ? 'is-magic' : item.rarity === 'normal' ? 'is-normal' : 'is-rare';
     const sub = [item.baseType && item.baseType !== item.title ? item.baseType : '', item.itemClass, item.league, formatRelativeTime(item.updatedAt)].filter(Boolean).join(' · ');
-    const iconHtml = item.icon
-      ? `<img class="mh-item-img" src="${escapeHtml(item.icon)}" alt="" loading="lazy">`
+    const resolvedArt = item.icon ? { src: item.icon, isFallback: false } : resolveItemAssetUrl({ name: item.title, baseType: item.baseType, rarity: item.rarity, slot: item.itemClass }, item.itemClass);
+    const fbSvg = getFallbackSlotSvg(item.itemClass, item.baseType);
+    const iconSrc = resolvedArt?.src || fbSvg;
+    const iconHtml = iconSrc
+      ? `<img class="mh-item-img${resolvedArt?.isFallback ? ' is-fallback-img' : ''}" src="${escapeHtml(iconSrc)}" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${escapeHtml(fbSvg)}'">`
       : `<span class="mh-item-fallback">${escapeHtml((item.title || '?').slice(0, 2).toUpperCase())}</span>`;
+    const priceIco = item.priceSummary ? currencyIconForPrice(item.priceSummary) : '';
     const modsPreview = (item.mods || []).slice(0, 3).map(m => `<span class="mh-mod-chip">${escapeHtml(m)}</span>`).join('');
-    return `<div class="mh-card ${rCls}" data-mh-id="${escapeHtml(item.id)}">
+    return `<div class="mh-card ${rCls}${selectedMarketHistoryId === item.id ? ' is-highlighted' : ''}" data-mh-id="${escapeHtml(item.id)}">
       <div class="mh-icon-box">${iconHtml}</div>
       <div class="mh-main">
         <div class="mh-top-row">
           <div class="mh-title-wrap">
             <strong class="mh-title">${escapeHtml(item.title)}</strong>
-            <small class="mh-sub">${escapeHtml(sub)}</small>
+            <small class="mh-sub no-i18n">${escapeHtml(sub)}</small>
           </div>
-          ${item.priceSummary ? `<span class="mh-price-pill">${escapeHtml(item.priceSummary)}</span>` : '<span class="mh-price-pill is-pending">Parsed</span>'}
+          ${item.priceSummary ? `<span class="mh-price-pill no-i18n">${priceIco ? `<img class="mh-curr-ico" src="${priceIco}" alt="">` : ''}${escapeHtml(item.priceSummary)}</span>` : '<span class="mh-price-pill is-pending">Parsed</span>'}
         </div>
         ${modsPreview ? `<div class="mh-mods">${modsPreview}</div>` : ''}
         <div class="mh-actions">
-          <button type="button" class="secondary compact-btn" data-mh-act="check">Check Live</button>
-          <button type="button" class="secondary compact-btn" data-mh-act="overlay">Open Overlay</button>
-          <button type="button" class="secondary compact-btn" data-mh-act="compare">Compare vs Build</button>
-          <button type="button" class="secondary compact-btn" data-mh-act="load">Load Text</button>
-          <button type="button" class="secondary compact-btn is-danger-txt" data-mh-act="delete">Remove</button>
+          <div class="mh-act-primary-grp">
+            <button type="button" class="primary compact-btn mh-check-btn" data-mh-act="check">Check Live</button>
+            <button type="button" class="secondary compact-btn" data-mh-act="overlay">Open Overlay</button>
+            <button type="button" class="secondary compact-btn" data-mh-act="compare">Compare vs Build</button>
+          </div>
+          <div class="mh-act-util-grp">
+            <button type="button" class="mh-util-btn" data-mh-act="load">Load Text</button>
+            <button type="button" class="mh-util-btn is-danger-txt" data-mh-act="delete">Remove</button>
+          </div>
         </div>
       </div>
     </div>`;
@@ -265,8 +341,10 @@ $('market-clipboard').addEventListener('click', async () => {
 });
 $('market-history-search')?.addEventListener('input', renderMarketHistory);
 $('market-history-clear')?.addEventListener('click', () => {
+  selectedMarketHistoryId = '';
   savePriceHistoryList([]);
   renderMarketHistory();
+  renderHomePage();
   if ($('market-live-result')) $('market-live-result').hidden = true;
   if ($('market-message')) $('market-message').textContent = 'Cleared price check history.';
 });
@@ -491,7 +569,8 @@ function formatShortDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+  const loc = window.PoeI18n?.getLanguage?.() === 'tr' ? 'tr-TR' : 'en-US';
+  return d.toLocaleDateString(loc, { day: '2-digit', month: 'short' });
 }
 
 function summarizePlannerContents(plannerData, profile) {
@@ -537,6 +616,38 @@ function summarizePlannerContents(plannerData, profile) {
   };
 }
 
+function applyImportVariantSelection(variantId) {
+  if (!pendingImportDraft) return;
+  const { profile, planner } = pendingImportDraft;
+  const eqSets = Array.isArray(planner.equipmentSets) ? planner.equipmentSets : [];
+  const pSpecs = Array.isArray(planner.passiveSpecs) ? planner.passiveSpecs : [];
+  const chosenSet = eqSets.find(s => String(s.id) === String(variantId)) || eqSets[0] || null;
+  const chosenSpec = (chosenSet && pSpecs.find(s => String(s.id) === String(chosenSet.id) || (s.title && s.title === chosenSet.title)))
+    || pSpecs.find(s => String(s.id) === String(variantId))
+    || pSpecs[0]
+    || null;
+
+  if (chosenSet) {
+    planner.activeEquipmentSetId = chosenSet.id;
+    planner.activeWeaponSetId = [1, 2, 3].includes(Number(chosenSet.activeWeaponSet)) ? Number(chosenSet.activeWeaponSet) : 1;
+    const flatItems = [
+      ...Object.values(chosenSet.primary || {}).filter(Boolean),
+      ...(chosenSet.utility || []),
+      ...(chosenSet.jewels || planner.jewels || [])
+    ];
+    planner.gearItems = flatItems;
+    if (Array.isArray(chosenSet.jewels) && chosenSet.jewels.length) planner.jewels = chosenSet.jewels;
+    planner.gear = [...new Set(flatItems.map(it => it.name && it.rarity === 'unique' ? `${it.name} (${it.baseType})` : it.baseType))].join('\n');
+    if (chosenSet.skills) planner.skills = chosenSet.skills;
+    if (chosenSet.mainSkill) profile.skill = chosenSet.mainSkill;
+  }
+  if (chosenSpec) {
+    planner.activePassiveSpecId = chosenSpec.id;
+    const nCnt = chosenSpec.allocated ? Object.keys(chosenSpec.allocated).length : 0;
+    if (nCnt > 0) planner.passives = `Passive Tree nodes: ${nCnt}`;
+  }
+}
+
 function renderImportPreview() {
   const card = $('import-preview-card');
   const saveOnlyBtn = $('import-save-only-btn');
@@ -551,18 +662,45 @@ function renderImportPreview() {
   }
   const { profile, planner, warnings } = pendingImportDraft;
   const summary = summarizePlannerContents(planner, profile);
-  const warnHtml = warnings.length
-    ? `<div class="import-warnings">${warnings.map(w => `<div>• ${escapeHtml(w)}</div>`).join('')}</div>`
+  const eqSets = Array.isArray(planner.equipmentSets) ? planner.equipmentSets : [];
+  const pSpecs = Array.isArray(planner.passiveSpecs) ? planner.passiveSpecs : [];
+  const variantOptions = eqSets.length > 1
+    ? eqSets.map((s, idx) => ({ id: String(s.id), title: s.title || `Variant ${idx + 1}` }))
+    : (pSpecs.length > 1 ? pSpecs.map((s, idx) => ({ id: String(s.id), title: s.title || `Spec ${idx + 1}` })) : []);
+  const activeVarId = String(eqSets.length > 1 ? (planner.activeEquipmentSetId || eqSets[0]?.id) : (planner.activePassiveSpecId || pSpecs[0]?.id || ''));
+
+  const missingData = [];
+  if (!profile.className) missingData.push('Class not identified.');
+  if (!profile.ascendancy) missingData.push('Ascendancy not specified.');
+  if (summary.equipCount === 0) missingData.push('No equipment items included (Waystone risk build fit will remain Unknown / Partial).');
+  if (summary.skillGroups === 0) missingData.push('No skill gem groups found.');
+  if (summary.nodeCount === '0' || summary.nodeCount === 'Notes') missingData.push('Passive tree nodes/keystones not fully parsed.');
+
+  const allWarnings = [...(warnings || []), ...missingData];
+  const warnHtml = allWarnings.length
+    ? `<div class="import-warnings"><strong>Missing / Partial Data:</strong>${allWarnings.map(w => `<div>• ${escapeHtml(w)}</div>`).join('')}</div>`
     : '';
+  const variantHtml = variantOptions.length > 1
+    ? `<label class="import-variant-row"><span>Build Variant (${variantOptions.length})</span>
+        <select id="import-variant-select">
+          ${variantOptions.map(v => `<option value="${escapeHtml(v.id)}" ${v.id === activeVarId ? 'selected' : ''}>${escapeHtml(v.title)}</option>`).join('')}
+        </select>
+      </label>`
+    : '';
+  const atlasReturnNote = importModalReturnTarget === 'atlas'
+    ? `<div class="import-atlas-note">Target build preview only — active profile and saved Atlas plans will not change until you confirm.</div>`
+    : '';
+
   card.hidden = false;
   card.innerHTML = `
     <div class="import-preview-head">
       <div>
         <strong>${escapeHtml(profile.name)}</strong>
-        <small>${escapeHtml([profile.className, profile.ascendancy, profile.skill].filter(Boolean).join(' · '))}</small>
+        <small>${escapeHtml([profile.className, profile.ascendancy, profile.skill].filter(Boolean).join(' · ') || 'Details partial')}</small>
       </div>
       <span class="lib-source-tag">${escapeHtml(profile.source || 'PoB2')}</span>
     </div>
+    ${variantHtml}
     <div class="import-preview-stats">
       <div><span>Items</span><b>${summary.equipCount}</b></div>
       <div><span>Equipment Sets</span><b>${summary.eqSetCount}</b></div>
@@ -571,7 +709,12 @@ function renderImportPreview() {
       <div><span>Passives</span><b>${escapeHtml(String(summary.nodeCount))}</b></div>
       <div><span>Jewels</span><b>${summary.jewelCount}</b></div>
     </div>
-    ${warnHtml}`;
+    ${warnHtml}
+    ${atlasReturnNote}`;
+  card.querySelector('#import-variant-select')?.addEventListener('change', e => {
+    applyImportVariantSelection(e.target.value);
+    renderImportPreview();
+  });
   if (saveOnlyBtn) saveOnlyBtn.disabled = false;
   if (saveActivateBtn) saveActivateBtn.disabled = false;
 }
@@ -585,6 +728,7 @@ function commitImportDraft(activateAfterSave) {
   localStorage.setItem('poe2-planner-' + profile.name, JSON.stringify(planner));
   selectedLibraryBuildName = profile.name;
   editingLibraryBuildOriginalName = '';
+  const returnTo = importModalReturnTarget;
   closeImportModal();
   if (activateAfterSave) {
     localStorage.setItem('poe2-active-profile', profile.name);
@@ -595,11 +739,16 @@ function commitImportDraft(activateAfterSave) {
     renderBuildLibrary();
     $('profile-message').textContent = `Saved "${profile.name}" to library ✓`;
   }
+  try { atlasWorkspace?.onBuildDataChanged?.(); } catch {}
+  if (returnTo === 'atlas') {
+    document.querySelector('.nav[data-page="atlas"]')?.click();
+  }
 }
 
-function openImportModal(defaultTab = 'link') {
+function openImportModal(defaultTab = 'link', options = {}) {
   const modal = $('build-import-modal');
   if (!modal) return;
+  importModalReturnTarget = options?.returnTo || null;
   pendingImportDraft = null;
   renderImportPreview();
   if ($('import-message')) $('import-message').textContent = '';
@@ -613,6 +762,7 @@ function openImportModal(defaultTab = 'link') {
 function closeImportModal() {
   const modal = $('build-import-modal');
   if (modal) modal.hidden = true;
+  importModalReturnTarget = null;
 }
 
 function renderTemplateOptions() {
@@ -832,7 +982,6 @@ let currentJewels = [];
 let activeEquipmentSetId = '1';
 let activeWeaponSetId = 1;
 let selectedSlotKey = 'Weapon 1';
-let currentIconMap = {};
 let GEM_ICON_DB = {};
 fetch('../assets/gem-icons.json').then(r => r.json()).then(db => {
   GEM_ICON_DB = db || {};
@@ -910,19 +1059,28 @@ function getFallbackGearAsset(slot, baseType) {
 function findIconInMapLoose(rawKey) {
   const exact = String(rawKey || '').trim().toLowerCase();
   if (!exact) return '';
-  const val = currentIconMap[exact];
+  const map = currentIconMap || {};
+  const val = map[exact];
   if (val && typeof val === 'string' && !/SkillIcons/i.test(val) && !isPoisonedIconUrl(val)) return val;
   const loose = exact.replace(/[^a-z0-9]/g, '');
   if (!loose || loose.length < 4) return '';
-  for (const [k, v] of Object.entries(currentIconMap || {})) {
+  for (const [k, v] of Object.entries(map)) {
     if (!v || typeof v !== 'string' || /SkillIcons/i.test(v) || isPoisonedIconUrl(v)) continue;
     if (k.replace(/[^a-z0-9]/g, '') === loose) return v;
   }
   return '';
 }
 
+function getFallbackSlotSvg(slot = '', baseType = '') {
+  const hint = `${slot || ''} ${baseType || ''}`.trim();
+  if (window.PoeEquipmentIcons?.getSlotPlaceholderSvg) {
+    return window.PoeEquipmentIcons.getSlotPlaceholderSvg(hint);
+  }
+  return '';
+}
+
 function resolveItemAssetUrl(it, slotLabel = '') {
-  if (!it) return { src: `../assets/gear/${getFallbackGearAsset(slotLabel, '')}`, isFallback: true };
+  if (!it) return { src: getFallbackSlotSvg(slotLabel, ''), isFallback: true };
   const isUnique = String(it.rarity || '').toLowerCase() === 'unique';
   const nameKey = String(it.name || '').trim().toLowerCase();
   const baseKey = String(it.baseType || '').trim().toLowerCase();
@@ -932,7 +1090,12 @@ function resolveItemAssetUrl(it, slotLabel = '') {
   if (explicit) {
     return { src: explicit, isFallback: false };
   }
-  return { src: `../assets/gear/${getFallbackGearAsset(slotLabel || it.slot, it.baseType)}`, isFallback: true };
+  const bundled = window.PoeEquipmentIcons?.findItemIcon?.(isUnique ? (it.name || it.baseType) : (it.baseType || it.name), it.rarity)
+    || (isUnique && baseKey ? window.PoeEquipmentIcons?.findItemIcon?.(it.baseType, '') : '');
+  if (bundled) {
+    return { src: bundled, isFallback: false };
+  }
+  return { src: getFallbackSlotSvg(slotLabel || it.slot, it.baseType), isFallback: true };
 }
 
 window.__poeGetResolvedItemIcon = it => {
@@ -944,9 +1107,10 @@ window.__poeGetResolvedItemIcon = it => {
 function slotIconHtml(slot, baseType, itemName = '', itemObj = null) {
   const it = itemObj || { slot, baseType, name: itemName, rarity: itemName ? 'unique' : 'rare' };
   const { src, isFallback } = resolveItemAssetUrl(it, slot);
-  const fallbackSrc = `../assets/gear/${getFallbackGearAsset(slot, baseType)}`;
+  const fallbackSrc = getFallbackSlotSvg(slot, baseType);
   const cls = `gear-slot-img${isFallback ? ' is-fallback-img' : ''}`;
-  return `<img class="${cls}" src="${escapeHtml(src)}" loading="lazy" alt="" onerror="this.onerror=null;this.src='${escapeHtml(fallbackSrc)}';this.classList.add('is-fallback-img')">`;
+  const bgStyle = (!isFallback && fallbackSrc) ? ` style="background-image:url('${escapeHtml(fallbackSrc)}')"` : '';
+  return `<img class="${cls}" src="${escapeHtml(src)}"${bgStyle} referrerpolicy="no-referrer" alt="" onload="this.style.backgroundImage='none'" onerror="this.onerror=null;this.style.backgroundImage='none';this.src='${escapeHtml(fallbackSrc)}';this.classList.add('is-fallback-img')">`;
 }
 
 const SPIRIT_GEM_RX = /^(?:Herald|Archmage|Wind Dancer|Combat Frenzy|Cast on|Raging Spirits|Blasphemy|Attrition|Ghost Dance|Grim Feast|Blink|Withering Presence|Lingering Illusion|Time of Need|Berserk|Charge Infusion|Overwhelming Presence|Alchemist's Boon|Scavenged Plating|Magma Barrier|Sacrifice|Purity|War Banner|Defiance Banner|Dread Banner|Arctic Armour|Vitality|Clarity|Precision|Cannibalism|Blood of the Arena|Sand of the Dunes|Blood Pool|Convalescence|Elemental Conflux|Plague Bearer|Companion|Tame Beast)/i;
@@ -1405,14 +1569,17 @@ function resolveSelectedEntry(model) {
 
 let activeInspectedItem = null;
 
-function renderGearInspector(model) {
+function renderGearInspector(modelArg) {
+  const model = modelArg || resolveActiveGearModel();
   const inspector = $('planner-gear-inspector');
   if (!inspector) return;
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const tr = (en, trTxt) => (isTr ? trTxt : en);
   const entry = resolveSelectedEntry(model);
   if (!entry) {
     activeInspectedItem = null;
     inspector.className = 'gear-inspector';
-    inspector.innerHTML = '<div class="empty"><small>No items to display in this set. Import a PoB2 code or build link.</small></div>';
+    inspector.innerHTML = `<div class="empty"><small>${tr('No items to display in this set. Import a PoB2 code or build link.', 'Bu sette görüntülenecek eşya yok. Bir PoB2 kodu veya build bağlantısı aktarın.')}</small></div>`;
     return;
   }
   if (entry.occupiedBy2H) {
@@ -1421,9 +1588,9 @@ function renderGearInspector(model) {
     const owner = entry.occupiedBy2H;
     inspector.innerHTML = `
       <div class="insp-state-box">
-        <div class="insp-slot-kicker">OFF HAND · 2H OCCUPIED</div>
-        <h4>Occupied by Two-Handed Weapon</h4>
-        <p>In the active set, <strong>${escapeHtml(owner.name || owner.baseType)}</strong> (${escapeHtml(owner.itemClass || '2H Weapon')}) occupies both Main Hand and Off Hand slots. It will not be duplicated in trade or filter exports.</p>
+        <div class="insp-slot-kicker">${tr('OFF HAND · 2H OCCUPIED', 'İKİNCİL EL · 2H KAPLI')}</div>
+        <h4>${tr('Occupied by Two-Handed Weapon', 'Çift Elli Silah Tarafından Kullanılıyor')}</h4>
+        <p>${tr(`In the active set, <strong>${escapeHtml(owner.name || owner.baseType)}</strong> (${escapeHtml(owner.itemClass || '2H Weapon')}) occupies both Main Hand and Off Hand slots.`, `Aktif sette <strong>${escapeHtml(owner.name || owner.baseType)}</strong> (${escapeHtml(owner.itemClass || '2H Silah')}) her iki el slotunu birlikte kullanıyor.`)}</p>
       </div>`;
     return;
   }
@@ -1432,9 +1599,9 @@ function renderGearInspector(model) {
     inspector.className = 'gear-inspector';
     inspector.innerHTML = `
       <div class="insp-state-box is-warn">
-        <div class="insp-slot-kicker">${escapeHtml(entry.slotLabel.toUpperCase())} · UNRESOLVED</div>
-        <h4>Item Reference Unresolved</h4>
-        <p>Reference <code>itemId #${escapeHtml(String(entry.unresolved.itemId))}</code> was found in the source build set, but the corresponding item record is missing or corrupted.</p>
+        <div class="insp-slot-kicker">${escapeHtml(entry.slotLabel.toUpperCase())} · ${tr('UNRESOLVED', 'ÇÖZÜMLENEMEDİ')}</div>
+        <h4>${tr('Item Reference Unresolved', 'Eşya Referansı Çözümlenemedi')}</h4>
+        <p>${tr(`Reference itemId #${String(entry.unresolved.itemId)} was found in the source build set, but the corresponding item record is missing.`, `Kaynak build setinde #${String(entry.unresolved.itemId)} referansı bulundu ancak eşya kaydı eksik.`)}</p>
       </div>`;
     return;
   }
@@ -1443,11 +1610,11 @@ function renderGearInspector(model) {
     inspector.className = 'gear-inspector';
     inspector.innerHTML = `
       <div class="insp-state-box">
-        <div class="insp-slot-kicker">${escapeHtml(entry.slotLabel.toUpperCase())} · EMPTY</div>
-        <h4>Empty Equipment Slot</h4>
-        <p>No equipment is defined in this slot for the active set (<strong>${escapeHtml(model.activeSet?.title || 'Set')}</strong>).</p>
+        <div class="insp-slot-kicker">${escapeHtml(entry.slotLabel.toUpperCase())} · ${tr('EMPTY', 'BOŞ')}</div>
+        <h4>${tr('Empty Equipment Slot', 'Boş Ekipman Slotu')}</h4>
+        <p>${tr('No equipment is defined in this slot for the active set', 'Aktif sette bu slot için tanımlı ekipman yok')} (<strong>${escapeHtml(model.activeSet?.title || 'Set')}</strong>).</p>
         <div class="insp-empty-actions">
-          <button type="button" class="primary compact-btn" data-gear-edit-slot="${escapeHtml(entry.key)}">Equip / Add Custom Item…</button>
+          <button type="button" class="primary compact-btn" data-gear-edit-slot="${escapeHtml(entry.key)}">${tr('Equip / Add Custom Item…', 'Eşya Tak / Ekle…')}</button>
         </div>
       </div>`;
     return;
@@ -1517,10 +1684,10 @@ function renderGearInspector(model) {
 
   const realModsCount = groups.reduce((acc, g) => acc + g.lines.length, 0);
   const tradeScopeNote = it.rarity === 'unique' && it.name
-    ? `Unique search: "${it.name}" (${realModsCount} modifier lines)`
+    ? (isTr ? `Unique arama: "${it.name}" (${realModsCount} stat satırı)` : `Unique search: "${it.name}" (${realModsCount} modifier lines)`)
     : realModsCount > 0
-      ? `BaseType ("${it.baseType}") + ${realModsCount} modifiers sent to Trade Overlay${it.flags?.corrupted ? ' (Corrupted)' : ''}`
-      : `BaseType only ("${it.baseType}") sent to Trade or Filter search`;
+      ? (isTr ? `BaseType ("${it.baseType}") + ${realModsCount} stat Trade Overlay'e aktarılır${it.flags?.corrupted ? ' (Corrupted)' : ''}` : `BaseType ("${it.baseType}") + ${realModsCount} modifiers sent to Trade Overlay${it.flags?.corrupted ? ' (Corrupted)' : ''}`)
+      : (isTr ? `Yalnızca BaseType ("${it.baseType}") Trade veya Filtre'ye gönderilir` : `BaseType only ("${it.baseType}") sent to Trade or Filter search`);
 
   const rawText = buildFallbackRawText(it);
   const safeBaseForFilter = it.baseType || it.name || '';
@@ -1549,37 +1716,37 @@ function renderGearInspector(model) {
       ${socketsBarHtml}
       ${modsHtml}
       <details class="insp-raw-details">
-        <summary>Raw Item Text (PoE2 Format)</summary>
+        <summary>${tr('Raw Item Text (PoE2 Format)', 'Ham Eşya Metni (PoE 2 Formatı)')}</summary>
         <pre class="insp-raw-pre">${escapeHtml(rawText)}</pre>
       </details>
     </div>
     <div class="insp-footer">
       <div class="insp-trade-note">${escapeHtml(tradeScopeNote)}</div>
       <div class="insp-actions">
-        <button type="button" class="primary compact-btn" data-gear-trade-overlay="1" title="Price check in Trade Overlay">
+        <button type="button" class="primary compact-btn" data-gear-trade-overlay="1" title="${tr('Price check in Trade Overlay', 'Trade Overlay ile fiyat kontrolü')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Search in Overlay</span>
+          <span>${tr('Search in Overlay', "Overlay'de Ara")}</span>
         </button>
-        <button type="button" class="secondary compact-btn" data-gear-trade-web="${escapeHtml(searchNameForWeb)}" title="Open on Official PoE2 Trade and copy name">
+        <button type="button" class="secondary compact-btn" data-gear-trade-web="${escapeHtml(searchNameForWeb)}" title="${tr('Open on Official PoE2 Trade and copy name', 'Resmi PoE 2 Trade üzerinde aç ve adı kopyala')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-          <span>Official Trade</span>
+          <span>${tr('Official Trade', 'Resmi Trade')}</span>
         </button>
-        <button type="button" class="secondary compact-btn" data-gear-filter="${escapeHtml(safeBaseForFilter)}" title="Add BaseType to Loot Filter Studio rules">
+        <button type="button" class="secondary compact-btn" data-gear-filter="${escapeHtml(safeBaseForFilter)}" title="${tr('Add BaseType to Loot Filter Studio rules', 'BaseType kuralını Loot Filter Studio içine ekle')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-          <span>Add to Filter</span>
+          <span>${tr('Add to Filter', 'Filtreye Ekle')}</span>
         </button>
-        <button type="button" class="secondary compact-btn" data-gear-edit-slot="${escapeHtml(entry.key)}" title="Change base, edit mods, or upgrade stats on this slot">
+        <button type="button" class="secondary compact-btn" data-gear-edit-slot="${escapeHtml(entry.key)}" title="${tr('Change base, edit mods, or upgrade stats on this slot', 'Tabanı değiştir, statları düzenle veya yükselt')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>Edit Item</span>
+          <span>${tr('Edit Item', 'Eşyayı Düzenle')}</span>
         </button>
-        <button type="button" class="secondary compact-btn" data-gear-find-upgrade="${escapeHtml(entry.key)}" title="Search upgrades for this slot in Upgrade Finder">
+        <button type="button" class="secondary compact-btn" data-gear-find-upgrade="${escapeHtml(entry.key)}" title="${tr('Search upgrades for this slot in Upgrade Finder', 'Ekipman Yükseltme ekranında bu slota uygun ilan ara')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-          <span>Find Upgrades</span>
+          <span>${tr('Find Upgrades', 'Yükseltme Ara')}</span>
         </button>
-        <button type="button" class="secondary compact-btn" data-gear-craft="${escapeHtml(entry.key)}" title="Analyze and plan crafting for this item in Crafting Lab">
+        <button type="button" class="secondary compact-btn" data-gear-craft="${escapeHtml(entry.key)}" title="${tr('Analyze and plan crafting for this item in Crafting Lab', 'Eşyayı Crafting Lab içinde analiz et')}">
           <span>Crafting Lab</span>
         </button>
-        <button type="button" class="secondary icon-btn" data-gear-copy-raw="1" aria-label="Copy raw item text" title="Copy raw item text to clipboard">
+        <button type="button" class="secondary icon-btn" data-gear-copy-raw="1" aria-label="${tr('Copy raw item text', 'Ham eşya metnini kopyala')}" title="${tr('Copy raw item text to clipboard', 'Ham eşya metnini panoya kopyala')}">
           <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
       </div>
@@ -2164,30 +2331,81 @@ const upgradeWorkspace = window.PoeUpgradeFinderUI?.createUpgradeFinderWorkspace
   }
 });
 
+let cachedWaystoneTreeIndex = null;
+let waystoneTreeLoadPromise = null;
+function ensureWaystoneTreeIndex() {
+  if (cachedWaystoneTreeIndex) return Promise.resolve(cachedWaystoneTreeIndex);
+  if (waystoneTreeLoadPromise) return waystoneTreeLoadPromise;
+  if (!window.poeCompanion?.getPassiveTreeData || !window.PoePassiveTreeData?.buildTreeIndex) {
+    return Promise.resolve(null);
+  }
+  waystoneTreeLoadPromise = window.poeCompanion.getPassiveTreeData()
+    .then(raw => {
+      cachedWaystoneTreeIndex = raw ? window.PoePassiveTreeData.buildTreeIndex(raw) : null;
+      return cachedWaystoneTreeIndex;
+    })
+    .catch(() => null);
+  return waystoneTreeLoadPromise;
+}
+
+function resolveTargetBuildDataForAnalysis(buildName) {
+  const profiles = getProfiles();
+  const name = buildName || activeProfile || activeBuildState.name || profiles[0]?.name || '';
+  const isCurrentActive = Boolean(name && name === (activeProfile || activeBuildState.name));
+  let planner = null;
+  if (isCurrentActive) {
+    const m = resolveActiveGearModel();
+    const passiveExport = passiveWorkspace?.exportToPlannerData?.() || {};
+    planner = {
+      skills: $('planner-skills')?.value || '',
+      passives: $('planner-passives')?.value || '',
+      equipmentSets: m.sets,
+      activeEquipmentSetId: m.activeSet?.id,
+      activePassiveSpecId: passiveExport.activePassiveSpecId || '1',
+      passiveSpecs: Array.isArray(passiveExport.passiveSpecs) ? passiveExport.passiveSpecs : []
+    };
+  } else if (name) {
+    try { planner = JSON.parse(localStorage.getItem('poe2-planner-' + name) || 'null'); } catch {}
+  }
+  const sets = Array.isArray(planner?.equipmentSets) ? planner.equipmentSets : [];
+  const activeSet = sets.find(s => String(s.id) === String(planner?.activeEquipmentSetId)) || sets[0] || null;
+  const slots = { ...(activeSet?.primary || {}) };
+  let keystones = isCurrentActive ? (passiveWorkspace?.getActiveKeystones?.() || []) : [];
+  if (!keystones.length && Array.isArray(planner?.passiveSpecs) && planner.passiveSpecs.length) {
+    const pSpec = planner.passiveSpecs.find(s => String(s.id) === String(planner.activePassiveSpecId)) || planner.passiveSpecs[0];
+    if (pSpec?.allocated) {
+      let needsTreeAsync = false;
+      for (const nId of Object.keys(pSpec.allocated)) {
+        const nodeInfo = passiveWorkspace?.getNodeInfo?.(nId)
+          || cachedWaystoneTreeIndex?.nodes?.get(String(nId));
+        if (!nodeInfo) {
+          needsTreeAsync = true;
+          continue;
+        }
+        if (nodeInfo.isKeystone && nodeInfo.name) keystones.push(nodeInfo.name);
+      }
+      if (needsTreeAsync && !cachedWaystoneTreeIndex) {
+        ensureWaystoneTreeIndex().then(idx => {
+          if (idx && document.querySelector('.nav.active')?.dataset.page === 'map') {
+            try { mapWorkspace?.render?.(); } catch {}
+          }
+        }).catch(() => {});
+      }
+    }
+  }
+  return {
+    buildName: name,
+    variantId: activeSet?.id || '',
+    slots,
+    keystones,
+    skillsText: planner?.skills || '',
+    passivesText: planner?.passives || ''
+  };
+}
+
 const mapWorkspace = window.PoeWaystoneUI?.createMapAnalyzerWorkspace({
   getProfiles: () => getProfiles(),
-  getTargetBuildData(buildName) {
-    const profiles = getProfiles();
-    const name = buildName || activeProfile || activeBuildState.name || profiles[0]?.name || '';
-    const isCurrentActive = Boolean(name && name === (activeProfile || activeBuildState.name));
-    let planner = null;
-    if (isCurrentActive) {
-      const m = resolveActiveGearModel();
-      planner = {
-        skills: $('planner-skills')?.value || '',
-        passives: $('planner-passives')?.value || '',
-        equipmentSets: m.sets,
-        activeEquipmentSetId: m.activeSet?.id
-      };
-    } else if (name) {
-      try { planner = JSON.parse(localStorage.getItem('poe2-planner-' + name) || 'null'); } catch {}
-    }
-    const sets = Array.isArray(planner?.equipmentSets) ? planner.equipmentSets : [];
-    const activeSet = sets.find(s => String(s.id) === String(planner?.activeEquipmentSetId)) || sets[0] || null;
-    const slots = { ...(activeSet?.primary || {}) };
-    const keystones = passiveWorkspace?.getActiveKeystones?.() || [];
-    return { buildName: name, slots, keystones, skillsText: planner?.skills || '', passivesText: planner?.passives || '' };
-  },
+  getTargetBuildData: resolveTargetBuildDataForAnalysis,
   readClipboardWaystone: () => window.poeCompanion?.readClipboardText?.(),
   openInTradeOverlay: raw => window.poeCompanion?.loadTradeItem?.({ raw, forceTrade: true }),
   resolveAssetIcon: async (name, kind) => {
@@ -2203,8 +2421,44 @@ window.poeCompanion?.onOpenWaystoneAnalyzer?.(raw => {
 
 const atlasWorkspace = window.PoeAtlasUI?.createAtlasWorkspace({
   getLanguage: () => window.PoeI18n?.getLanguage?.() || 'en',
+  getProfiles: () => getProfiles(),
   getActiveBuildProfile: () => (activeBuildState?.name ? activeBuildState : null),
+  selectBuildProfile: name => {
+    const list = getProfiles();
+    if (!name) {
+      localStorage.removeItem('poe2-active-profile');
+      applyProfile(null);
+      loadPlanner();
+      return;
+    }
+    const hit = list.find(p => p.name === name);
+    if (!hit) return;
+    localStorage.setItem('poe2-active-profile', hit.name);
+    applyProfile(hit);
+    loadPlanner();
+  },
+  openBuildImport: () => openImportModal('link', { returnTo: 'atlas' }),
+  openUpgradeCurrentGear: () => {
+    document.querySelector('.nav[data-page="upgrade"]')?.click();
+    upgradeWorkspace?.init?.();
+  },
+  getBuildContext: ({ mode, buildName }) => {
+    if (window.PoeWaystoneContext?.resolveBuildContext) {
+      return window.PoeWaystoneContext.resolveBuildContext({
+        mode: mode || 'current_gear',
+        buildName,
+        getProfiles: () => getProfiles(),
+        getTargetBuildData: resolveTargetBuildDataForAnalysis
+      });
+    }
+    return { mode: 'generic' };
+  },
   getLatestWaystoneAnalysis: () => (window.PoeWaystoneStorage?.loadHistory?.()?.[0] || null),
+  openWaystoneInAnalyzer: rawText => {
+    document.querySelector('.nav[data-page="map"]')?.click();
+    if (rawText) mapWorkspace?.openExternalWaystone(rawText);
+    else mapWorkspace?.init?.();
+  },
   navigateToPage: pageId => document.querySelector(`.nav[data-page="${pageId}"]`)?.click(),
   openLootFilterWithAdvisory: adv => {
     try { localStorage.setItem('poe2-atlas-filter-advisory-v1', JSON.stringify(adv)); } catch {}
@@ -2215,11 +2469,36 @@ function updatePlannerBadge() {
   const badge = $('planner-active-badge');
   const topPill = $('topbar-active-build');
   const avatarEl = $('planner-class-avatar');
+  const syncBtn = $('planner-sync-link');
+  const syncPill = $('planner-sync-pill');
   const hasActive = Boolean(activeProfile || activeBuildState.name);
   const parts = [activeBuildState.className, activeBuildState.ascendancy, activeBuildState.skill].filter(Boolean);
   const label = hasActive ? (parts.join(' · ') || activeBuildState.name) : 'No active build selected';
   if (badge) badge.textContent = label;
   if (topPill) topPill.textContent = hasActive ? (activeBuildState.name || label) : 'No active build';
+  const activeKey = activeProfile || activeBuildState.name || '';
+  const pending = activeKey ? pendingBuildUpdates.get(activeKey) : null;
+  if (syncBtn) {
+    syncBtn.hidden = !hasActive;
+    syncBtn.classList.toggle('has-pending-update', Boolean(pending?.diff?.hasChanges));
+    const hasUrl = /^https:\/\/(?:www\.)?(?:mobalytics\.gg|poe\.ninja|poe2\.ninja|pobb\.in)\//i.test(activeBuildState.url || '');
+    const lblSpan = syncBtn.querySelector('span');
+    if (lblSpan) {
+      const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+      lblSpan.textContent = hasUrl
+        ? (isTr ? 'Linkten Güncelle' : 'Update from Link')
+        : (isTr ? 'Güncelle / Karşılaştır' : 'Update / Compare');
+    }
+  }
+  if (syncPill) {
+    syncPill.hidden = !Boolean(hasActive && pending?.diff?.hasChanges);
+    if (!syncPill.hidden) {
+      const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+      syncPill.textContent = isTr
+        ? `Linkte Güncelleme (${pending.diff.counts.total})`
+        : `Update Available (${pending.diff.counts.total})`;
+    }
+  }
   if (avatarEl) {
     const portrait = hasActive ? resolveClassPortraitPath(activeBuildState.className, activeBuildState.ascendancy) : '';
     const mono = classMonogram(activeBuildState.className);
@@ -2269,9 +2548,10 @@ function saveActiveState(statusText = 'Auto-saved ✓') {
 
 function scheduleAutoSave() {
   if (!activeProfile && !activeBuildState.name) return;
-  if ($('planner-save-status')) $('planner-save-status').textContent = 'Saving…';
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  if ($('planner-save-status')) $('planner-save-status').textContent = isTr ? 'Kaydediliyor…' : 'Saving…';
   clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(() => saveActiveState(), 300);
+  autoSaveTimer = setTimeout(() => saveActiveState(isTr ? 'Otomatik Kayıtlı ✓' : 'Auto-Saved ✓'), 300);
 }
 
 // Planner sub-tabs
@@ -2542,10 +2822,14 @@ $('planner-pane-gear')?.addEventListener('click', async e => {
     openGearEditorModal(editSlotBtn);
     return;
   }
-  const slotKey = e.target.closest('[data-select-slot]')?.dataset.selectSlot;
+  const slotBtn = e.target.closest('[data-select-slot]');
+  const slotKey = slotBtn?.dataset.selectSlot;
   if (slotKey !== undefined) {
     selectedSlotKey = slotKey;
-    renderPlannerGear();
+    const gearPane = $('planner-pane-gear');
+    gearPane?.querySelectorAll('[data-select-slot].is-selected').forEach(el => el.classList.remove('is-selected'));
+    slotBtn?.classList.add('is-selected');
+    renderGearInspector(resolveActiveGearModel());
     return;
   }
   const upgradeSlotKey = e.target.closest('[data-gear-find-upgrade]')?.dataset.gearFindUpgrade;
@@ -2740,8 +3024,10 @@ function renderBuildOverview(build) {
   const plannerData = getPlannerStorage(build.name);
   const summary = summarizePlannerContents(plannerData, build);
   const isAct = build.name === activeProfile;
+  const isTrLang = window.PoeI18n?.getLanguage?.() === 'tr';
+  const lvlLabel = build.level ? (isTrLang ? `Seviye ${build.level}` : `Lv ${build.level}`) : '';
   const subParts = [build.className, build.ascendancy, build.skill].filter(Boolean);
-  if (build.level) subParts.push(`Lv ${build.level}`);
+  if (lvlLabel) subParts.push(lvlLabel);
   if (build.league) subParts.push(build.league);
 
   const previewHtml = summary.previewItems.length
@@ -2749,43 +3035,78 @@ function renderBuildOverview(build) {
         ${summary.previewItems.map(it => {
           const pres = IP.resolveItemPresentation(it);
           const { src, isFallback } = (() => {
-            const k = (it.rarity === 'unique' ? (it.name || it.baseType) : (it.baseType || '')).toLowerCase();
+            const isUniq = String(it.rarity || '').toLowerCase() === 'unique';
+            const k = (isUniq ? (it.name || it.baseType) : (it.baseType || '')).toLowerCase();
             const explicit = k && summary.iconMap[k];
             if (explicit && !/SkillIcons|passives/i.test(explicit)) return { src: explicit, isFallback: false };
-            return { src: `../assets/gear/${getFallbackGearAsset(it.slot, it.baseType)}`, isFallback: true };
+            const bundled = window.PoeEquipmentIcons?.findItemIcon?.(isUniq ? (it.name || it.baseType) : (it.baseType || it.name), it.rarity);
+            if (bundled) return { src: bundled, isFallback: false };
+            return { src: getFallbackSlotSvg(it.slot, it.baseType), isFallback: true };
           })();
+          const fbSvg = getFallbackSlotSvg(it.slot, it.baseType);
           return `<div class="lib-preview-chip is-${escapeHtml(pres.rarity)}" title="${escapeHtml(pres.tooltipTitle)}">
-            <img class="${isFallback ? 'is-fallback-img' : ''}" src="${escapeHtml(src)}" alt="" onerror="this.onerror=null;this.src='../assets/gear/weapon.png'">
-            <span><b>${escapeHtml(pres.primaryName)}</b>${pres.secondaryName ? `<small>${escapeHtml(pres.secondaryName)}</small>` : ''}</span>
+            <img class="${isFallback ? 'is-fallback-img' : ''}" src="${escapeHtml(src)}" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${escapeHtml(fbSvg)}'">
+            <span><b class="no-i18n">${escapeHtml(pres.primaryName)}</b>${pres.secondaryName ? `<small class="no-i18n">${escapeHtml(pres.secondaryName)}</small>` : ''}</span>
           </div>`;
         }).join('')}
       </div>`
     : '<div class="hint" style="margin-top:0">No equipment preview available.</div>';
 
   const hasValidUrl = /^https?:\/\//i.test(build.url || '');
-  overview.innerHTML = `
-    <div class="lib-ov-head">
-      ${renderClassAvatarHtml(build.className, build.ascendancy, 'is-lg')}
-      <div class="lib-ov-title-col">
-        <div class="lib-ov-title-row">
-          <h3>${escapeHtml(build.name)}</h3>
-          ${isAct ? '<span class="lib-active-tag">Active Build</span>' : ''}
+  const hasSupportedSyncUrl = /^https:\/\/(?:www\.)?(?:mobalytics\.gg|poe\.ninja|poe2\.ninja|pobb\.in)\//i.test(build.url || '');
+  const pendingUpd = pendingBuildUpdates.get(build.name);
+  const hasPending = Boolean(pendingUpd?.diff?.hasChanges);
+  const isTrSync = window.PoeI18n?.getLanguage?.() === 'tr';
+  const latestSyncHist = Array.isArray(build.updateHistory) && build.updateHistory.length ? build.updateHistory[0] : null;
+  const syncBannerHtml = hasPending
+    ? `<div class="lib-sync-banner">
+        <div class="lib-sync-banner-copy">
+          <strong>${escapeHtml(isTrSync ? 'Kaynak linkte yeni değişiklikler tespit edildi' : 'Updates detected on source link')}</strong>
+          <small>${escapeHtml(formatSyncSummaryLine(pendingUpd.diff.counts, isTrSync))}</small>
         </div>
-        <div class="lib-ov-sub">${escapeHtml(subParts.join(' · ') || 'Class unspecified')}</div>
-        <div class="lib-ov-dates">
-          <span>Source: <b>${escapeHtml(build.source || 'Profile')}</b></span>
-          ${build.importedAt ? `<span>· Imported: ${escapeHtml(formatShortDate(build.importedAt))}</span>` : ''}
-          <span>· Updated: ${escapeHtml(formatShortDate(build.updatedAt))}</span>
+        <button type="button" class="primary compact-btn" data-lib-sync="${escapeHtml(build.name)}">${escapeHtml(isTrSync ? 'Değişiklikleri Gör & Uygula' : 'Review & Apply')}</button>
+      </div>`
+    : '';
+  const historyHtml = latestSyncHist
+    ? `<div class="lib-contents-section">
+        <div class="lib-sec-title">${escapeHtml(isTrSync ? 'Son Güncelleme Değişiklikleri' : 'Last Sync Changelog')} <small class="no-i18n" style="font-weight:500;color:var(--muted);margin-left:6px">${escapeHtml(formatShortDate(latestSyncHist.at))} · ${escapeHtml(formatSyncSummaryLine(latestSyncHist.counts || {}, isTrSync))}</small></div>
+        <div class="lib-sync-history-list">${renderSyncHighlightsHtml(latestSyncHist.highlights || [], isTrSync)}</div>
+      </div>`
+    : '';
+
+  overview.innerHTML = `
+    <div class="lib-ov-hero atmo-hero atmo-hero-build">
+      <div class="lib-ov-hero-content">
+        <div class="lib-ov-title-col">
+          <div class="lib-ov-badges">
+            <span class="lib-hero-badge${isAct ? ' is-active' : ''}">${isAct ? 'ACTIVE BUILD' : 'INSPECTING'}</span>
+            ${hasPending ? `<span class="lib-hero-badge is-update">${escapeHtml(isTrSync ? 'GÜNCELLEME VAR' : 'UPDATE AVAILABLE')}</span>` : ''}
+          </div>
+          <h3 class="no-i18n">${escapeHtml(build.name)}</h3>
+          <div class="lib-ov-sub no-i18n">${escapeHtml(subParts.join(' · ') || '')}${!subParts.length ? '<span>Class unspecified</span>' : ''}</div>
+        </div>
+        <div class="lib-ov-hero-cta">
+          <button type="button" class="primary compact-btn lib-hero-open-btn" data-lib-open-planner="${escapeHtml(build.name)}">Open in Build Planner</button>
+          ${isAct ? '' : `<button type="button" class="secondary compact-btn" data-lib-activate="${escapeHtml(build.name)}">Set Active Build</button>`}
         </div>
       </div>
     </div>
 
+    ${syncBannerHtml}
+
     <div class="lib-ov-actions">
-      <button type="button" class="primary compact-btn" data-lib-open-planner="${escapeHtml(build.name)}">Open in Build Planner</button>
-      ${isAct ? '' : `<button type="button" class="secondary compact-btn" data-lib-activate="${escapeHtml(build.name)}">Set Active Build</button>`}
-      <button type="button" class="secondary compact-btn" data-lib-edit="${escapeHtml(build.name)}">Edit</button>
-      ${hasValidUrl ? `<button type="button" class="secondary compact-btn" data-lib-open-url="${escapeHtml(build.url)}">Source ↗</button>` : ''}
-      <button type="button" class="secondary danger-subtle compact-btn" data-lib-delete="${escapeHtml(build.name)}">Delete</button>
+      <div class="lib-ov-action-btns">
+        <button type="button" class="secondary compact-btn" data-lib-edit="${escapeHtml(build.name)}">Edit</button>
+        <button type="button" class="secondary compact-btn${hasPending ? ' has-pending-update' : ''}" data-lib-sync="${escapeHtml(build.name)}">${escapeHtml(hasSupportedSyncUrl ? (hasPending ? (isTrSync ? 'Güncellemeyi İncele' : 'Review Update') : (isTrSync ? 'Linkten Güncelle' : 'Update from Link')) : (isTrSync ? 'Güncelle / Karşılaştır' : 'Update / Compare'))}</button>
+        ${hasValidUrl ? `<button type="button" class="secondary compact-btn" data-lib-open-url="${escapeHtml(build.url)}">Source ↗</button>` : ''}
+        <button type="button" class="secondary danger-subtle compact-btn" data-lib-delete="${escapeHtml(build.name)}">Delete</button>
+      </div>
+      <div class="lib-ov-dates">
+        <span>Source:</span> <b class="no-i18n">${escapeHtml(build.source || 'Profile')}</b>
+        ${build.importedAt ? `· <span>Imported:</span> <span class="no-i18n">${escapeHtml(formatShortDate(build.importedAt))}</span>` : ''}
+        · <span>Updated:</span> <span class="no-i18n">${escapeHtml(formatShortDate(build.updatedAt))}</span>
+        ${build.lastSyncedAt ? `· <span>${escapeHtml(isTrSync ? 'Link Kontrolü:' : 'Synced:')}</span> <span class="no-i18n">${escapeHtml(formatShortDate(build.lastSyncedAt))}</span>` : ''}
+      </div>
     </div>
 
     <div class="lib-contents-section">
@@ -2800,6 +3121,8 @@ function renderBuildOverview(build) {
         <div><span>Quests</span><strong>${summary.msDone} / ${CAMPAIGN_MILESTONES.length}</strong></div>
       </div>
     </div>
+
+    ${historyHtml}
 
     <div class="lib-contents-section">
       <div class="lib-sec-title">Featured Equipment</div>
@@ -2878,18 +3201,21 @@ function renderBuildLibrary() {
     ? filtered.map(p => {
         const isSel = p.name === selectedLibraryBuildName;
         const isAct = p.name === activeProfile;
+        const hasPending = Boolean(pendingBuildUpdates.get(p.name)?.diff?.hasChanges);
         const meta = [p.className, p.ascendancy, p.skill, p.league, p.level ? `Lv${p.level}` : ''].filter(Boolean).join(' · ');
         const hasUrl = /^https?:\/\//i.test(p.url || '');
+        const isTrList = window.PoeI18n?.getLanguage?.() === 'tr';
         const menuOpen = openRowMenuName === p.name;
         return `<div class="lib-row${isSel ? ' is-selected' : ''}${isAct ? ' is-active-build' : ''}${menuOpen ? ' is-menu-open' : ''}" role="option" aria-selected="${isSel ? 'true' : 'false'}" data-lib-select="${escapeHtml(p.name)}" tabindex="0">
           ${renderClassAvatarHtml(p.className, p.ascendancy)}
           <div class="lib-row-main">
             <div class="lib-row-top">
-              <strong class="lib-row-title">${escapeHtml(p.name)}</strong>
+              <strong class="lib-row-title no-i18n">${escapeHtml(p.name)}</strong>
               ${isAct ? '<span class="lib-active-tag">Active</span>' : ''}
+              ${hasPending ? `<span class="lib-update-tag">${escapeHtml(isTrList ? 'Güncelleme' : 'Update')}</span>` : ''}
             </div>
-            <div class="lib-row-sub">${escapeHtml(meta || 'Class unspecified')}</div>
-            <div class="lib-row-foot">${escapeHtml(p.source || 'Profile')} · ${escapeHtml(formatShortDate(p.updatedAt))}</div>
+            <div class="lib-row-sub${meta ? ' no-i18n' : ''}">${escapeHtml(meta || 'Class unspecified')}</div>
+            <div class="lib-row-foot"><span class="no-i18n">${escapeHtml(p.source || 'Profile')}</span> · <span class="no-i18n">${escapeHtml(formatShortDate(p.updatedAt))}</span></div>
           </div>
           <div class="lib-row-actions">
             <button type="button" class="secondary compact-btn" data-lib-open-planner="${escapeHtml(p.name)}" title="Open in Build Planner">Open</button>
@@ -2897,6 +3223,7 @@ function renderBuildLibrary() {
               <button type="button" class="secondary icon-btn" data-lib-menu="${escapeHtml(p.name)}" aria-label="More actions" title="Actions">⋮</button>
               ${menuOpen ? `<div class="lib-row-menu">
                 ${isAct ? '' : `<button type="button" data-lib-activate="${escapeHtml(p.name)}">Set Active Build</button>`}
+                <button type="button" data-lib-sync="${escapeHtml(p.name)}">${escapeHtml(hasUrl ? (isTrList ? 'Linkten Güncelle' : 'Update from Link') : (isTrList ? 'Güncelle / Karşılaştır' : 'Update / Compare'))}</button>
                 <button type="button" data-lib-edit="${escapeHtml(p.name)}">Edit</button>
                 ${hasUrl ? `<button type="button" data-lib-open-url="${escapeHtml(p.url)}">Open Source ↗</button>` : ''}
                 <button type="button" class="is-danger" data-lib-delete="${escapeHtml(p.name)}">Delete</button>
@@ -2937,6 +3264,8 @@ $('page-build')?.addEventListener('click', async e => {
   if (openBtn) { openRowMenuName = ''; openBuildInPlanner(openBtn.dataset.libOpenPlanner); return; }
   const actBtn = e.target.closest('[data-lib-activate]');
   if (actBtn) { openRowMenuName = ''; selectedLibraryBuildName = actBtn.dataset.libActivate; setActiveLibraryBuild(actBtn.dataset.libActivate); return; }
+  const syncBtn = e.target.closest('[data-lib-sync]');
+  if (syncBtn) { openRowMenuName = ''; selectedLibraryBuildName = syncBtn.dataset.libSync; openBuildSyncModal(syncBtn.dataset.libSync); return; }
   const editBtn = e.target.closest('[data-lib-edit]');
   if (editBtn) { openRowMenuName = ''; selectedLibraryBuildName = editBtn.dataset.libEdit; enterLibraryEditMode(editBtn.dataset.libEdit); return; }
   const urlBtn = e.target.closest('[data-lib-open-url]');
@@ -3030,6 +3359,543 @@ $('confirm-delete-build')?.addEventListener('click', () => {
   renderBuildLibrary();
   if ($('profile-message')) $('profile-message').textContent = `Deleted "${targetName}".`;
 });
+
+// Build Link Sync & Changelog Diff Engine
+const BUILD_AUTO_SYNC_KEY = 'poe2-build-auto-sync';
+const BUILD_SYNC_COOLDOWN_MS = 15 * 60 * 1000;
+
+function isAutoBuildSyncEnabled() {
+  return localStorage.getItem(BUILD_AUTO_SYNC_KEY) !== 'off';
+}
+
+function isSupportedSyncLink(url) {
+  return /^https:\/\/(?:www\.)?(?:mobalytics\.gg|poe\.ninja|poe2\.ninja|pobb\.in)\//i.test(String(url || '').trim());
+}
+
+function isFastSyncLink(url) {
+  return /^https:\/\/(?:www\.)?pobb\.in\//i.test(String(url || '').trim());
+}
+
+function formatSyncSummaryLine(counts = {}, isTr = false) {
+  const parts = [];
+  if (counts.gear) parts.push(isTr ? `${counts.gear} ekipman` : `${counts.gear} gear`);
+  if (counts.gems) parts.push(isTr ? `${counts.gems} gem grubu` : `${counts.gems} gem groups`);
+  if (counts.passives) parts.push(isTr ? `${counts.passives} pasif/asc` : `${counts.passives} passive/asc`);
+  if (counts.sets) parts.push(isTr ? `${counts.sets} set` : `${counts.sets} sets`);
+  if (counts.meta) parts.push(isTr ? `${counts.meta} temel bilgi` : `${counts.meta} meta`);
+  return parts.length ? parts.join(' · ') : (isTr ? 'Değişiklik yok' : 'No changes');
+}
+
+function renderSyncHighlightsHtml(highlights = [], isTr = false) {
+  if (!Array.isArray(highlights) || !highlights.length) {
+    return `<div class="hint">${escapeHtml(isTr ? 'Öne çıkan fark kaydı yok.' : 'No highlighted changes recorded.')}</div>`;
+  }
+  const T = (en, tr) => (isTr ? tr : en);
+  return highlights.map(h => {
+    if (h.kind === 'meta') {
+      const trLabels = { Class: 'Sınıf', 'Main Skill': 'Ana Beceri', Level: 'Seviye', League: 'Lig' };
+      const lbl = isTr ? (trLabels[h.label] || h.label) : h.label;
+      return `<div class="sync-hl-row is-mod"><span class="sync-hl-tag">${escapeHtml(lbl)}</span><span>${escapeHtml(h.from)} → <b>${escapeHtml(h.to)}</b></span></div>`;
+    }
+    if (h.kind === 'set_add') {
+      return `<div class="sync-hl-row is-add"><span class="sync-hl-tag">+ Set</span><span><b>${escapeHtml(h.text)}</b></span></div>`;
+    }
+    if (h.kind === 'set_rem') {
+      return `<div class="sync-hl-row is-rem"><span class="sync-hl-tag">- Set</span><span>${escapeHtml(h.text)}</span></div>`;
+    }
+    if (h.kind === 'gear_added') {
+      return `<div class="sync-hl-row is-add"><span class="sync-hl-tag">+ ${escapeHtml(h.slot)}</span><span><b>${escapeHtml(h.to)}</b></span></div>`;
+    }
+    if (h.kind === 'gear_removed') {
+      return `<div class="sync-hl-row is-rem"><span class="sync-hl-tag">- ${escapeHtml(h.slot)}</span><span>${escapeHtml(h.from)}</span></div>`;
+    }
+    if (h.kind === 'gear_replaced') {
+      return `<div class="sync-hl-row is-mod"><span class="sync-hl-tag">${escapeHtml(h.slot)}</span><span>${escapeHtml(h.from)} → <b>${escapeHtml(h.to)}</b></span></div>`;
+    }
+    if (h.kind === 'gear_modified') {
+      return `<div class="sync-hl-row is-mod"><span class="sync-hl-tag">${escapeHtml(h.slot)}</span><span><b>${escapeHtml(h.to || h.from)}</b> (${escapeHtml(T('mods/runes updated', 'stat/rün değişti'))})</span></div>`;
+    }
+    if (h.kind === 'gem_added') {
+      return `<div class="sync-hl-row is-add"><span class="sync-hl-tag">+ Gem</span><span><b>${escapeHtml(h.group)}</b>${h.addedSupports?.length ? ` (+${escapeHtml(h.addedSupports.join(', '))})` : ''}</span></div>`;
+    }
+    if (h.kind === 'gem_removed') {
+      return `<div class="sync-hl-row is-rem"><span class="sync-hl-tag">- Gem</span><span>${escapeHtml(h.group)}</span></div>`;
+    }
+    if (h.kind === 'gem_modified') {
+      const bits = [];
+      if (h.oldLevel !== h.newLevel && (h.oldLevel || h.newLevel)) bits.push(`Lv${h.oldLevel || '?'}→Lv${h.newLevel || '?'}`);
+      if (h.addedSupports?.length) bits.push(`+${h.addedSupports.join(', +')}`);
+      if (h.removedSupports?.length) bits.push(`-${h.removedSupports.join(', -')}`);
+      return `<div class="sync-hl-row is-mod"><span class="sync-hl-tag">Gem</span><span><b>${escapeHtml(h.group)}</b>${bits.length ? `: ${escapeHtml(bits.join(' · '))}` : ''}</span></div>`;
+    }
+    if (String(h.kind || '').startsWith('passive_')) {
+      const nodes = [...(h.addedNotableNames || []).map(n => `+${n}`), ...(h.removedNotableNames || []).map(n => `-${n}`)].slice(0, 4);
+      return `<div class="sync-hl-row is-mod"><span class="sync-hl-tag">${escapeHtml(h.specTitle || 'Tree')}</span><span>+${h.addedNodeCount || 0} / -${h.removedNodeCount || 0} ${escapeHtml(T('nodes', 'düğüm'))}${nodes.length ? ` (${escapeHtml(nodes.join(', '))})` : ''}</span></div>`;
+    }
+    return '';
+  }).filter(Boolean).join('');
+}
+
+function renderFullSyncDiffHtml(diff, build) {
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const T = (en, tr) => (isTr ? tr : en);
+
+  if (!diff) return '';
+  if (!diff.hasChanges) {
+    return `<div class="sync-uptodate-box">
+      <strong>${escapeHtml(T('Everything is up to date ✓', 'Build güncel, linkte yeni değişiklik yok ✓'))}</strong>
+      <small>${escapeHtml(T('Your saved build already matches the fetched version across equipment, skill gems, and passives.', 'Kayıtlı buildin ekipman, skill gem ve pasif ağacı açısından çekilen sürümle birebir eşleşiyor.'))}</small>
+    </div>`;
+  }
+
+  const pills = [];
+  if (diff.counts.gear) pills.push(`<span class="diff-count-pill is-gear">${diff.counts.gear} ${escapeHtml(T('Equipment', 'Ekipman'))}</span>`);
+  if (diff.counts.gems) pills.push(`<span class="diff-count-pill is-gems">${diff.counts.gems} ${escapeHtml(T('Gem Groups', 'Gem Grubu'))}</span>`);
+  if (diff.counts.passives) pills.push(`<span class="diff-count-pill is-passives">${diff.counts.passives} ${escapeHtml(T('Passives', 'Pasif Ağacı'))}</span>`);
+  if (diff.counts.sets) pills.push(`<span class="diff-count-pill is-sets">${diff.counts.sets} ${escapeHtml(T('Sets', 'Setler'))}</span>`);
+  if (diff.counts.meta) pills.push(`<span class="diff-count-pill is-meta">${diff.counts.meta} ${escapeHtml(T('Profile Info', 'Profil Bilgisi'))}</span>`);
+
+  const metaHtml = diff.metaChanges.length
+    ? `<div class="diff-section">
+        <div class="diff-sec-head"><strong>${escapeHtml(T('Character & Build Info', 'Karakter & Build Bilgileri'))}</strong><span>${diff.metaChanges.length}</span></div>
+        <div class="diff-list">
+          ${diff.metaChanges.map(m => `<div class="diff-row is-modified">
+            <span class="diff-badge is-mod">${escapeHtml(T(m.label, m.field === 'className' ? 'Sınıf' : m.field === 'skill' ? 'Ana Beceri' : m.field === 'level' ? 'Seviye' : m.field === 'league' ? 'Lig' : m.label))}</span>
+            <div class="diff-row-body"><span class="diff-old">${escapeHtml(m.from)}</span> → <strong class="diff-new">${escapeHtml(m.to)}</strong></div>
+          </div>`).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const setsHtml = (diff.setChanges?.added?.length || diff.setChanges?.removed?.length)
+    ? `<div class="diff-section">
+        <div class="diff-sec-head"><strong>${escapeHtml(T('Equipment Sets / Variants', 'Ekipman Setleri / Varyantlar'))}</strong><span>${diff.counts.sets}</span></div>
+        <div class="diff-list">
+          ${diff.setChanges.added.map(s => `<div class="diff-row is-added"><span class="diff-badge is-add">+ SET</span><div class="diff-row-body"><strong>${escapeHtml(s)}</strong></div></div>`).join('')}
+          ${diff.setChanges.removed.map(s => `<div class="diff-row is-removed"><span class="diff-badge is-rem">- SET</span><div class="diff-row-body">${escapeHtml(s)}</div></div>`).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const gearHtml = diff.gearChanges.length
+    ? `<div class="diff-section">
+        <div class="diff-sec-head"><strong>${escapeHtml(T('Equipment Changes', 'Ekipman Değişiklikleri'))}</strong><span>${diff.gearChanges.length}</span></div>
+        <div class="diff-list">
+          ${diff.gearChanges.map(g => {
+            const typeTag = g.changeType === 'added' ? T('ADDED', 'EKLENDİ')
+              : g.changeType === 'removed' ? T('REMOVED', 'KALDIRILDI')
+              : g.changeType === 'replaced' ? T('REPLACED', 'DEĞİŞTİ')
+              : T('UPDATED', 'GÜNCELLENDİ');
+            const cls = g.changeType === 'added' ? 'is-added' : g.changeType === 'removed' ? 'is-removed' : 'is-modified';
+            const badgeCls = g.changeType === 'added' ? 'is-add' : g.changeType === 'removed' ? 'is-rem' : 'is-mod';
+            const titleLine = g.changeType === 'added'
+              ? `<strong class="is-rar-${escapeHtml(g.newRarity || 'rare')}">${escapeHtml(g.newItemLabel)}</strong>`
+              : g.changeType === 'removed'
+                ? `<span class="diff-old">${escapeHtml(g.oldItemLabel)}</span>`
+                : g.changeType === 'replaced'
+                  ? `<span class="diff-old">${escapeHtml(g.oldItemLabel)}</span> → <strong class="is-rar-${escapeHtml(g.newRarity || 'rare')}">${escapeHtml(g.newItemLabel)}</strong>`
+                  : `<strong class="is-rar-${escapeHtml(g.newRarity || 'rare')}">${escapeHtml(g.newItemLabel || g.oldItemLabel)}</strong>`;
+            const modLines = [
+              ...(g.addedRunes || []).map(r => `<div class="diff-mod-line is-add">+ [Rune] ${escapeHtml(r)}</div>`),
+              ...(g.removedRunes || []).map(r => `<div class="diff-mod-line is-rem">- [Rune] ${escapeHtml(r)}</div>`),
+              ...(g.addedMods || []).map(m => `<div class="diff-mod-line is-add">+ ${escapeHtml(m)}</div>`),
+              ...(g.removedMods || []).map(m => `<div class="diff-mod-line is-rem">- ${escapeHtml(m)}</div>`)
+            ].join('');
+            return `<div class="diff-row ${cls}">
+              <span class="diff-slot-chip">${escapeHtml(g.slot)}</span>
+              <span class="diff-badge ${badgeCls}">${escapeHtml(typeTag)}</span>
+              <div class="diff-row-body">
+                <div class="diff-item-title">${titleLine}</div>
+                ${modLines ? `<div class="diff-mod-list">${modLines}</div>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const gemsHtml = diff.gemChanges.length
+    ? `<div class="diff-section">
+        <div class="diff-sec-head"><strong>${escapeHtml(T('Skill & Support Gems', 'Yetenek & Destek Gemleri'))}</strong><span>${diff.gemChanges.length}</span></div>
+        <div class="diff-list">
+          ${diff.gemChanges.map(gm => {
+            const cls = gm.changeType === 'added' ? 'is-added' : gm.changeType === 'removed' ? 'is-removed' : 'is-modified';
+            const badgeCls = gm.changeType === 'added' ? 'is-add' : gm.changeType === 'removed' ? 'is-rem' : 'is-mod';
+            const tag = gm.changeType === 'added' ? T('ADDED', 'EKLENDİ') : gm.changeType === 'removed' ? T('REMOVED', 'KALDIRILDI') : T('UPDATED', 'DEĞİŞTİ');
+            const detailBits = [];
+            if (gm.oldRole && gm.newRole && gm.oldRole !== gm.newRole) detailBits.push(`${gm.oldRole} → ${gm.newRole}`);
+            if (gm.oldLevel !== gm.newLevel && (gm.oldLevel || gm.newLevel)) detailBits.push(`Lv${gm.oldLevel || '?'} → Lv${gm.newLevel || '?'}`);
+            const supLines = [
+              ...(gm.addedSupports || []).map(s => `<div class="diff-mod-line is-add">+ ${escapeHtml(s)}</div>`),
+              ...(gm.removedSupports || []).map(s => `<div class="diff-mod-line is-rem">- ${escapeHtml(s)}</div>`)
+            ].join('');
+            return `<div class="diff-row ${cls}">
+              <span class="diff-badge ${badgeCls}">${escapeHtml(tag)}</span>
+              <div class="diff-row-body">
+                <div class="diff-item-title"><strong>${escapeHtml(gm.groupName)}</strong>${detailBits.length ? ` <small class="diff-sub-note">${escapeHtml(detailBits.join(' · '))}</small>` : ''}</div>
+                ${supLines ? `<div class="diff-mod-list">${supLines}</div>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`
+    : '';
+
+  const passivesHtml = (diff.passiveChanges.length || diff.ascendancyTextChanged)
+    ? `<div class="diff-section">
+        <div class="diff-sec-head"><strong>${escapeHtml(T('Passive Tree & Ascendancy', 'Pasif Ağacı & Ascendancy'))}</strong><span>${diff.counts.passives}</span></div>
+        <div class="diff-list">
+          ${diff.passiveChanges.map(pc => {
+            const cls = pc.changeType === 'added_spec' ? 'is-added' : pc.changeType === 'removed_spec' ? 'is-removed' : 'is-modified';
+            const badgeCls = pc.changeType === 'added_spec' ? 'is-add' : pc.changeType === 'removed_spec' ? 'is-rem' : 'is-mod';
+            const tag = pc.changeType === 'added_spec' ? T('NEW SPEC', 'YENİ SPEC') : pc.changeType === 'removed_spec' ? T('REMOVED SPEC', 'SİLİNDİ') : `+${pc.addedNodeCount} / -${pc.removedNodeCount}`;
+            const notables = [
+              ...(pc.addedNotableNames || []).map(n => `<div class="diff-mod-line is-add">+ ${escapeHtml(n)}</div>`),
+              ...(pc.removedNotableNames || []).map(n => `<div class="diff-mod-line is-rem">- ${escapeHtml(n)}</div>`)
+            ].join('');
+            const countTxt = pc.textChanged
+              ? T('Passive notes changed', 'Pasif ağaç notları güncellendi')
+              : `${pc.oldCount} → ${pc.newCount} ${T('allocated nodes', 'seçili düğüm')}`;
+            return `<div class="diff-row ${cls}">
+              <span class="diff-slot-chip">${escapeHtml(pc.specTitle)}</span>
+              <span class="diff-badge ${badgeCls}">${escapeHtml(tag)}</span>
+              <div class="diff-row-body">
+                <div class="diff-item-title"><strong>${escapeHtml(countTxt)}</strong></div>
+                ${notables ? `<div class="diff-mod-list">${notables}</div>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+          ${diff.ascendancyTextChanged ? `<div class="diff-row is-modified"><span class="diff-badge is-mod">Ascendancy</span><div class="diff-row-body">${escapeHtml(T('Ascendancy order notes updated.', 'Ascendancy sırası güncellendi.'))}</div></div>` : ''}
+        </div>
+      </div>`
+    : '';
+
+  return `
+    <div class="sync-summary-bar">
+      <strong>${escapeHtml(T(`${diff.counts.total} changes found from source`, `Eski build üzerine ${diff.counts.total} değişiklik bulundu`))}</strong>
+      <div class="sync-summary-pills">${pills.join('')}</div>
+    </div>
+    ${metaHtml}${setsHtml}${gearHtml}${gemsHtml}${passivesHtml}`;
+}
+
+async function checkSingleBuildSync(buildName, options = {}) {
+  const { silent = false, customUrl = '', customRaw = '' } = options;
+  const list = getProfiles();
+  const profile = list.find(p => p.name === buildName);
+  if (!profile) return null;
+  const planner = getPlannerStorage(profile.name);
+  const oldEntry = { profile, planner };
+  const targetUrl = String(customUrl || profile.url || '').trim();
+
+  let extracted = null;
+  let sourceLabel = profile.source || 'Link';
+
+  if (customRaw) {
+    const pob = await window.poeCompanion.decodePob(customRaw);
+    extracted = { ...pob, raw: customRaw, url: targetUrl };
+    sourceLabel = 'PoB2 / Code';
+  } else {
+    if (!isSupportedSyncLink(targetUrl)) {
+      throw new Error(window.PoeI18n?.getLanguage?.() === 'tr'
+        ? 'Geçerli bir pobb.in, Mobalytics veya poe.ninja bağlantısı girin.'
+        : 'Enter a valid pobb.in, Mobalytics, or poe.ninja link.');
+    }
+    if (silent) {
+      const lastChk = buildSyncCheckCooldown.get(buildName) || 0;
+      if (Date.now() - lastChk < BUILD_SYNC_COOLDOWN_MS && pendingBuildUpdates.has(buildName)) {
+        return pendingBuildUpdates.get(buildName);
+      }
+      buildSyncCheckCooldown.set(buildName, Date.now());
+    }
+    const res = await window.poeCompanion.fetchBuildUrl(targetUrl);
+    if (res?.blocked) {
+      return { blocked: true, message: res.message, url: targetUrl, source: res.source };
+    }
+    extracted = res;
+    sourceLabel = res.source || sourceLabel;
+  }
+
+  const draft = buildDraftFromExtracted(extracted, sourceLabel);
+  if (targetUrl && !draft.profile.url) draft.profile.url = targetUrl;
+  const resolveNodeLabel = id => passiveWorkspace?.getNodeInfo?.(id) || null;
+  const diff = window.PoeBuildDiff.diffBuilds(oldEntry, draft, { resolveNodeLabel });
+
+  if (diff.hasChanges && (!silent || diff.fingerprint !== profile.dismissedSyncFingerprint)) {
+    const payload = { buildName: profile.name, draft, diff, url: targetUrl, checkedAt: Date.now() };
+    pendingBuildUpdates.set(profile.name, payload);
+    return payload;
+  }
+  pendingBuildUpdates.delete(profile.name);
+  return { buildName: profile.name, draft, diff, url: targetUrl, checkedAt: Date.now() };
+}
+
+function renderSyncModalState(state) {
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const T = (en, tr) => (isTr ? tr : en);
+  const diffBox = $('sync-diff-container');
+  const blockedBox = $('sync-blocked-box');
+  const applyBtn = $('sync-apply-btn');
+  const dismissBtn = $('sync-dismiss-btn');
+  const preserveWrap = $('sync-preserve-wrap');
+  const msgEl = $('sync-status-msg');
+  if (!diffBox) return;
+
+  if (blockedBox) blockedBox.hidden = true;
+  if (!state) {
+    diffBox.innerHTML = '';
+    if (applyBtn) applyBtn.disabled = true;
+    if (dismissBtn) dismissBtn.hidden = true;
+    if (preserveWrap) preserveWrap.hidden = true;
+    return;
+  }
+  if (state.blocked) {
+    diffBox.innerHTML = '';
+    if (blockedBox && $('sync-blocked-msg')) {
+      $('sync-blocked-msg').textContent = state.message || T('Page blocked by anti-bot protection. Open in browser and paste the PoB2 code.', 'Sayfa bot koruması nedeniyle okunamadı. Tarayıcıda açıp PoB2 kodunu yapıştırın.');
+      blockedBox.dataset.externalUrl = state.url || '';
+      blockedBox.hidden = false;
+    }
+    if (applyBtn) applyBtn.disabled = true;
+    if (dismissBtn) dismissBtn.hidden = true;
+    if (preserveWrap) preserveWrap.hidden = true;
+    return;
+  }
+
+  const profile = getProfiles().find(p => p.name === syncModalBuildName);
+  diffBox.innerHTML = renderFullSyncDiffHtml(state.diff, profile);
+  const hasChanges = Boolean(state.diff?.hasChanges);
+  if (applyBtn) applyBtn.disabled = !hasChanges;
+  if (dismissBtn) dismissBtn.hidden = !hasChanges;
+  if (preserveWrap) preserveWrap.hidden = !hasChanges;
+  if (msgEl && !hasChanges) {
+    msgEl.textContent = T('Checked source link — build is already up to date ✓', 'Kaynak link kontrol edildi — build zaten güncel ✓');
+  }
+}
+
+async function openBuildSyncModal(buildName, options = {}) {
+  const modal = $('build-sync-modal');
+  const list = getProfiles();
+  const profile = list.find(p => p.name === buildName);
+  if (!modal || !profile) return;
+
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const T = (en, tr) => (isTr ? tr : en);
+  syncModalBuildName = profile.name;
+  activeSyncState = null;
+
+  if ($('sync-modal-title')) {
+    $('sync-modal-title').textContent = T(`Update Build: ${profile.name}`, `Buildi Güncelle: ${profile.name}`);
+  }
+  if ($('sync-modal-sub')) {
+    $('sync-modal-sub').textContent = T(
+      'Re-fetch the source link or paste a newer PoB2 code to see what changed.',
+      'Kaynak linki yeniden çek veya yeni PoB2 kodu yapıştırarak eski sürümden farkları gör.'
+    );
+  }
+  if ($('sync-url-input')) $('sync-url-input').value = profile.url || '';
+  if ($('sync-auto-check-opt')) $('sync-auto-check-opt').checked = isAutoBuildSyncEnabled();
+  if ($('sync-last-meta')) {
+    $('sync-last-meta').textContent = profile.lastSyncedAt
+      ? `${T('Last checked:', 'Son kontrol:')} ${formatShortDate(profile.lastSyncedAt)}`
+      : T('Never synced yet', 'Henüz kontrol edilmedi');
+  }
+  if ($('sync-status-msg')) $('sync-status-msg').textContent = '';
+
+  const existingPending = pendingBuildUpdates.get(profile.name);
+  modal.hidden = false;
+
+  if (existingPending && (Date.now() - existingPending.checkedAt < 5 * 60 * 1000) && !options.forceFetch) {
+    activeSyncState = existingPending;
+    renderSyncModalState(existingPending);
+    return;
+  }
+
+  renderSyncModalState(null);
+  if (isSupportedSyncLink(profile.url)) {
+    await triggerSyncFetchInModal();
+  } else {
+    if ($('sync-status-msg')) {
+      $('sync-status-msg').textContent = T(
+        'This build does not have a supported source link yet. Paste a pobb.in/Mobalytics link or a PoB2 code to compare.',
+        'Bu build için kayıtlı link yok. Güncel pobb.in/Mobalytics linki veya PoB2 kodu yapıştırıp karşılaştırabilirsiniz.'
+      );
+    }
+  }
+}
+
+function closeBuildSyncModal() {
+  const modal = $('build-sync-modal');
+  if (modal) modal.hidden = true;
+  syncModalBuildName = '';
+  activeSyncState = null;
+}
+
+async function triggerSyncFetchInModal(customRaw = '') {
+  if (!syncModalBuildName) return;
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const T = (en, tr) => (isTr ? tr : en);
+  const url = ($('sync-url-input')?.value || '').trim();
+  const msgEl = $('sync-status-msg');
+  const fetchBtn = $('sync-fetch-now-btn');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (msgEl) msgEl.textContent = customRaw ? T('Comparing clipboard PoB2 code…', 'Panodaki PoB2 kodu karşılaştırılıyor…') : T('Fetching latest version from link…', 'Linkten güncel sürüm çekiliyor ve karşılaştırılıyor…');
+  try {
+    const state = await checkSingleBuildSync(syncModalBuildName, { silent: false, customUrl: url, customRaw });
+    activeSyncState = state;
+    renderSyncModalState(state);
+    if (state && !state.blocked && state.diff?.hasChanges && msgEl) {
+      msgEl.textContent = T(`Found ${state.diff.counts.total} changes compared to your saved build.`, `Kayıtlı builde kıyasla ${state.diff.counts.total} değişiklik tespit edildi.`);
+    }
+    renderBuildLibrary();
+    updatePlannerBadge();
+  } catch (err) {
+    renderSyncModalState(null);
+    if (msgEl) msgEl.textContent = err.message || T('Could not check link updates.', 'Link kontrolü başarısız oldu.');
+  } finally {
+    if (fetchBtn) fetchBtn.disabled = false;
+  }
+}
+
+function applyActiveBuildSync() {
+  if (!syncModalBuildName || !activeSyncState?.draft || !window.PoeBuildDiff) return;
+  const list = getProfiles();
+  const idx = list.findIndex(p => p.name === syncModalBuildName);
+  if (idx < 0) return;
+
+  const oldProfile = list[idx];
+  const oldPlanner = getPlannerStorage(oldProfile.name);
+  const preserveLocal = $('sync-preserve-local-opt')?.checked !== false;
+  const urlInputVal = ($('sync-url-input')?.value || '').trim();
+
+  const merged = window.PoeBuildDiff.mergeUpdatedBuild(
+    { profile: oldProfile, planner: oldPlanner },
+    activeSyncState.draft,
+    {
+      preserveNotes: preserveLocal,
+      preserveMilestones: preserveLocal,
+      preserveName: true,
+      overrideUrl: isSupportedSyncLink(urlInputVal) ? urlInputVal : undefined,
+      diff: activeSyncState.diff
+    }
+  );
+
+  list[idx] = merged.profile;
+  saveProfilesList(list);
+  localStorage.setItem('poe2-planner-' + merged.profile.name, JSON.stringify(merged.planner));
+  pendingBuildUpdates.delete(merged.profile.name);
+
+  if (activeProfile === merged.profile.name) {
+    applyProfile(merged.profile);
+    loadPlanner();
+  } else {
+    renderBuildLibrary();
+    renderHomePage();
+  }
+  try { atlasWorkspace?.onBuildDataChanged?.(); } catch {}
+
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const summaryTxt = formatSyncSummaryLine(merged.diff.counts, isTr);
+  const msg = isTr
+    ? `"${merged.profile.name}" güncellendi (${summaryTxt}) ✓`
+    : `Updated "${merged.profile.name}" (${summaryTxt}) ✓`;
+  if ($('profile-message')) $('profile-message').textContent = msg;
+  if ($('planner-message')) $('planner-message').textContent = msg;
+  closeBuildSyncModal();
+}
+
+async function runAutoBuildUpdateSweep(forceAllSupported = false) {
+  if (!forceAllSupported && !isAutoBuildSyncEnabled()) return;
+  const list = getProfiles();
+  const targets = list.filter(p => forceAllSupported ? isSupportedSyncLink(p.url) : isFastSyncLink(p.url));
+  if (!targets.length) {
+    if (forceAllSupported && $('profile-message')) {
+      const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+      $('profile-message').textContent = isTr ? 'Kontrol edilecek kaynak linkli build yok.' : 'No saved builds have a supported source link.';
+    }
+    return;
+  }
+
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  let foundCount = 0;
+  for (let i = 0; i < targets.length; i++) {
+    const p = targets[i];
+    if (forceAllSupported && $('profile-message')) {
+      $('profile-message').textContent = isTr
+        ? `Linkler kontrol ediliyor (${i + 1}/${targets.length}): ${p.name}…`
+        : `Checking build links (${i + 1}/${targets.length}): ${p.name}…`;
+    }
+    try {
+      const res = await checkSingleBuildSync(p.name, { silent: !forceAllSupported });
+      if (res && !res.blocked && res.diff?.hasChanges) foundCount++;
+    } catch {}
+  }
+
+  renderBuildLibrary();
+  updatePlannerBadge();
+  if (forceAllSupported && $('profile-message')) {
+    $('profile-message').textContent = foundCount > 0
+      ? (isTr ? `${foundCount} build için linkte güncelleme bulundu ✓` : `Found updates on source link for ${foundCount} build(s) ✓`)
+      : (isTr ? 'Tüm linkli buildler güncel ✓' : 'All linked builds are up to date ✓');
+  }
+}
+
+$('planner-sync-link')?.addEventListener('click', () => {
+  const target = activeProfile || activeBuildState.name;
+  if (target) openBuildSyncModal(target);
+});
+$('planner-sync-pill')?.addEventListener('click', () => {
+  const target = activeProfile || activeBuildState.name;
+  if (target) openBuildSyncModal(target);
+});
+$('lib-check-updates-btn')?.addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  if (btn) btn.disabled = true;
+  try { await runAutoBuildUpdateSweep(true); }
+  finally { if (btn) btn.disabled = false; }
+});
+$('close-sync-modal')?.addEventListener('click', closeBuildSyncModal);
+$('sync-close-footer-btn')?.addEventListener('click', closeBuildSyncModal);
+$('sync-fetch-now-btn')?.addEventListener('click', () => triggerSyncFetchInModal(''));
+$('sync-apply-btn')?.addEventListener('click', applyActiveBuildSync);
+$('sync-auto-check-opt')?.addEventListener('change', e => {
+  localStorage.setItem(BUILD_AUTO_SYNC_KEY, e.target.checked ? 'on' : 'off');
+});
+$('sync-dismiss-btn')?.addEventListener('click', () => {
+  if (!syncModalBuildName || !activeSyncState?.diff?.fingerprint) return;
+  const list = getProfiles();
+  const idx = list.findIndex(p => p.name === syncModalBuildName);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], dismissedSyncFingerprint: activeSyncState.diff.fingerprint, lastSyncedAt: new Date().toISOString() };
+    saveProfilesList(list);
+    if (activeProfile === list[idx].name) applyProfile(list[idx]);
+  }
+  pendingBuildUpdates.delete(syncModalBuildName);
+  renderBuildLibrary();
+  updatePlannerBadge();
+  closeBuildSyncModal();
+});
+$('sync-open-browser-btn')?.addEventListener('click', () => {
+  const url = $('sync-blocked-box')?.dataset.externalUrl || ($('sync-url-input')?.value || '').trim();
+  if (url) window.poeCompanion.openOfficialMarket(url).catch(() => {});
+});
+async function syncFromClipboardCode() {
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const raw = (await navigator.clipboard.readText().catch(() => '')).trim();
+  if (!raw) {
+    if ($('sync-status-msg')) {
+      $('sync-status-msg').textContent = isTr ? 'Panoda PoB2 kodu bulunamadı; önce Mobalytics veya PoB2 üzerinden kodu kopyalayın.' : 'Clipboard is empty; copy a PoB2 share code first.';
+    }
+    return;
+  }
+  await triggerSyncFetchInModal(raw);
+}
+$('sync-paste-code-btn')?.addEventListener('click', syncFromClipboardCode);
+$('sync-clipboard-fallback-btn')?.addEventListener('click', syncFromClipboardCode);
+
+// Background auto-check for fast pobb.in links 4s after launch
+setTimeout(() => {
+  runAutoBuildUpdateSweep(false).catch(() => {});
+}, 4000);
 
 // Viewport-safe tooltip for socketed augments & PoE2 skill/support gems
 const appTooltipEl = $('app-tooltip');
@@ -3323,6 +4189,7 @@ const originalApplyProfile=applyProfile;
 applyProfile=function(p){
   originalApplyProfile(p);
   if (p?.name) localStorage.setItem('poe2-active-profile', p.name);
+  try { atlasWorkspace?.onBuildDataChanged?.(); } catch {}
 };
 (function restoreLastActiveProfile() {
   const savedName = localStorage.getItem('poe2-active-profile');
@@ -3356,6 +4223,7 @@ applyProfile=function(p){
     if ($('page-title') && activeNav) $('page-title').textContent = activeNav.textContent;
     // Re-render JS-driven modules so switching TR <-> EN updates every dynamic view immediately
     try { window.filterWorkspace?.renderCurrentView?.(); } catch {}
+    try { upgradeWorkspace?.renderAll?.(); } catch {}
     try { window.craftingWorkspace?.reRenderForLanguage?.(); } catch {}
     try { window.economyWorkspace?.reRenderForLanguage?.(); } catch {}
     try { mapWorkspace?.render?.(); } catch {}
@@ -3365,6 +4233,7 @@ applyProfile=function(p){
     try { renderPlannerSkills(); } catch {}
     try { renderAscendancyAndTree(); } catch {}
     try { renderMarketHistory(); } catch {}
+    try { renderHomePage(); } catch {}
     try { i18n.applyDomTranslations(document.body, st.language); } catch {}
   };
   i18n.installObserver();
@@ -4187,5 +5056,373 @@ document.querySelectorAll('[data-lang-pref]').forEach(btn => {
     }
   } catch {}
 })();
+
+function getHomeFilterMeta() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('poe2-filter-profiles-v4') || 'null');
+    const profiles = Array.isArray(raw?.profiles) ? raw.profiles : [];
+    const active = profiles.find(p => p.id === raw?.activeProfileId) || profiles[0];
+    return {
+      baseLabel: 'Conquerors V3.9',
+      profileName: active?.name ? String(active.name).trim() : ''
+    };
+  } catch {
+    return { baseLabel: 'Conquerors V3.9', profileName: '' };
+  }
+}
+
+function describeHomeHistoryStatus(item, T) {
+  const summary = String(item?.priceSummary || '').trim();
+  const icon = summary && !/no listings/i.test(summary) ? currencyIconForPrice(summary) : '';
+  if (summary && !/no listings/i.test(summary)) {
+    return { text: summary, icon, tone: 'is-priced', hint: T('Recorded', 'Kayıt') };
+  }
+  if (item?.totalListings === 0 || /no listings/i.test(summary)) {
+    return { text: T('No listings found', 'İlan bulunamadı'), icon: '', tone: 'is-empty', hint: '' };
+  }
+  return { text: T('Lookup incomplete', 'Sorgu tamamlanmadı'), icon: '', tone: 'is-incomplete', hint: '' };
+}
+
+function openSavedMarketEntryFromHome(entryId) {
+  const list = loadPriceHistoryList();
+  const entry = list.find(x => x.id === entryId);
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  selectedMarketHistoryId = entry?.id || '';
+  document.querySelector('.nav[data-page="market"]')?.click();
+  if (!entry) return;
+  if ($('item-raw') && entry.raw) $('item-raw').value = entry.raw;
+  if ($('market-history-search') && $('market-history-search').value) $('market-history-search').value = '';
+  renderMarketHistory();
+  if ($('market-message')) {
+    $('market-message').textContent = isTr
+      ? `Kayıtlı geçmiş açıldı: "${entry.title}" (yeni sorgu başlatılmadı).`
+      : `Showing saved lookup: "${entry.title}" (no new query run).`;
+  }
+  requestAnimationFrame(() => {
+    const card = Array.from(document.querySelectorAll('#market-history-list .mh-card'))
+      .find(el => el.dataset.mhId === entry.id);
+    card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+
+function renderHomePage() {
+  const host = $('page-home');
+  if (!host) return;
+  const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+  const T = (en, tr) => (isTr ? tr : en);
+  const profiles = getProfiles();
+  const active = activeBuildState?.name ? activeBuildState : null;
+  const planner = active ? getPlannerStorage(active.name) : {};
+  const plannerSummary = active ? summarizePlannerContents(planner, active) : null;
+  const gearCount = plannerSummary ? plannerSummary.equipCount : 0;
+  const priceHistory = loadPriceHistoryList();
+  const recentLookups = priceHistory.slice(0, 3);
+  const activeLeague = $('market-league')?.value?.trim() || 'Conquerors of Wraeclast';
+  const filterMeta = getHomeFilterMeta();
+  const hotkeyText = activeMarketHotkey || $('market-hotkey')?.textContent?.trim() || '';
+  const hasGlobalHotkey = Boolean(hotkeyText && !/clipboard|unavailable|pano/i.test(hotkeyText));
+  const displayHotkey = hasGlobalHotkey ? hotkeyText.replace(/\+/g, ' + ') : 'Ctrl + D';
+
+  const latestOtherProfile = profiles
+    .filter(p => p?.name && p.name !== active?.name)
+    .sort((a, b) => Date.parse(b.updatedAt || b.importedAt || 0) - Date.parse(a.updatedAt || a.importedAt || 0))[0] || null;
+
+  const portraitHtml = active
+    ? renderClassAvatarHtml(active.className, active.ascendancy, 'is-lg')
+    : '<div class="lib-monogram is-lg home-hero-emblem" aria-hidden="true"><img src="../assets/brand/icon-48.png" alt=""></div>';
+
+  const heroMetaParts = active
+    ? [
+        active.className,
+        active.ascendancy,
+        active.skill,
+        active.level ? `Lv ${active.level}` : '',
+        activeLeague
+      ].filter(Boolean)
+    : [];
+
+  const toolGroups = [
+    {
+      label: T('Build & Equipment', 'Build & Ekipman'),
+      items: [
+        {
+          page: 'build',
+          title: T('Build Library', 'Build Arşivi'),
+          desc: T('Import, manage, and switch saved Mobalytics, poe.ninja, and pobb.in builds.', 'Mobalytics, poe.ninja ve pobb.in buildlerini içe aktar, düzenle ve değiştir.'),
+          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+          badge: profiles.length ? T(`${profiles.length} builds`, `${profiles.length} build`) : ''
+        },
+        {
+          page: 'planner',
+          title: T('Build Planner', 'Build Planlayıcı'),
+          desc: T('Inspect gear slots, tier badges, skill gem tooltips, stats, and the Passive Tree.', 'Eşya slotlarını, tier rozetlerini, skill gemleri, tam statları ve Pasif Ağacı incele.'),
+          art: '../assets/gear/sword.png',
+          artKind: 'is-contain',
+          badge: active && gearCount > 0 ? T(`${gearCount} items`, `${gearCount} eşya`) : ''
+        },
+        {
+          page: 'upgrade',
+          title: T('Upgrade Finder', 'Ekipman Yükseltme'),
+          desc: T('Compare equipped slots with live Trade listings by DPS, life, and resistance gain.', 'Takılı slotları canlı Trade ilanlarıyla DPS, can ve direnç farkına göre kıyasla.'),
+          art: '../assets/gear/body.png',
+          artKind: 'is-contain',
+          badge: ''
+        }
+      ]
+    },
+    {
+      label: T('Trade & Economy', 'Ticaret & Ekonomi'),
+      items: [
+        {
+          page: 'market',
+          title: T('Price Checker', 'Fiyat Sorgula'),
+          desc: T('Review saved Ctrl+D checks, paste items, or launch the in-game Trade Overlay.', 'Kaydedilen Ctrl+D sorgularını incele, eşya metni yapıştır veya Trade Overlay aç.'),
+          art: '../assets/currency/divine.png',
+          artKind: 'is-contain',
+          badge: priceHistory.length ? T(`${priceHistory.length} saved`, `${priceHistory.length} kayıt`) : ''
+        },
+        {
+          page: 'economy',
+          title: T('Economy Hub', 'Ekonomi & Piyasa'),
+          desc: T('Follow Divine/Chaos/Exalted rates, hourly market charts, alerts, and converter.', 'Divine/Chaos/Exalted kurlarını, saatlik grafikleri, alarmları ve çeviriciyi izle.'),
+          art: '../assets/currency/mirror.png',
+          artKind: 'is-contain',
+          badge: ''
+        },
+        {
+          page: 'crafting',
+          title: T('Crafting Lab', 'Crafting Lab'),
+          desc: T('Check affix pools, Omen/Fracture safety, Desecration routes, and craft simulation.', 'Affix havuzlarını, Omen/Fracture korumalarını, Desecration rotalarını ve simülatörü kullan.'),
+          art: '../assets/currency/fracturing-orb.png',
+          artKind: 'is-contain',
+          badge: ''
+        }
+      ]
+    },
+    {
+      label: T('Endgame & Filter', 'Endgame & Filtre'),
+      items: [
+        {
+          page: 'atlas',
+          title: T('Atlas & Endgame', 'Atlas & Endgame'),
+          desc: T('Plan Atlas passive routes, Tablet setups, pre-map readiness, and boss goals.', 'Atlas pasif rotalarını, Tablet kurulumunu, harita hazırlığını ve boss hedeflerini planla.'),
+          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+          badge: T('281 nodes', '281 düğüm')
+        },
+        {
+          page: 'map',
+          title: T('Map Analyzer', 'Harita Analizi'),
+          desc: T('Check copied Waystones for lethal mod synergies, sustain score, and build conflicts.', 'Kopyalanan Waystone modlarında ölümcül sinerji, sustain ve build çakışmalarını tara.'),
+          art: '../assets/gear/jewel.png',
+          artKind: 'is-contain',
+          badge: ''
+        },
+        {
+          page: 'filter',
+          title: T('Loot Filter', 'Loot Filter'),
+          desc: T('Customize Conquerors V3.9 tiers, colors, sounds, and export directly to PoE 2.', 'Conquerors V3.9 katmanlarını, renklerini ve seslerini düzenleyip oyuna aktar.'),
+          art: '../assets/gems/skill.png',
+          artKind: 'is-contain',
+          badge: 'V3.9'
+        }
+      ]
+    }
+  ];
+
+  const recentRowsHtml = recentLookups.length
+    ? recentLookups.map(item => {
+        const rCls = item.rarity === 'unique' ? 'is-unique' : item.rarity === 'magic' ? 'is-magic' : item.rarity === 'normal' ? 'is-normal' : 'is-rare';
+        const resolvedArt = item.icon
+          ? { src: item.icon, isFallback: false }
+          : resolveItemAssetUrl({ name: item.title, baseType: item.baseType, rarity: item.rarity, slot: item.itemClass }, item.itemClass);
+        const fbSvg = getFallbackSlotSvg(item.itemClass, item.baseType);
+        const iconSrc = resolvedArt?.src || fbSvg;
+        const iconHtml = iconSrc
+          ? `<img src="${escapeHtml(iconSrc)}" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${escapeHtml(fbSvg)}'">`
+          : `<span>${escapeHtml((item.title || '?').slice(0, 2).toUpperCase())}</span>`;
+        const metaText = [
+          item.baseType && item.baseType !== item.title ? item.baseType : item.itemClass,
+          formatRelativeTime(item.updatedAt)
+        ].filter(Boolean).join(' · ');
+        const status = describeHomeHistoryStatus(item, T);
+        return `
+          <button type="button" class="home-recent-row ${rCls}" data-home-history-id="${escapeHtml(item.id)}">
+            <span class="home-recent-ico">${iconHtml}</span>
+            <span class="home-recent-main">
+              <strong class="home-recent-title">${escapeHtml(item.title || item.baseType || T('Saved Item', 'Kayıtlı Eşya'))}</strong>
+              <small class="home-recent-meta">${escapeHtml(metaText)}</small>
+            </span>
+            <span class="home-recent-price ${status.tone}">
+              ${status.icon ? `<img src="${escapeHtml(status.icon)}" alt="">` : ''}
+              <span>${escapeHtml(status.text)}</span>
+              ${status.hint ? `<small>${escapeHtml(status.hint)}</small>` : ''}
+            </span>
+            <span class="home-row-arrow" aria-hidden="true">›</span>
+          </button>`;
+      }).join('')
+    : `
+      <div class="home-recent-empty">
+        <div>
+          <strong>${escapeHtml(T('No price checks yet', 'Henüz fiyat sorgusu yok'))}</strong>
+          <small>${escapeHtml(T(`Hover an item in-game and press ${displayHotkey} or open Price Checker to log lookups.`, `Oyun içinde eşya üzerine gelip ${displayHotkey} tuşuna basın veya Fiyat Sorgula'yı açın.`))}</small>
+        </div>
+        <button type="button" class="secondary compact-btn" data-home-go="market">${escapeHtml(T('Open Price Checker', 'Fiyat Sorgula'))}</button>
+      </div>`;
+
+  const recentBuildHtml = latestOtherProfile
+    ? `
+      <button type="button" class="home-recent-build-row" data-home-open-profile="${escapeHtml(latestOtherProfile.name)}">
+        <span class="home-recent-build-lbl">${escapeHtml(T('Last edited build', 'Son düzenlenen build'))}</span>
+        <strong class="home-recent-build-name">${escapeHtml(latestOtherProfile.name)}</strong>
+        <span class="home-recent-build-meta">${escapeHtml([latestOtherProfile.className, latestOtherProfile.ascendancy, formatShortDate(latestOtherProfile.updatedAt || latestOtherProfile.importedAt)].filter(Boolean).join(' · '))}</span>
+        <span class="home-row-arrow" aria-hidden="true">›</span>
+      </button>`
+    : '';
+
+  host.innerHTML = `
+    <div class="home-shell">
+      <section class="home-hero atmo-hero atmo-hero-build${active ? ' has-active' : ' is-empty'}">
+        <div class="home-hero-content">
+          <div class="home-hero-main">
+            ${portraitHtml}
+            <div class="home-hero-copy">
+              <div class="home-kicker-row">
+                <span class="home-state-pill ${active ? 'is-ready' : ''}">${escapeHtml(active ? T('Active Build', 'Aktif Build') : T('No Active Build', 'Aktif Build Seçilmedi'))}</span>
+              </div>
+              <h2>${active ? escapeHtml(active.name) : escapeHtml(T('Select or import a build to continue', 'Devam etmek için bir build seç veya içe aktar'))}</h2>
+              <p>${active
+                ? escapeHtml(heroMetaParts.join(' · ') || activeLeague)
+                : escapeHtml(T(`Active league: ${activeLeague}. Pick a saved profile or import from Mobalytics, poe.ninja, or pobb.in.`, `Aktif lig: ${activeLeague}. Kayıtlı bir profili seçin ya da Mobalytics, poe.ninja veya pobb.in bağlantısı aktarın.`))}</p>
+            </div>
+          </div>
+          <div class="home-hero-actions">
+            ${active
+              ? `<button type="button" class="primary" data-home-go="planner">${escapeHtml(T('Open Planner', 'Planlayıcıyı Aç'))}</button>
+                 <button type="button" class="secondary" data-home-go="build">${escapeHtml(T('Build Library', 'Build Arşivi'))}</button>`
+              : (profiles.length
+                  ? `<button type="button" class="primary" data-home-go="build">${escapeHtml(T('Choose Build', 'Build Seç'))}</button>
+                     <button type="button" class="secondary" id="home-btn-import">${escapeHtml(T('Import Build', 'Build İçe Aktar'))}</button>`
+                  : `<button type="button" class="primary" id="home-btn-import">${escapeHtml(T('Import Build', 'Build İçe Aktar'))}</button>
+                     <button type="button" class="secondary" data-home-go="build">${escapeHtml(T('Build Library', 'Build Arşivi'))}</button>`)}
+          </div>
+        </div>
+      </section>
+
+      <div class="home-status-strip">
+        <button type="button" class="home-status-chip" data-home-go="economy">
+          <img src="../assets/currency/divine.png" alt="">
+          <span>${escapeHtml(T('League', 'Lig'))}</span>
+          <strong>${escapeHtml(activeLeague)}</strong>
+        </button>
+        <button type="button" class="home-status-chip" data-home-go="filter">
+          <img src="../assets/currency/exalted.png" alt="">
+          <span>${escapeHtml(T('Filter', 'Filtre'))}</span>
+          <strong>${escapeHtml(filterMeta.profileName && !filterMeta.profileName.toLowerCase().startsWith('conquerors v3.9') ? `${filterMeta.baseLabel} · ${filterMeta.profileName}` : (filterMeta.profileName || filterMeta.baseLabel))}</strong>
+        </button>
+        <div class="home-status-meta">
+          <span>${escapeHtml(T(`${profiles.length} builds`, `${profiles.length} build`))}</span>
+          <span>·</span>
+          <span>${escapeHtml(T(`${priceHistory.length} saved lookups`, `${priceHistory.length} kayıtlı sorgu`))}</span>
+        </div>
+      </div>
+
+      <section class="home-recent-section">
+        <div class="home-section-head">
+          <h3>${escapeHtml(T('Recent Activity', 'Son İşlemler'))}</h3>
+          ${priceHistory.length
+            ? `<button type="button" class="link-inline-btn" data-home-go="market">${escapeHtml(T('All Price History →', 'Tüm Fiyat Geçmişi →'))}</button>`
+            : `<span class="home-sec-note">${escapeHtml(T('Recent lookups & build edits appear here', 'Son sorgular ve build düzenlemeleri burada görünür'))}</span>`}
+        </div>
+        <div class="home-recent-panel">
+          <div class="home-recent-list">${recentRowsHtml}</div>
+          ${recentBuildHtml}
+        </div>
+      </section>
+
+      <section class="home-tools-section">
+        <div class="home-section-head">
+          <h3>${escapeHtml(T('Workspace Tools', 'Uygulama Araçları'))}</h3>
+          <span class="home-sec-note">${escapeHtml(T('Jump directly to any module.', 'İlgili araca tek tıkla geçin.'))}</span>
+        </div>
+        <div class="home-tool-groups">
+          ${toolGroups.map(group => `
+            <div class="home-tool-group">
+              <div class="home-tool-group-head">${escapeHtml(group.label)}</div>
+              <div class="home-tools-grid">
+                ${group.items.map(tool => `
+                  <button type="button" class="home-tool-card" data-home-go="${escapeHtml(tool.page)}">
+                    <span class="home-tool-art">
+                      ${tool.svg ? tool.svg : `<img class="${tool.artKind}" src="${escapeHtml(tool.art)}" width="28" height="28" decoding="async" alt="">`}
+                    </span>
+                    <span class="home-tool-body">
+                      <span class="home-tool-head-line">
+                        <span class="home-tool-title">${escapeHtml(tool.title)}</span>
+                        ${tool.badge ? `<span class="home-tool-badge">${escapeHtml(tool.badge)}</span>` : ''}
+                      </span>
+                      <span class="home-tool-desc">${escapeHtml(tool.desc)}</span>
+                    </span>
+                    <span class="home-tool-chevron" aria-hidden="true">›</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="home-help-strip">
+        <div class="home-shortcuts-bar">
+          <span class="home-shortcuts-title">${escapeHtml(T('Shortcuts', 'Kısayollar'))}</span>
+          <span class="home-shortcut-item"><span class="home-kbd">${escapeHtml(displayHotkey)}</span> ${escapeHtml(hasGlobalHotkey ? T('Live Trade Overlay in PoE 2', 'PoE 2 içinde canlı Trade Overlay') : T('Trade Overlay hotkey (configure in Price Checker)', 'Trade Overlay kısayolu (Fiyat Sorgula’da ayarlanır)'))}</span>
+          <span class="home-shortcut-item"><span class="home-kbd">Ctrl + C</span> ${escapeHtml(T('Copy item / Waystone text', 'Eşya / Waystone metni kopyala'))}</span>
+          <button type="button" class="link-inline-btn home-notes-link" id="home-btn-notes">${escapeHtml(T('Release Notes ↗', 'Sürüm Notları ↗'))}</button>
+        </div>
+        <div class="home-guides-grid">
+          <div class="home-guide-card">
+            <h4>${escapeHtml(T('Workflow', 'Kullanım Akışı'))}</h4>
+            <p>${escapeHtml(T('Load a build in Build Library to feed Planner, Upgrade Finder, and Loot Filter bases.', 'Build Arşivinden build seçtiğinizde Planlayıcı, Ekipman Yükseltme ve Loot Filter otomatik beslenir.'))}</p>
+          </div>
+          <div class="home-guide-card">
+            <h4>${escapeHtml(T('Local Data', 'Yerel Veri'))}</h4>
+            <p>${escapeHtml(T('Builds, price history, craft snapshots, and filters stay stored locally without PoE account login.', 'Buildler, fiyat geçmişi, craft kayıtları ve filtre profilleri hesap girişi olmadan bilgisayarınızda kalır.'))}</p>
+          </div>
+          <div class="home-guide-card">
+            <h4>${escapeHtml(T('Patch Updates', 'Güncellemeler'))}</h4>
+            <p>${escapeHtml(T('Conquerors V3.9 filter rules and market rates update cleanly without resetting your saved profiles.', 'Conquerors V3.9 filtre kuralları ve piyasa verileri kayıtlı profillerinizi bozmadan güncellenir.'))}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+
+  host.querySelectorAll('[data-home-go]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-home-go');
+      if (target) document.querySelector(`.nav[data-page="${target}"]`)?.click();
+    });
+  });
+  host.querySelectorAll('[data-home-history-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openSavedMarketEntryFromHome(btn.getAttribute('data-home-history-id'));
+    });
+  });
+  host.querySelectorAll('[data-home-open-profile]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.getAttribute('data-home-open-profile');
+      if (name) {
+        selectedLibraryBuildName = name;
+        renderBuildLibrary();
+      }
+      document.querySelector('.nav[data-page="build"]')?.click();
+    });
+  });
+  $('home-btn-notes')?.addEventListener('click', () => openWhatsNewModal());
+  $('home-btn-import')?.addEventListener('click', () => {
+    document.querySelector('.nav[data-page="build"]')?.click();
+    setTimeout(() => $('btn-open-import-modal')?.click(), 60);
+  });
+}
+renderHomePage();
+
 
 

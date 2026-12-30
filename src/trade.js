@@ -28,15 +28,56 @@ const MOD_FIELDS = {
   bondedMods: 'bonded', sanctifiedMods: 'sanctified', veiledMods: 'veiled', augmentMods: 'augment'
 };
 
+function parseStatIdentity(rawId, explicitOption = null) {
+  let clean = String(rawId || '').trim();
+  if (clean.startsWith('stat.')) clean = clean.slice(5);
+  const m = /^([a-z]+\.stat_\d+)(?:\|([^\s.]+))?$/.exec(clean);
+  if (!m) return null;
+  const baseId = m[1];
+  const option = m[2] ?? (explicitOption != null && String(explicitOption).trim() !== '' ? String(explicitOption).trim() : null);
+  return {
+    baseId,
+    option,
+    fullId: option !== null ? `${baseId}|${option}` : baseId
+  };
+}
+
+function extractExtendedHashIndexMap(item) {
+  const byBucket = new Map();
+  const hashes = item?.extended?.hashes;
+  if (!hashes || typeof hashes !== 'object') return byBucket;
+  for (const [bucket, pairs] of Object.entries(hashes)) {
+    if (!Array.isArray(pairs)) continue;
+    const idxMap = new Map();
+    for (const pair of pairs) {
+      if (!Array.isArray(pair) || typeof pair[0] !== 'string' || !Array.isArray(pair[1])) continue;
+      const parsed = parseStatIdentity(pair[0]);
+      if (!parsed) continue;
+      for (const idx of pair[1]) {
+        if (Number.isInteger(idx) && !idxMap.has(idx)) idxMap.set(idx, parsed.fullId);
+      }
+    }
+    if (idxMap.size) byBucket.set(bucket.toLowerCase(), idxMap);
+  }
+  return byBucket;
+}
+
 function listingMods(item) {
+  const extHashes = extractExtendedHashIndexMap(item);
   return Object.entries(MOD_FIELDS).flatMap(([field, kind]) => {
     const values = Array.isArray(item?.[field]) ? item[field] : [];
-    return values.flatMap(value => {
+    const extBucket = extHashes.get(kind) || extHashes.get(field.replace(/Mods$/, '').toLowerCase());
+    return values.flatMap((value, idx) => {
       const description = typeof value === 'string' ? value : value?.description;
       const text = typeof description === 'string' ? plainStat(description) : '';
       if (!text) return [];
-      const id = /^stat\.([a-z]+\.stat_\d+)$/.exec(value?.hash)?.[1];
       const modMeta = Array.isArray(value?.mods) ? value.mods[0] : null;
+      const rawOpt = value?.option ?? modMeta?.option ?? null;
+      const parsedHash = parseStatIdentity(value?.hash, rawOpt);
+      const extId = extBucket?.get(idx);
+      const id = (parsedHash?.option !== null && parsedHash?.fullId)
+        ? parsedHash.fullId
+        : (extId && parseStatIdentity(extId)?.baseId === parsedHash?.baseId ? extId : (parsedHash?.fullId || extId));
       const rawTier = typeof modMeta?.tier === 'string' ? modMeta.tier.trim().toUpperCase() : '';
       const affixName = typeof modMeta?.name === 'string' ? modMeta.name.trim() : '';
       const modLevel = Number.isFinite(Number(modMeta?.level)) ? Number(modMeta.level) : undefined;
@@ -45,6 +86,7 @@ function listingMods(item) {
         text,
         kind: typeof value?.domain === 'string' ? value.domain : kind,
         ...(id ? { id } : {}),
+        ...(rawOpt != null && String(rawOpt).trim() !== '' ? { option: String(rawOpt).trim() } : {}),
         ...(rawTier ? { tier: rawTier } : {}),
         ...(affixName ? { affixName } : {}),
         ...(modLevel ? { modLevel } : {}),
@@ -55,17 +97,24 @@ function listingMods(item) {
 }
 
 function compareListingStats(mods, filters, itemStats) {
-  return filters.map(({ id, altIds, text, value, negated }) => {
+  return filters.map(({ id, altIds, option, text, value, negated }) => {
     const target = itemStats.get(id);
     const isNegated = Boolean(negated ?? target?.negated);
-    const idSet = new Set(Array.isArray(altIds) && altIds.length ? altIds : [id]);
+    const reqList = (Array.isArray(altIds) && altIds.length ? altIds : [id])
+      .map(raw => parseStatIdentity(raw, option ?? target?.option) || { fullId: raw, baseId: raw, option: null });
+    const reqFullSet = new Set(reqList.map(r => r.fullId));
     const displayRange = isNegated && value
       ? {
           ...(Number.isFinite(value.max) ? { min: -value.max } : {}),
           ...(Number.isFinite(value.min) ? { max: -value.min } : {})
         }
       : value;
-    const candidates = mods.filter(mod => idSet.has(mod.id));
+
+    const candidates = mods.filter(mod => {
+      const mp = parseStatIdentity(mod.id, mod.option);
+      if (mp) return reqFullSet.has(mp.fullId);
+      return mod.id ? reqFullSet.has(mod.id) : false;
+    });
     const range = Number.isFinite(value?.min) || Number.isFinite(value?.max);
     const rolls = candidates.map(mod => statValues(target.template, mod.text));
     const known = rolls.filter(numbers => numbers?.length === 1).map(([number]) => number);
@@ -79,8 +128,15 @@ function compareListingStats(mods, filters, itemStats) {
       return { id, text, range: displayRange, state: 'matched', roll: toDisplayRoll(matching ?? combinedRoll), ...(isNegated ? { negated: true } : {}) };
     }
     if (!candidates.length) {
-      const unhashed = mods.some(mod => !mod.id && statValues(target.template, mod.text));
-      return { id, text, range: displayRange, state: unhashed ? 'unverified' : 'missing', ...(isNegated ? { negated: true } : {}) };
+      // Distinguish bare-base option ambiguity (unverified) from verified wrong option or missing stat
+      const reqWithOption = reqList.filter(r => r.option !== null);
+      const optionAmbiguous = reqWithOption.length > 0 && mods.some(mod => {
+        const mp = parseStatIdentity(mod.id, mod.option);
+        return mp && mp.option === null && reqWithOption.some(r => r.baseId === mp.baseId);
+      });
+      const targetKind = target?.kind || id?.split('.')[0];
+      const unhashed = mods.some(mod => !mod.id && (!targetKind || mod.kind === targetKind) && statValues(target.template, mod.text));
+      return { id, text, range: displayRange, state: (optionAmbiguous || unhashed) ? 'unverified' : 'missing', ...(isNegated ? { negated: true } : {}) };
     }
     return {
       id,
@@ -219,9 +275,14 @@ function createTradeClient(fetch, userAgent) {
     const body = buildQuery(item, options);
     const byId = new Map(item.stats.map(stat => [stat.id, stat]));
     const eqFilters = body.query.filters.equipment_filters?.filters || {};
-    const dpsFilter = Number.isFinite(eqFilters.dps?.min) ? { kind: 'dps', min: eqFilters.dps.min }
-      : Number.isFinite(eqFilters.pdps?.min) ? { kind: 'pdps', min: eqFilters.pdps.min }
-      : Number.isFinite(eqFilters.edps?.min) ? { kind: 'edps', min: eqFilters.edps.min } : null;
+    const dpsFilterKey = ['dps', 'pdps', 'edps'].find(k => Number.isFinite(eqFilters[k]?.min) || Number.isFinite(eqFilters[k]?.max));
+    const dpsFilter = dpsFilterKey
+      ? {
+          kind: dpsFilterKey,
+          ...(Number.isFinite(eqFilters[dpsFilterKey].min) ? { min: eqFilters[dpsFilterKey].min } : {}),
+          ...(Number.isFinite(eqFilters[dpsFilterKey].max) ? { max: eqFilters[dpsFilterKey].max } : {})
+        }
+      : null;
 
     // Collect selected stat filters whether packed in single and/count or expanded OR count groups
     const singleGroup = body.query.stats.length === 1 ? body.query.stats[0] : null;

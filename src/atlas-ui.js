@@ -49,8 +49,8 @@
     const VIEW_ALIAS = { progression: 'overview', tablets: 'strategy', encounters: 'explorer' };
     if (VIEW_ALIAS[state.activeView]) state.activeView = VIEW_ALIAS[state.activeView];
 
-    let undoHistory = TreeEngine.createUndoHistory(getEditingPlan());
-    let selectedNodeId = dataset.trees?.[0]?.startNodeId || '25703';
+    let undoHistory = TreeEngine.createUndoHistory(getActivePlanned());
+    let selectedNodeId = null;
     let treeUnifiedMode = false;
     let treeSearchQuery = '';
     let showMinimap = true;
@@ -94,6 +94,20 @@
       return state.editingTarget === 'current' ? state.currentAtlas : getActivePlanned();
     }
 
+    function updatePlannedPlan(nextPlan, { recordUndo = true } = {}) {
+      if (!nextPlan) return;
+      state.plannedAtlases = state.plannedAtlases.map(p => p.id === nextPlan.id ? nextPlan : p);
+      if (recordUndo) {
+        if (state.editingTarget !== 'planned') {
+          state.editingTarget = 'planned';
+          undoHistory.reset(nextPlan);
+        } else {
+          undoHistory.push(nextPlan);
+        }
+      }
+      saveAll();
+    }
+
     function saveAll(planToWrite = null) {
       if (planToWrite) {
         if (state.editingTarget === 'current') {
@@ -116,6 +130,45 @@
       return state.farmStrategies.find(s => s.id === state.activeStrategyId) || state.farmStrategies[0];
     }
 
+    function resolveActiveBuildContext() {
+      const basis = state.buildBasis === 'target_build' ? 'target_build' : 'current_gear';
+      const activeBuild = typeof deps.getActiveBuildProfile === 'function' ? deps.getActiveBuildProfile() : null;
+      const ctx = typeof deps.getBuildContext === 'function'
+        ? deps.getBuildContext({ mode: basis, buildName: activeBuild?.name || '' })
+        : { mode: 'generic', signature: 'generic' };
+      const resolvedCtx = ctx || { mode: basis, buildName: activeBuild?.name || '', slots: {}, keystones: [], signature: `${basis}:empty` };
+      return { basis, activeBuild, context: resolvedCtx, signature: resolvedCtx.signature || basis };
+    }
+
+    function computePreMapSummary() {
+      const strat = getActiveStrategy();
+      const latestWs = typeof deps.getLatestWaystoneAnalysis === 'function' ? deps.getLatestWaystoneAnalysis() : null;
+      const tablets = (strat?.tabletIds || [])
+        .map(id => state.tabletInventory.find(tb => tb.id === id))
+        .filter(Boolean);
+      const atlasPlan = state.plannedAtlases.find(p => p.id === strat?.atlasPlanId) || getActivePlanned();
+      const { context, signature } = resolveActiveBuildContext();
+      const parseFn = deps.parseWaystone || (typeof globalThis !== 'undefined' ? globalThis.PoeWaystoneParser?.parseWaystone : null);
+      const analyzeFn = deps.analyzeWaystone || (typeof globalThis !== 'undefined' ? globalThis.PoeWaystoneScoring?.analyzeWaystone : null);
+
+      return EffectEngine.evaluatePreMapReadiness({
+        dataset,
+        atlasPlan,
+        progressionState: state.progression,
+        biomeId: strat?.biomeId || 'grass',
+        waystoneTier: latestWs?.tier || state.progression.highestWaystoneTier || 15,
+        waystoneModCount: strat?.waystoneModCount ?? 6,
+        tablets,
+        economyState: economyCache,
+        league: state.league,
+        latestWaystoneEntry: latestWs,
+        buildContext: context,
+        currentBuildSignature: signature,
+        parseWaystoneFn: parseFn,
+        analyzeWaystoneFn: analyzeFn
+      });
+    }
+
     function computeActiveEffectSummary() {
       const strat = getActiveStrategy();
       const waystoneAnalysis = typeof deps.getLatestWaystoneAnalysis === 'function' ? deps.getLatestWaystoneAnalysis() : null;
@@ -128,9 +181,9 @@
         dataset,
         atlasPlan,
         biomeId: strat?.biomeId || 'grass',
-        waystoneTier: waystoneAnalysis?.parsed?.waystoneTier || state.progression.highestWaystoneTier || 15,
-        waystoneModCount: strat?.waystoneModCount ?? waystoneAnalysis?.parsed?.explicitCount ?? 6,
-        waystoneAnalysis: strat?.waystoneSampleText ? null : waystoneAnalysis,
+        waystoneTier: waystoneAnalysis?.tier || state.progression.highestWaystoneTier || 15,
+        waystoneModCount: strat?.waystoneModCount ?? 6,
+        waystoneAnalysis: null,
         tablets,
         economyState: economyCache
       });
@@ -190,11 +243,13 @@
     function render() {
       if (!container) return;
       hideTreeTooltip();
+      const profiles = typeof deps.getProfiles === 'function' ? (deps.getProfiles() || []) : [];
       const activeBuild = typeof deps.getActiveBuildProfile === 'function' ? deps.getActiveBuildProfile() : null;
-      const buildName = activeBuild?.name || t('No Active Build', 'Aktif Build Yok');
+      const buildBasis = state.buildBasis === 'target_build' ? 'target_build' : 'current_gear';
       const curCoreSpent = TreeEngine.getAllocatedPointCount(getTreeDef('core'), new Set(state.currentAtlas.trees?.core?.allocated || []));
       const planCoreSpent = TreeEngine.getAllocatedPointCount(getTreeDef('core'), new Set(getActivePlanned()?.trees?.core?.allocated || []));
-      const effSummary = computeActiveEffectSummary();
+      const preMapSummary = computePreMapSummary();
+      const effSummary = preMapSummary.strategySummary || computeActiveEffectSummary();
 
       const VIEWS = [
         { id: 'overview', en: 'Overview & Progress', tr: 'Genel Bakış' },
@@ -206,21 +261,37 @@
 
       container.innerHTML = `
         <div class="atlas-shell no-i18n" id="atlas-shell">
-          <header class="atlas-compact-bar">
-            <div class="atlas-bar-left">
-              <label class="atlas-bar-field"><span>${esc(t('League', 'Lig'))}</span><input type="text" id="atlas-league-input" value="${esc(state.league)}" list="trade-leagues"></label>
-              <label class="atlas-bar-field"><span>${esc(t('Plan', 'Plan'))}</span>
-                <select id="atlas-active-plan-select">
-                  ${state.plannedAtlases.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePlannedId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-                </select>
-              </label>
-              <span class="atlas-bar-stat">${esc(t('Core', 'Çekirdek'))}: <b>${curCoreSpent}/${state.currentAtlas.poolsEarned?.core ?? 0}</b> <small>(Plan ${planCoreSpent})</small></span>
-              <span class="atlas-bar-stat">${esc(t('Build', 'Build'))}: <b>${esc(buildName)}</b></span>
+          <header class="atlas-compact-bar${state.activeView === 'overview' ? ' atmo-hero atmo-hero-atlas' : ''}">
+            <div class="atlas-bar-row">
+              <div class="atlas-bar-left">
+                <label class="atlas-bar-field"><span>${esc(t('League', 'Lig'))}</span><input type="text" id="atlas-league-input" value="${esc(state.league)}" list="trade-leagues"></label>
+                <label class="atlas-bar-field"><span>${esc(t('Plan', 'Plan'))}</span>
+                  <select id="atlas-active-plan-select">
+                    ${state.plannedAtlases.map(p => `<option value="${esc(p.id)}" ${p.id === state.activePlannedId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                  </select>
+                </label>
+                <span class="atlas-bar-stat">${esc(t('Core', 'Çekirdek'))}: <b>${curCoreSpent}/${state.currentAtlas.poolsEarned?.core ?? 0}</b> <small>(Plan ${planCoreSpent})</small></span>
+                <span class="atlas-tag" title="${esc(t(dataset.manifest.upstreamGapNotice.en, dataset.manifest.upstreamGapNotice.tr))}">PoE2 1.0.1</span>
+              </div>
+              <div class="atlas-bar-right">
+                <button type="button" class="secondary compact-btn" id="atlas-open-waystone-btn">${esc(t('Waystone Analyzer ↗', 'Harita Analizi ↗'))}</button>
+                <button type="button" class="secondary compact-btn" id="atlas-edit-progress-btn">${esc(t('Calibrate', 'Kalibrasyon'))}</button>
+              </div>
             </div>
-            <div class="atlas-bar-right">
-              <span class="atlas-tag" title="${esc(t(dataset.manifest.upstreamGapNotice.en, dataset.manifest.upstreamGapNotice.tr))}">PoE2 1.0.1</span>
-              <button type="button" class="secondary compact-btn" id="atlas-open-waystone-btn">${esc(t('Waystone Analyzer ↗', 'Harita Analizi ↗'))}</button>
-              <button type="button" class="secondary compact-btn" id="atlas-edit-progress-btn">${esc(t('Calibrate', 'Kalibrasyon'))}</button>
+            <div class="atlas-bar-row is-context">
+              <div class="atlas-build-picker">
+                <label class="atlas-bar-field"><span>${esc(t('Build', 'Build'))}</span>
+                  <select id="atlas-build-profile-select">
+                    <option value="">${esc(t('No Active Build', 'Aktif Build Yok'))}</option>
+                    ${profiles.map(p => `<option value="${esc(p.name)}" ${p.name === activeBuild?.name ? 'selected' : ''}>${esc(p.name)}${p.ascendancy || p.className ? ` (${esc(p.ascendancy || p.className)})` : ''}</option>`).join('')}
+                  </select>
+                </label>
+                <div class="atlas-seg" role="group" aria-label="${esc(t('Character Evaluation Basis', 'Karakter Değerlendirme Temeli'))}">
+                  <button type="button" class="atlas-seg-btn ${buildBasis === 'current_gear' ? 'active' : ''}" data-build-basis="current_gear" title="${esc(t('Evaluates risk using Upgrade Finder Current Equipped Gear only (never assumes guide gear is worn).', 'Riski yalnızca Mevcut Ekipman anlık görüntüsüyle hesaplar (rehber eşyalarını takılı saymaz).'))}">${esc(t('Current Char', 'Mevcut Karakter'))}</button>
+                  <button type="button" class="atlas-seg-btn ${buildBasis === 'target_build' ? 'active' : ''}" data-build-basis="target_build" title="${esc(t('Evaluates risk using selected Target Build profile (assumes target defences).', 'Riski seçili Hedef Build profiline göre hesaplar (hedef savunmaları varsayar).'))}">${esc(t('Target Build', 'Hedef Build'))}</button>
+                </div>
+                <button type="button" class="secondary compact-btn" id="atlas-import-build-btn">${esc(t('Fetch Build from Link', 'Linkten Build Getir'))}</button>
+              </div>
             </div>
           </header>
 
@@ -235,7 +306,7 @@
           ${migrationBanner ? `<div class="atlas-notice"><span>${esc(migrationBanner)}</span><button type="button" class="secondary compact-btn" id="atlas-dismiss-migration">×</button></div>` : ''}
 
           <div class="atlas-view-body" id="atlas-view-body">
-            ${renderActiveView(effSummary, activeBuild)}
+            ${renderActiveView(effSummary, activeBuild, preMapSummary)}
           </div>
           <div id="atlas-float-tooltip" class="atlas-float-tooltip" hidden></div>
         </div>
@@ -253,24 +324,152 @@
       }
     }
 
-    function renderActiveView(effSummary, activeBuild) {
+    function renderActiveView(effSummary, activeBuild, preMapSummary) {
       switch (state.activeView) {
-        case 'overview': return renderOverview(effSummary, activeBuild);
+        case 'overview': return renderOverview(effSummary, activeBuild, preMapSummary);
         case 'tree': return renderTreeView();
         case 'strategy': return renderStrategyAndTablets(effSummary, activeBuild);
         case 'explorer': return renderExplorerAndEncounters();
         case 'conquerors': return renderConquerorsView();
-        default: return renderOverview(effSummary, activeBuild);
+        default: return renderOverview(effSummary, activeBuild, preMapSummary);
       }
     }
 
-    function renderOverview(effSummary, activeBuild) {
+    function riskMeta(riskLevel) {
+      const k = String(riskLevel || 'Unknown').toLowerCase();
+      if (k === 'deadly') return { cls: 'risk-deadly', en: 'DEADLY RISK', tr: 'ÖLÜMCÜL RİSK' };
+      if (k === 'high') return { cls: 'risk-high', en: 'HIGH RISK', tr: 'YÜKSEK RİSK' };
+      if (k === 'moderate') return { cls: 'risk-moderate', en: 'MODERATE RISK', tr: 'ORTA RİSK' };
+      if (k === 'low') return { cls: 'risk-low', en: 'LOW RISK', tr: 'DÜŞÜK RİSK' };
+      return { cls: 'risk-unknown', en: 'UNKNOWN', tr: 'BİLİNMİYOR' };
+    }
+
+    function sevLabel(sev) {
+      if (sev === 'critical') return { cls: 'sev-critical', txt: t('CRITICAL', 'KRİTİK') };
+      if (sev === 'high') return { cls: 'sev-high', txt: t('HIGH', 'YÜKSEK') };
+      if (sev === 'moderate') return { cls: 'sev-moderate', txt: t('MODERATE', 'ORTA') };
+      return { cls: 'sev-unknown', txt: t('UNKNOWN', 'BİLİNMİYOR') };
+    }
+
+    function formatStrategyCost(cost) {
+      if (!cost) return esc(t('Unknown', 'Bilinmiyor'));
+      if (cost.status === 'no_tablets') return esc(t('No Tablets slotted', 'Tablet takılı değil'));
+      if (cost.status === 'verified') {
+        return esc(`${cost.valueExalted} ${cost.currency} / ${t('map', 'harita')} · ${t(cost.sourceEn, cost.sourceTr)}`);
+      }
+      if (cost.status === 'partial_unpriced') {
+        return esc(`${cost.valueExalted} ${cost.currency} + ${t('unpriced item(s)', 'fiyatsız parça')} · ${t(cost.sourceEn, cost.sourceTr)}`);
+      }
+      return esc(`${t('Unknown (not priced)', 'Bilinmiyor (fiyat yok)')} · ${t(cost.sourceEn, cost.sourceTr)}`);
+    }
+
+    function renderPreMapCard(preMap) {
+      const rMeta = riskMeta(preMap.riskLevel);
+      const activeStrat = getActiveStrategy();
+      const basisBadge = preMap.buildContext.mode === 'current_gear'
+        ? (preMap.buildContext.dataAvailable
+            ? t('Basis: Current Character (Equipped)', 'Temel: Mevcut Karakter (Üzerimdeki)')
+            : t('Basis: Current Character (Missing/Unknown)', 'Temel: Mevcut Karakter (Veri Eksik / Bilinmiyor)'))
+        : (preMap.buildContext.buildName
+            ? t(`Basis: Target Build — ${preMap.buildContext.buildName} (Guide target, not assumed equipped)`, `Temel: Hedef Build — ${preMap.buildContext.buildName} (Rehber hedefi, takılı sayılmaz)`)
+            : t('Basis: No Target Build Selected (Unknown)', 'Temel: Hedef Build Seçili Değil (Bilinmiyor)'));
+
+      if (preMap.status === 'empty') {
+        return `
+          <section class="atlas-card atlas-premap-card">
+            <div class="atlas-card-head">
+              <h3>${esc(t('Before Entering Map', 'Haritaya Girmeden Önce'))}</h3>
+              <span class="atlas-risk-badge risk-unknown">${esc(t('NO WAYSTONE', 'WAYSTONE YOK'))}</span>
+            </div>
+            <div class="atlas-basis-banner ${preMap.buildContext.dataAvailable ? '' : 'is-warn'}">
+              <span>${esc(basisBadge)}</span>
+              ${preMap.buildContext.mode === 'current_gear' && !preMap.buildContext.dataAvailable
+                ? `<button type="button" class="secondary compact-btn" id="atlas-manage-current-gear">${esc(t('Set Current Gear ↗', 'Mevcut Ekipmanı Gir ↗'))}</button>`
+                : ''}
+            </div>
+            <div class="atlas-empty-premap">
+              <p>${esc(t('No analyzed Waystone found in history. Analyze a Waystone to check build conflicts, lethal modifiers, and map cost before opening portals.', 'Geçmişte analiz edilmiş Waystone yok. Portalları açmadan önce build çakışmalarını ve ölümcül modları görmek için bir Waystone analiz edin.'))}</p>
+              <button type="button" class="primary compact-btn" id="atlas-premap-open-ws">${esc(t('Open Map Analyzer', 'Harita Analizini Aç'))}</button>
+            </div>
+            <div class="atlas-premap-meta">
+              <div class="atlas-kv-row"><span>${esc(t('Active Strategy', 'Aktif Strateji'))}</span><strong>${esc(activeStrat?.name || '—')} · ${esc(t(preMap.strategySummary.slotRule.en, preMap.strategySummary.slotRule.tr))}</strong></div>
+              <div class="atlas-kv-row"><span>${esc(t('Known Tablet Cost', 'Bilinen Tablet Maliyeti'))}</span><strong>${formatStrategyCost(preMap.cost)}</strong></div>
+            </div>
+          </section>
+        `;
+      }
+
+      const ws = preMap.waystone;
+      const provenanceTag = preMap.provenance === 'recalculated_for_build'
+        ? `<span class="atlas-tag warn">${esc(t('Build Changed · Recalculated with active data', 'Build Değişti · Eldeki veriyle yeniden hesaplandı'))}</span>`
+        : (preMap.provenance === 'stale_needs_reanalysis'
+            ? `<span class="atlas-tag danger">${esc(t('Stale Snapshot · Re-analysis Required', 'Eski Sonuç · Yeniden Analiz Gerekli'))}</span>`
+            : `<span class="atlas-tag">${esc(t('Last Analyzed Waystone', 'Son analiz edilen Waystone'))}</span>`);
+
+      const warningsHtml = (preMap.warnings || []).slice(0, 5).map(w => {
+        const sMeta = sevLabel(w.severity);
+        return `
+          <div class="atlas-warning-row ${sMeta.cls}">
+            <div class="atlas-warning-top">
+              <span class="atlas-sev-pill ${sMeta.cls}">${esc(sMeta.txt)}</span>
+              <code class="atlas-mod-source">${esc(w.sourceModText)}</code>
+            </div>
+            <p class="atlas-warning-why">${esc(t(w.whyEn, w.whyTr))}</p>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="atlas-card atlas-premap-card">
+          <div class="atlas-card-head">
+            <div>
+              <h3>${esc(t('Before Entering Map', 'Haritaya Girmeden Önce'))}</h3>
+              <div class="atlas-ws-identity">
+                <strong>${esc(ws.title)}${ws.subtitle ? ` · ${esc(ws.subtitle)}` : ''}</strong>
+                ${provenanceTag}
+                ${ws.corrupted ? `<span class="atlas-tag danger">Corrupted</span>` : ''}
+                ${ws.revivesRemaining !== null && ws.revivesRemaining !== undefined ? `<span class="atlas-tag">${esc(t(`Revives: ${ws.revivesRemaining}`, `Canlanma: ${ws.revivesRemaining}`))}</span>` : ''}
+              </div>
+            </div>
+            <span class="atlas-risk-badge ${rMeta.cls}">${esc(t(rMeta.en, rMeta.tr))}</span>
+          </div>
+
+          <div class="atlas-basis-banner ${preMap.buildContext.dataAvailable ? (preMap.buildContext.isTargetAssumption ? 'is-target' : 'is-ok') : 'is-warn'}">
+            <span>${esc(basisBadge)}</span>
+            ${preMap.buildContext.mode === 'current_gear' && !preMap.buildContext.dataAvailable
+              ? `<button type="button" class="secondary compact-btn" id="atlas-manage-current-gear">${esc(t('Set Current Gear ↗', 'Mevcut Ekipmanı Gir ↗'))}</button>`
+              : (preMap.compatibilityScore !== null ? `<span class="atlas-tag ok">${esc(t(`Build Fit: ${preMap.compatibilityScore}/100`, `Build Uyumu: ${preMap.compatibilityScore}/100`))}</span>` : `<span class="atlas-tag warn">${esc(t('Build Fit: Unknown', 'Build Uyumu: Bilinmiyor'))}</span>`)}
+          </div>
+
+          ${warningsHtml
+            ? `<div class="atlas-warning-list">${warningsHtml}</div>`
+            : `<div class="atlas-ok-line">✓ ${esc(t('No critical hazards or build conflicts detected on this Waystone.', 'Bu Waystone için kritik tehlike veya build çakışması tespit edilmedi.'))}</div>`}
+
+          <div class="atlas-premap-meta">
+            <div class="atlas-kv-row"><span>${esc(t('Active Strategy', 'Aktif Strateji'))}</span><strong>${esc(activeStrat?.name || '—')} (${esc(`${preMap.strategySummary.activeTabletCount}/${preMap.strategySummary.slotRule.slots}`)} Tablet)</strong></div>
+            <div class="atlas-kv-row"><span>${esc(t('Known Tablet Cost', 'Bilinen Tablet Maliyeti'))}</span><strong>${formatStrategyCost(preMap.cost)}</strong></div>
+            <div class="atlas-scope-note">${esc(t(preMap.scopeNote.en, preMap.scopeNote.tr))}</div>
+          </div>
+
+          <div class="atlas-btn-row">
+            <button type="button" class="primary compact-btn" id="atlas-premap-open-ws">${esc(t('Open Map Analyzer', 'Harita Analizini Aç'))}</button>
+            <button type="button" class="secondary compact-btn" data-jump-view="strategy">${esc(t('Strategy & Tablets', 'Strateji & Tablet'))}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderOverview(effSummary, activeBuild, preMapSummary) {
       const prog = state.progression;
       const completed = new Set(prog.completedIds || []);
       const curCoreSpent = TreeEngine.getAllocatedPointCount(getTreeDef('core'), new Set(state.currentAtlas.trees?.core?.allocated || []));
       const earnedCore = state.currentAtlas.poolsEarned?.core ?? 0;
-      const allObjectives = TreeEngine.getNextDeterministicObjectives(dataset, prog, state.currentAtlas);
-      const topObjectives = allObjectives.slice(0, 4);
+      const activePlanned = getActivePlanned();
+      const planCoreSpent = TreeEngine.getAllocatedPointCount(getTreeDef('core'), new Set(activePlanned?.trees?.core?.allocated || []));
+      const planCoreBudget = activePlanned?.poolsEarned?.core ?? 75;
+      const allObjectives = TreeEngine.getNextDeterministicObjectives(dataset, prog, state.currentAtlas, activePlanned);
+      const featuredGoal = allObjectives[0] || null;
+      const nextList = allObjectives.slice(1, 4);
       const cap = TabletEngine.getTabletCraftingCapability(state.currentAtlas, prog);
       const activeStrat = getActiveStrategy();
 
@@ -280,27 +479,29 @@
         return { tr, spent, earned };
       });
 
+      const goalTreeDef = featuredGoal?.targetTreeId ? getTreeDef(featuredGoal.targetTreeId) : getTreeDef('core');
+
       return `
         ${!prog.setupCompleted ? `
-          <section class="atlas-card atlas-onboarding" style="margin-bottom:12px;">
+          <section class="atlas-card atlas-onboarding">
             <div class="atlas-card-head">
               <div>
                 <h3>${esc(t('Quick Start: Set Your In-Game Atlas Progress', 'Hızlı Kurulum: Oyun İçi Atlas İlerlemeniz'))}</h3>
-                <small>${esc(t('Your real in-game Atlas cannot be read from memory. Set your true starting tier and points once.', 'Oyun içi ilerlemeniz bellekten okunmaz. Başlangıç durumunuzu bir kez işaretleyin.'))}</small>
+                <small class="atlas-muted">${esc(t('Set your starting Waystone tier and Atlas points once.', 'Başlangıç Waystone seviyesini ve Atlas puanınızı bir kez kaydedin.'))}</small>
               </div>
               <button type="button" class="primary compact-btn" id="atlas-ob-save">${esc(t('Save & Start', 'Kaydet ve Başla'))}</button>
             </div>
             <div class="atlas-onboard-form">
-              <label>${esc(t('Highest Completed Waystone Tier', 'En Yüksek Waystone Tier'))}
+              <label>${esc(t('Highest Waystone Tier', 'En Yüksek Waystone Tier'))}
                 <input type="number" id="atlas-ob-tier" min="1" max="16" value="${esc(prog.highestWaystoneTier)}">
               </label>
-              <label>${esc(t('Core Atlas Points Earned (0–75)', 'Kazanılan Çekirdek Puan (0–75)'))}
+              <label>${esc(t('Core Points Earned (0–75)', 'Kazanılan Çekirdek Puan (0–75)'))}
                 <input type="number" id="atlas-ob-core-pts" min="0" max="75" value="${esc(earnedCore)}">
               </label>
               <div class="atlas-onboard-checks">
-                <label><input type="checkbox" class="atlas-ob-check" value="prog_gateways" ${completed.has('prog_gateways') ? 'checked' : ''}> ${esc(t('Eastern / Western Gateways', 'Doğu / Batı Geçitleri'))}</label>
-                <label><input type="checkbox" class="atlas-ob-check" value="prog_burning_monolith" ${completed.has('prog_burning_monolith') ? 'checked' : ''}> Burning Monolith</label>
-                <label><input type="checkbox" class="atlas-ob-check" value="prog_origin_tower" ${completed.has('prog_origin_tower') ? 'checked' : ''}> Origin Tower</label>
+                <label><input type="checkbox" class="atlas-ob-check" value="prog_gateways" ${completed.has('prog_gateways') ? 'checked' : ''}><span>${esc(t('Eastern / Western Gateways', 'Doğu / Batı Geçitleri'))}</span></label>
+                <label><input type="checkbox" class="atlas-ob-check" value="prog_burning_monolith" ${completed.has('prog_burning_monolith') ? 'checked' : ''}><span>Burning Monolith</span></label>
+                <label><input type="checkbox" class="atlas-ob-check" value="prog_origin_tower" ${completed.has('prog_origin_tower') ? 'checked' : ''}><span>Origin Tower</span></label>
               </div>
             </div>
           </section>
@@ -308,6 +509,8 @@
 
         <div class="atlas-grid-2">
           <div class="atlas-col">
+            ${renderPreMapCard(preMapSummary)}
+
             <section class="atlas-card">
               <div class="atlas-card-head">
                 <h3>${esc(t('Endgame Status', 'Endgame Durumu'))}</h3>
@@ -315,9 +518,9 @@
               </div>
               <div class="atlas-kpi-grid">
                 <button type="button" class="atlas-kpi" data-jump-view="tree">
-                  <small>${esc(t('Core Atlas Points', 'Çekirdek Atlas'))}</small>
+                  <small>${esc(t('Core Points (Current / Plan)', 'Çekirdek Puan (Mevcut / Plan)'))}</small>
                   <strong>${esc(`${curCoreSpent} / ${earnedCore}`)}</strong>
-                  <span>${esc(t(`Unspent: ${Math.max(0, earnedCore - curCoreSpent)} · Max 75`, `Boşta: ${Math.max(0, earnedCore - curCoreSpent)} · Maks 75`))}</span>
+                  <span>${esc(t(`Planned ${planCoreSpent}/${planCoreBudget} · Max 75`, `Planlanan ${planCoreSpent}/${planCoreBudget} · Sınır 75`))}</span>
                 </button>
                 <button type="button" class="atlas-kpi" data-jump-view="explorer">
                   <small>${esc(t('Highest Waystone', 'En Yüksek Waystone'))}</small>
@@ -349,24 +552,63 @@
           </div>
 
           <div class="atlas-col">
-            <section class="atlas-card">
+            <section class="atlas-card atlas-goal-featured">
               <div class="atlas-card-head">
-                <h3>${esc(t('Next Recommended Steps', 'Sıradaki Önerilen Adımlar'))}</h3>
+                <h3>${esc(t('Next Atlas Goal', 'Sıradaki Atlas Hedefi'))}</h3>
                 <button type="button" class="secondary compact-btn" id="atlas-toggle-all-prog">
                   ${showAllProgression ? esc(t('Hide Checklist', 'Listeyi Gizle')) : esc(t(`All Milestones (${dataset.progression.length})`, `Tüm Aşamalar (${dataset.progression.length})`))}
                 </button>
               </div>
-              <div class="atlas-obj-list">
-                ${topObjectives.map(obj => `
-                  <div class="atlas-obj-item priority-${esc(obj.priority)}">
-                    <div>
-                      <strong>${esc(t(obj.title, obj.titleTr))}</strong>
-                      <p>${esc(t(obj.reason, obj.reasonTr))}</p>
-                    </div>
-                    <button type="button" class="secondary compact-btn" data-jump-view="${esc(obj.targetView)}">${esc(t('Open →', 'Aç →'))}</button>
+              ${featuredGoal ? `
+                <div class="atlas-goal-card">
+                  <div class="atlas-card-head">
+                    <strong>${esc(t(featuredGoal.title, featuredGoal.titleTr))}</strong>
+                    <span class="atlas-tag ${featuredGoal.priority === 'high' ? 'ok' : ''}">${esc(featuredGoal.priority === 'high' ? t('Priority', 'Öncelikli') : t('Next Step', 'Sıradaki'))}</span>
                   </div>
-                `).join('')}
+                  <div class="atlas-goal-block">
+                    <small>${esc(t('Unlock / Reward', 'Açılacak Ödül / Kilit'))}</small>
+                    <p>${esc(t(featuredGoal.reward || featuredGoal.reason, featuredGoal.rewardTr || featuredGoal.reasonTr))}</p>
+                  </div>
+                  ${Array.isArray(featuredGoal.prerequisites) && featuredGoal.prerequisites.length ? `
+                    <div class="atlas-goal-block">
+                      <small>${esc(t('Prerequisites', 'Önkoşul'))}</small>
+                      <div class="atlas-prereq-chips">
+                        ${featuredGoal.prerequisites.map(pr => `<span class="${pr.met ? 'is-met' : 'is-missing'}">${pr.met ? '✓' : '○'} ${esc(t(pr.en, pr.tr))}</span>`).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                  ${featuredGoal.warning ? `<div class="atlas-warn-line">⚠ ${esc(t(featuredGoal.warning, featuredGoal.warningTr))}</div>` : ''}
+                  <div class="atlas-btn-row">
+                    <button type="button" class="primary compact-btn" data-jump-goal-tree="${esc(goalTreeDef.id)}" data-jump-goal-node="${esc(featuredGoal.targetNodeId || goalTreeDef.startNodeId)}">
+                      ${esc(t(`Go to ${goalTreeDef.name} →`, `${String(goalTreeDef.nameTr || '').replace(/\s*Ağacı$/i, '')} Ağacına Geç →`))}
+                    </button>
+                  </div>
+                </div>
+              ` : `<div class="atlas-ok-line">✓ ${esc(t('All recorded progression milestones are completed.', 'Kayıtlı tüm ilerleme aşamaları tamamlandı.'))}</div>`}
+
+              ${nextList.length ? `
+                <h4 class="atlas-subhead">${esc(t('Following Milestones', 'Sonraki Aşamalar'))}</h4>
+                <div class="atlas-obj-list">
+                  ${nextList.map(obj => `
+                    <div class="atlas-obj-item priority-${esc(obj.priority)}">
+                      <div>
+                        <strong>${esc(t(obj.title, obj.titleTr))}</strong>
+                        <p>${esc(t(obj.reason, obj.reasonTr))}</p>
+                      </div>
+                      <button type="button" class="secondary compact-btn" data-jump-goal-tree="${esc(obj.targetTreeId || 'core')}" data-jump-goal-node="${esc(obj.targetNodeId || '')}">${esc(t('Tree →', 'Ağaca Geç →'))}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </section>
+
+            <section class="atlas-card">
+              <div class="atlas-card-head">
+                <h3>${esc(t('Active Strategy Snapshot', 'Aktif Strateji Özeti'))}</h3>
+                <button type="button" class="secondary compact-btn" data-jump-view="strategy">${esc(t('Edit Strategy', 'Düzenle'))}</button>
               </div>
+              <div class="atlas-kv-row"><span>${esc(t('Focus & Biome', 'Odak & Biyom'))}</span><strong>${esc(activeStrat?.name || '—')} · ${esc(t(dataset.biomes.find(b => b.id === activeStrat?.biomeId)?.name || activeStrat?.biomeId || '', dataset.biomes.find(b => b.id === activeStrat?.biomeId)?.nameTr || ''))}</strong></div>
+              <div class="atlas-kv-row"><span>${esc(t('Area Rarity / Qty', 'Alan Nadirlik / Miktar'))}</span><strong>${esc(effSummary.byScope.area.slice(0, 3).map(e => `${e.label} +${e.total}${e.unit === 'pct' ? '%' : ''}`).join(' · ') || t('Allocate nodes or add tablets', 'Düğüm açın veya tablet ekleyin'))}</strong></div>
             </section>
           </div>
         </div>
@@ -402,16 +644,21 @@
     function renderTreeView() {
       const treeDef = getTreeDef(state.activeTreeId);
       const indexed = TreeEngine.indexTree(treeDef);
-      const plan = getEditingPlan();
-      const slice = plan?.trees?.[treeDef.id] || { allocated: [treeDef.startNodeId], choices: {}, order: [] };
-      const diff = TreeEngine.diffAtlasPlans(treeDef, state.currentAtlas, getActivePlanned());
-      const activePoolCap = Math.min(treeDef.maxPoints, plan.poolsEarned?.[treeDef.id] ?? treeDef.maxPoints);
-      const spent = TreeEngine.getAllocatedPointCount(treeDef, new Set(slice.allocated || []));
-      const selNode = indexed.nodesById.get(selectedNodeId) || indexed.nodesById.get(treeDef.startNodeId);
-      const pathCheck = selNode
-        ? TreeEngine.findShortestPath(indexed, slice.allocated, selNode.id, state.progression)
+      const editingPlan = getEditingPlan();
+      const plannedPlan = getActivePlanned();
+      const slice = editingPlan?.trees?.[treeDef.id] || { allocated: [treeDef.startNodeId], choices: {}, order: [] };
+      const diff = TreeEngine.diffAtlasPlans(treeDef, state.currentAtlas, plannedPlan);
+
+      const curSpent = TreeEngine.getAllocatedPointCount(treeDef, new Set(state.currentAtlas?.trees?.[treeDef.id]?.allocated || [treeDef.startNodeId]));
+      const curEarned = state.currentAtlas?.poolsEarned?.[treeDef.id] ?? 0;
+      const planSpent = TreeEngine.getAllocatedPointCount(treeDef, new Set(plannedPlan?.trees?.[treeDef.id]?.allocated || [treeDef.startNodeId]));
+      const planBudget = Math.min(treeDef.maxPoints, plannedPlan?.poolsEarned?.[treeDef.id] ?? treeDef.maxPoints);
+
+      const selNode = selectedNodeId ? (indexed.nodesById.get(selectedNodeId) || null) : null;
+      const routePreview = selNode
+        ? TreeEngine.previewRouteToNode(indexed, plannedPlan, selNode.id, state.progression, { budget: planBudget })
         : null;
-      const isAllocated = (slice.allocated || []).includes(selNode?.id);
+      const isAllocatedInEditing = selNode ? (slice.allocated || []).includes(selNode.id) : false;
 
       const searchFiltered = treeSearchQuery.trim()
         ? treeDef.nodes.filter(n =>
@@ -425,7 +672,7 @@
             <div class="atlas-tree-tabs">
               <button type="button" class="atlas-tree-pill ${treeUnifiedMode ? 'active' : ''}" id="atlas-tree-all-btn">${esc(t('All Atlas (281)', 'Tüm Atlas (281)'))}</button>
               ${dataset.trees.map(tr => {
-                const sCount = TreeEngine.getAllocatedPointCount(tr, new Set(plan?.trees?.[tr.id]?.allocated || []));
+                const sCount = TreeEngine.getAllocatedPointCount(tr, new Set(editingPlan?.trees?.[tr.id]?.allocated || []));
                 return `<button type="button" class="atlas-tree-pill ${!treeUnifiedMode && tr.id === treeDef.id ? 'active' : ''}" data-select-tree="${tr.id}">${esc(t(tr.name, tr.nameTr))} <small>${sCount}/${tr.maxPoints}</small></button>`;
               }).join('')}
             </div>
@@ -434,18 +681,18 @@
                 <button type="button" class="atlas-seg-btn ${state.editingTarget === 'current' ? 'active' : ''}" data-edit-target="current">${esc(t('Current Atlas', 'Mevcut Atlas'))}</button>
                 <button type="button" class="atlas-seg-btn ${state.editingTarget === 'planned' ? 'active' : ''}" data-edit-target="planned">${esc(t('Planned Atlas', 'Planlanan Atlas'))}</button>
               </div>
-              <label class="atlas-inline-label">${esc(t('Cap', 'Limit'))}
-                <input type="number" id="atlas-tree-pool-cap" min="0" max="${treeDef.maxPoints}" value="${plan.poolsEarned?.[treeDef.id] ?? treeDef.maxPoints}">
+              <label class="atlas-inline-label">${esc(state.editingTarget === 'current' ? t('Earned', 'Kazanılan') : t('Budget', 'Bütçe'))}
+                <input type="number" id="atlas-tree-pool-cap" min="0" max="${treeDef.maxPoints}" value="${editingPlan.poolsEarned?.[treeDef.id] ?? treeDef.maxPoints}">
               </label>
               <label class="atlas-inline-label">${esc(t('Stage', 'Aşama'))}
                 <select id="atlas-milestone-select">
                   ${TreeEngine.MILESTONE_THRESHOLDS.map(m => `<option value="${m}" ${String(state.activeMilestone) === String(m) ? 'selected' : ''}>${m === 'complete' ? t('Complete', 'Tamamı') : `${m} ${t('Pts', 'Puan')}`}</option>`).join('')}
                 </select>
               </label>
-              <button type="button" class="secondary compact-btn" id="atlas-tree-undo" ${undoHistory.canUndo() ? '' : 'disabled'} title="Undo">↶</button>
-              <button type="button" class="secondary compact-btn" id="atlas-tree-redo" ${undoHistory.canRedo() ? '' : 'disabled'} title="Redo">↷</button>
-              <button type="button" class="secondary compact-btn" id="atlas-tree-export">${esc(t('Export', 'Dışa Aktar'))}</button>
-              <button type="button" class="secondary compact-btn" id="atlas-tree-import-btn">${esc(t('Import', 'İçe Aktar'))}</button>
+              <button type="button" class="secondary compact-btn" id="atlas-tree-undo" ${undoHistory.canUndo() ? '' : 'disabled'} title="${esc(t('Undo', 'Geri Al'))}">↶</button>
+              <button type="button" class="secondary compact-btn" id="atlas-tree-redo" ${undoHistory.canRedo() ? '' : 'disabled'} title="${esc(t('Redo', 'Yinele'))}">↷</button>
+              <button type="button" class="secondary compact-btn" id="atlas-tree-export">${esc(t('Export Atlas', 'Planı Dışa Aktar'))}</button>
+              <button type="button" class="secondary compact-btn" id="atlas-tree-import-btn">${esc(t('Import Atlas Plan', 'Atlas Planı İçe Aktar'))}</button>
               <button type="button" class="secondary compact-btn" id="atlas-tree-new-plan">${esc(t('+ Plan', '+ Plan'))}</button>
             </div>
           </div>
@@ -461,18 +708,26 @@
               </div>
               <canvas id="atlas-tree-canvas"></canvas>
               <div class="atlas-canvas-legend">
-                <span>★ ${esc(t('Origin', 'Başlangıç'))}</span>
-                <span>✺ ${esc(t('Keystone (Star)', 'Keystone (Yıldız)'))}</span>
-                <span>◎ ${esc(t('Notable (Ring)', 'Notable (Çift Halka)'))}</span>
-                <span>🔒 ${esc(t('Quest/Boss Locked', 'Görev/Boss Kilitli'))}</span>
+                <span class="atlas-leg-item"><i class="atlas-leg-line is-alloc" aria-hidden="true"></i>${esc(t('Allocated', 'Alınmış'))}</span>
+                <span class="atlas-leg-item"><i class="atlas-leg-line is-plan" aria-hidden="true"></i>${esc(t('Planned', 'Planlanan'))}</span>
+                <span class="atlas-leg-item"><i class="atlas-leg-line is-prev" aria-hidden="true"></i>${esc(t('Route Preview', 'Rota Önizleme'))}</span>
+                <span>✺ ${esc(t('Keystone', 'Keystone'))}</span>
+                <span>◎ ${esc(t('Notable', 'Notable'))}</span>
+                <span>🔒 ${esc(t('Locked', 'Kilitli'))}</span>
               </div>
             </div>
 
             <aside class="atlas-inspector">
+              <div class="atlas-budget-strip">
+                <div class="atlas-budget-cell"><small>${esc(t('Spent / Earned', 'Harcanan / Kazanılan'))}</small><strong>${curSpent} / ${curEarned}</strong></div>
+                <div class="atlas-budget-cell"><small>${esc(t('Planned / Budget', 'Planlanan / Bütçe'))}</small><strong>${planSpent} / ${planBudget}</strong></div>
+                <div class="atlas-budget-cell"><small>${esc(t('Tree Cap', 'Üst Sınır'))}</small><strong>${treeDef.maxPoints}</strong></div>
+              </div>
+
               ${selNode ? `
                 <div class="atlas-inspector-head">
                   <span class="atlas-tag">${esc(selNode.type.toUpperCase())}</span>
-                  <span class="atlas-tag ok">${esc(`${spent}/${activePoolCap} ${t('pts', 'puan')}`)}</span>
+                  <button type="button" class="secondary compact-btn" id="atlas-clear-node-sel">${esc(t('Diff View', 'Fark Görünümü'))}</button>
                 </div>
                 <h3>${esc(t(selNode.name, selNode.nameTr || selNode.name))}</h3>
                 ${selNode.minAreaLevel ? `<div class="atlas-kv-row"><span>${esc(t('Min Area Level', 'Min Alan Seviyesi'))}</span><strong>Lv ${selNode.minAreaLevel}+</strong></div>` : ''}
@@ -488,27 +743,71 @@
                     }).join('')}
                   </div>
                 ` : ''}
-                ${Array.isArray(selNode.choices) && selNode.choices.length && isAllocated ? `
+                ${Array.isArray(selNode.choices) && selNode.choices.length && isAllocatedInEditing ? `
                   <div class="atlas-choice-box">
                     <strong>${esc(t('Gateway Specialization', 'Geçit Uzmanlığı'))}</strong>
                     ${selNode.choices.map(c => `<button type="button" class="secondary compact-btn ${slice.choices?.[selNode.id] === c ? 'active' : ''}" data-set-node-choice="${esc(c)}" data-node-id="${esc(selNode.id)}">${esc(c)}</button>`).join('')}
                   </div>
                 ` : ''}
-                <div class="atlas-inspector-actions">
-                  ${isAllocated && selNode.id !== treeDef.startNodeId
-                    ? `<button type="button" class="secondary" id="atlas-node-deallocate">${esc(t('Remove Node', 'Düğümü Kaldır'))}</button>`
-                    : (!isAllocated
-                        ? (pathCheck?.reachable
-                            ? `<button type="button" class="primary" id="atlas-node-allocate">${esc(t(`Allocate (+${pathCheck.neededCost} pts)`, `Tahsis Et (+${pathCheck.neededCost} puan)`))}</button>`
-                            : `<div class="atlas-warn-line">⚠ ${esc(t(pathCheck?.blocker?.en || 'Blocked', pathCheck?.blocker?.tr || 'Engelli'))}</div>`)
-                        : '')}
-                  <button type="button" class="secondary compact-btn" id="atlas-sync-cur-to-plan">${esc(t('Sync Current → Plan', 'Mevcut → Plan Kopyala'))}</button>
+
+                <div class="atlas-route-box">
+                  <strong>${esc(t('Planned Atlas Route', 'Planlanan Atlas Rotası'))}</strong>
+                  ${routePreview?.alreadyAllocated ? `
+                    <div class="is-met">✓ ${esc(t('Already allocated in Planned Atlas.', 'Planlanan Atlas içinde zaten açık.'))}</div>
+                    ${selNode.id !== treeDef.startNodeId ? `<button type="button" class="secondary compact-btn" id="atlas-route-remove-plan">${esc(t('Remove from Plan', 'Plandan Kaldır'))}</button>` : ''}
+                  ` : routePreview?.canApply ? `
+                    <div class="atlas-route-cost">${esc(t(`Required connection points: +${routePreview.neededCost} pts (remaining ${routePreview.remainingAfter})`, `Gereken ek bağlantı puanı: +${routePreview.neededCost} puan (kalan ${routePreview.remainingAfter})`))}</div>
+                    <div class="atlas-route-steps">${routePreview.pathNodes.map(pn => `<span>${esc(t(pn.name, pn.nameTr || pn.name))}</span>`).join(' → ')}</div>
+                    <button type="button" class="primary" id="atlas-route-apply-plan">${esc(t(`Add Route to Plan (+${routePreview.neededCost} pts)`, `Rotayı Plana Ekle (+${routePreview.neededCost} puan)`))}</button>
+                  ` : `
+                    <div class="atlas-warn-line">🔒 ${esc(t(routePreview?.blocker?.en || 'Blocked', routePreview?.blocker?.tr || 'Engelli'))}</div>
+                    <button type="button" class="primary" id="atlas-route-apply-plan" disabled title="${esc(t(routePreview?.blocker?.en || 'Blocked', routePreview?.blocker?.tr || 'Engelli'))}">${esc(t('Add Route to Plan', 'Rotayı Plana Ekle'))}</button>
+                  `}
                 </div>
-              ` : ''}
+
+                ${state.editingTarget === 'current' ? `
+                  <div class="atlas-inspector-actions">
+                    ${isAllocatedInEditing && selNode.id !== treeDef.startNodeId
+                      ? `<button type="button" class="secondary compact-btn" id="atlas-node-deallocate">${esc(t('Remove from Current Atlas', 'Mevcut Atlastan Kaldır'))}</button>`
+                      : (!isAllocatedInEditing
+                          ? `<button type="button" class="secondary compact-btn" id="atlas-node-allocate">${esc(t('Mark Owned in Current Atlas', 'Mevcut Atlasa İşle'))}</button>`
+                          : '')}
+                  </div>
+                ` : ''}
+              ` : `
+                <div class="atlas-diff-panel">
+                  <div class="atlas-inspector-head">
+                    <strong>${esc(t('Current vs Planned Diff', 'Mevcut vs Planlanan Farkı'))}</strong>
+                    <span class="atlas-tag">${esc(t(`Net Δ ${diff.pointDelta >= 0 ? '+' : ''}${diff.pointDelta} pts`, `Net ${diff.pointDelta >= 0 ? '+' : ''}${diff.pointDelta} puan`))}</span>
+                  </div>
+                  <p class="atlas-muted">${esc(t('Click any node on the tree to preview a valid route or inspect effects.', 'Geçerli rotayı önizlemek veya etkilerini görmek için ağaçtan bir düğüm seçin.'))}</p>
+                  <div class="atlas-diff-lists">
+                    <div>
+                      <small class="is-met">${esc(t(`+ To Add (${diff.toAdd.length})`, `+ Eklenecek (${diff.toAdd.length})`))}</small>
+                      <div class="atlas-diff-chips">
+                        ${diff.toAdd.slice(0, 14).map(id => {
+                          const dn = indexed.nodesById.get(id);
+                          return `<button type="button" class="secondary compact-btn" data-focus-node="${esc(id)}">${esc(dn ? t(dn.name, dn.nameTr || dn.name) : id)}</button>`;
+                        }).join('') || `<small class="atlas-muted">${esc(t('No planned additions.', 'Planlanan ekleme yok.'))}</small>`}
+                      </div>
+                    </div>
+                    ${diff.toRemove.length ? `
+                      <div>
+                        <small class="is-missing">${esc(t(`- To Remove (${diff.toRemove.length})`, `- İade Edilecek (${diff.toRemove.length})`))}</small>
+                        <div class="atlas-diff-chips">
+                          ${diff.toRemove.slice(0, 10).map(id => {
+                            const dn = indexed.nodesById.get(id);
+                            return `<button type="button" class="secondary compact-btn" data-focus-node="${esc(id)}">${esc(dn ? t(dn.name, dn.nameTr || dn.name) : id)}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `}
 
               <div class="atlas-diff-summary">
-                <strong>${esc(t('Current vs Planned Diff', 'Mevcut vs Planlanan Farkı'))}</strong>
-                <div>${esc(t(`+${diff.toAdd.length} to add · -${diff.toRemove.length} respec · Net Δ ${diff.pointDelta >= 0 ? '+' : ''}${diff.pointDelta} pts`, `+${diff.toAdd.length} eklenecek · -${diff.toRemove.length} iade · Net ${diff.pointDelta >= 0 ? '+' : ''}${diff.pointDelta} puan`))}</div>
+                <button type="button" class="secondary compact-btn" id="atlas-sync-cur-to-plan">${esc(t('Sync Current → Plan', 'Mevcut → Plan Kopyala'))}</button>
               </div>
             </aside>
           </div>
@@ -894,7 +1193,7 @@
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
-      ctx.fillStyle = '#0b0c10';
+      ctx.fillStyle = '#0B0D0F';
       ctx.fillRect(0, 0, w, h);
 
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -912,7 +1211,7 @@
       const byIndex = new Map(live.castles.map(c => [c.index, c]));
       const chokeSet = new Set(live.chokeIndices || []);
 
-      ctx.strokeStyle = 'rgba(212, 168, 87, 0.22)';
+      ctx.strokeStyle = 'rgba(65, 74, 82, 0.72)';
       ctx.lineWidth = 1;
       for (const [a, b] of (live.edges || [])) {
         const ca = byIndex.get(a);
@@ -924,7 +1223,7 @@
         ctx.stroke();
       }
 
-      const factionColors = { Ezomyte: '#5b93d6', Maraketh: '#e0a952', Karui: '#d15a5a' };
+      const factionColors = { Ezomyte: '#A6C0D0', Maraketh: '#D4B66D', Karui: '#E0A7A2' };
       canvas._castleScreenCoords = [];
       for (const c of live.castles) {
         if (castleFilterFaction !== 'all' && c.faction !== castleFilterFaction) continue;
@@ -935,11 +1234,11 @@
         const r = isSel ? 9 : (chokeSet.has(c.index) ? 7 : 5);
         ctx.beginPath();
         ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = factionColors[c.faction] || '#8f98ad';
+        ctx.fillStyle = factionColors[c.faction] || '#A2ADB6';
         ctx.fill();
         if (isSel || chokeSet.has(c.index)) {
           ctx.lineWidth = isSel ? 2.5 : 1.6;
-          ctx.strokeStyle = isSel ? '#6ec29e' : '#ffffff';
+          ctx.strokeStyle = isSel ? '#A6C69E' : '#EDF0F2';
           ctx.stroke();
         }
       }
@@ -949,35 +1248,50 @@
       const canvas = container?.querySelector('#atlas-tree-canvas');
       if (!canvas) return;
       const editingPlan = getEditingPlan();
+      const plannedPlan = getActivePlanned();
       const allocatedByTree = new Map();
+      const plannedByTree = new Map();
       const blockedByTree = new Map();
       const diffByTree = new Map();
 
       for (const tr of dataset.trees) {
-        const sl = editingPlan?.trees?.[tr.id] || { allocated: [tr.startNodeId], order: [] };
-        const shown = state.activeMilestone === 'complete'
-          ? new Set(sl.allocated || [tr.startNodeId])
-          : TreeEngine.getMilestoneSnapshot(tr, sl, state.activeMilestone);
-        allocatedByTree.set(tr.id, shown);
+        // Allocated nodes ALWAYS reflect true in-game Current Atlas (solid green)
+        const curSl = state.currentAtlas?.trees?.[tr.id] || { allocated: [tr.startNodeId], order: [] };
+        const curShown = new Set(curSl.allocated || [tr.startNodeId]);
+        curShown.add(tr.startNodeId);
+        allocatedByTree.set(tr.id, curShown);
 
+        // Planned nodes reflect Planned Atlas separately (dashed sapphire when not yet allocated)
+        const planSl = plannedPlan?.trees?.[tr.id] || { allocated: [tr.startNodeId], order: [] };
+        const planShown = (state.editingTarget === 'planned' && state.activeMilestone !== 'complete')
+          ? TreeEngine.getMilestoneSnapshot(tr, planSl, state.activeMilestone)
+          : new Set(planSl.allocated || [tr.startNodeId]);
+        planShown.add(tr.startNodeId);
+        plannedByTree.set(tr.id, planShown);
+
+        const editSl = editingPlan?.trees?.[tr.id] || { allocated: [tr.startNodeId], order: [] };
+        const editShown = state.activeMilestone === 'complete'
+          ? new Set(editSl.allocated || [tr.startNodeId])
+          : TreeEngine.getMilestoneSnapshot(tr, editSl, state.activeMilestone);
         const idxT = TreeEngine.indexTree(tr);
         const bMap = new Map();
         for (const n of tr.nodes) {
-          if (shown.has(n.id)) continue;
-          const res = TreeEngine.checkNodePrerequisites(n, state.progression, shown, idxT);
+          if (editShown.has(n.id)) continue;
+          const res = TreeEngine.checkNodePrerequisites(n, state.progression, editShown, idxT);
           if (!res.ok) bMap.set(n.id, res.reasons[0]);
         }
         blockedByTree.set(tr.id, bMap);
-        const d = TreeEngine.diffAtlasPlans(tr, state.currentAtlas, getActivePlanned());
+        const d = TreeEngine.diffAtlasPlans(tr, state.currentAtlas, plannedPlan);
         diffByTree.set(tr.id, { toAdd: new Set(d.toAdd), toRemove: new Set(d.toRemove) });
       }
 
       const activeTreeDef = getTreeDef(state.activeTreeId);
-      const activeAlloc = allocatedByTree.get(activeTreeDef.id) || new Set([activeTreeDef.startNodeId]);
-      const indexedActive = TreeEngine.indexTree(activeTreeDef);
-      const preview = selectedNodeId && !activeAlloc.has(selectedNodeId) && indexedActive.nodesById.has(selectedNodeId)
-        ? TreeEngine.findShortestPath(indexedActive, activeAlloc, selectedNodeId, state.progression).path
-        : [];
+      const plannedAlloc = new Set(plannedPlan?.trees?.[activeTreeDef.id]?.allocated || [activeTreeDef.startNodeId]);
+      const planBudget = Math.min(activeTreeDef.maxPoints, plannedPlan?.poolsEarned?.[activeTreeDef.id] ?? activeTreeDef.maxPoints);
+      const routePreview = selectedNodeId
+        ? TreeEngine.previewRouteToNode(activeTreeDef, plannedPlan, selectedNodeId, state.progression, { budget: planBudget })
+        : null;
+      const preview = routePreview?.canApply ? routePreview.pathIds : [];
       const searchSrc = treeUnifiedMode ? dataset.trees.flatMap(tr => tr.nodes) : activeTreeDef.nodes;
       const matches = treeSearchQuery.trim()
         ? searchSrc.filter(n => (n.name + ' ' + (n.nameTr || '') + ' ' + (n.stats || []).join(' ')).toLowerCase().includes(treeSearchQuery.trim().toLowerCase())).map(n => n.id)
@@ -993,23 +1307,14 @@
           if (clickedTreeId && clickedTreeId !== state.activeTreeId) {
             state.activeTreeId = clickedTreeId;
           }
-          const tDef = getTreeDef(state.activeTreeId);
           selectedNodeId = node.id;
-          const allocSet = new Set(getEditingPlan()?.trees?.[tDef.id]?.allocated || []);
-          if (!allocSet.has(node.id)) {
-            const applied = TreeEngine.allocateNodeWithPath(tDef, getEditingPlan(), node.id, state.progression, { respectEarnedCap: state.editingTarget === 'current' });
-            if (applied.ok && applied.changed) {
-              undoHistory.push(applied.plan);
-              saveAll(applied.plan);
-            } else if (!applied.ok) {
-              migrationBanner = t(applied.en, applied.tr);
-            }
-          }
+          saveAll();
           render();
+          treeCanvasController?.focusNode?.(node.id);
         },
         onClearSelection: () => {
           hideTreeTooltip();
-          selectedNodeId = getTreeDef(state.activeTreeId).startNodeId;
+          selectedNodeId = null;
           render();
         }
       });
@@ -1020,6 +1325,7 @@
         activeTreeId: state.activeTreeId,
         unifiedView: treeUnifiedMode,
         allocatedByTree,
+        plannedByTree,
         blockedByTree,
         diffByTree,
         selectedId: selectedNodeId,
@@ -1057,6 +1363,49 @@
         });
       });
 
+      container.querySelectorAll('[data-jump-goal-tree]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          treeUnifiedMode = false;
+          state.activeTreeId = btn.dataset.jumpGoalTree || 'core';
+          const targetNid = btn.dataset.jumpGoalNode;
+          selectedNodeId = targetNid || null;
+          state.activeView = 'tree';
+          saveAll();
+          render();
+          if (targetNid) treeCanvasController?.focusNode?.(targetNid);
+        });
+      });
+
+      container.querySelector('#atlas-build-profile-select')?.addEventListener('change', e => {
+        deps.selectBuildProfile?.(e.target.value);
+        render();
+      });
+
+      container.querySelectorAll('[data-build-basis]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.buildBasis = btn.dataset.buildBasis === 'target_build' ? 'target_build' : 'current_gear';
+          saveAll();
+          render();
+        });
+      });
+
+      container.querySelector('#atlas-import-build-btn')?.addEventListener('click', () => {
+        deps.openBuildImport?.();
+      });
+
+      container.querySelector('#atlas-manage-current-gear')?.addEventListener('click', () => {
+        deps.openUpgradeCurrentGear?.();
+      });
+
+      container.querySelector('#atlas-premap-open-ws')?.addEventListener('click', () => {
+        const latestWs = typeof deps.getLatestWaystoneAnalysis === 'function' ? deps.getLatestWaystoneAnalysis() : null;
+        if (typeof deps.openWaystoneInAnalyzer === 'function') {
+          deps.openWaystoneInAnalyzer(latestWs?.rawText || '');
+        } else {
+          deps.navigateToPage?.('map');
+        }
+      });
+
       container.querySelector('#atlas-dismiss-migration')?.addEventListener('click', () => { migrationBanner = ''; render(); });
       container.querySelector('#atlas-league-input')?.addEventListener('change', e => {
         state.league = String(e.target.value || '').trim() || 'Conquerors of Wraeclast';
@@ -1069,7 +1418,11 @@
         saveAll();
         render();
       });
-      container.querySelector('#atlas-open-waystone-btn')?.addEventListener('click', () => deps.navigateToPage?.('map'));
+      container.querySelector('#atlas-open-waystone-btn')?.addEventListener('click', () => {
+        const latestWs = typeof deps.getLatestWaystoneAnalysis === 'function' ? deps.getLatestWaystoneAnalysis() : null;
+        if (typeof deps.openWaystoneInAnalyzer === 'function') deps.openWaystoneInAnalyzer(latestWs?.rawText || '');
+        else deps.navigateToPage?.('map');
+      });
       container.querySelector('#atlas-edit-progress-btn')?.addEventListener('click', () => {
         state.progression.setupCompleted = false;
         state.activeView = 'overview';
@@ -1102,7 +1455,7 @@
         btn.addEventListener('click', () => {
           treeUnifiedMode = false;
           state.activeTreeId = btn.dataset.selectTree;
-          selectedNodeId = getTreeDef(state.activeTreeId).startNodeId;
+          selectedNodeId = null;
           saveAll();
           render();
         });
@@ -1113,6 +1466,17 @@
           undoHistory.reset(getEditingPlan());
           saveAll();
           render();
+        });
+      });
+      container.querySelector('#atlas-clear-node-sel')?.addEventListener('click', () => {
+        selectedNodeId = null;
+        render();
+      });
+      container.querySelectorAll('[data-focus-node]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedNodeId = btn.dataset.focusNode;
+          render();
+          treeCanvasController?.focusNode?.(selectedNodeId);
         });
       });
       container.querySelector('#atlas-tree-pool-cap')?.addEventListener('change', e => {
@@ -1130,7 +1494,31 @@
       container.querySelector('#atlas-tree-undo')?.addEventListener('click', () => { saveAll(undoHistory.undo()); render(); });
       container.querySelector('#atlas-tree-redo')?.addEventListener('click', () => { saveAll(undoHistory.redo()); render(); });
 
+      container.querySelector('#atlas-route-apply-plan')?.addEventListener('click', () => {
+        if (!selectedNodeId) return;
+        const treeDef = getTreeDef(state.activeTreeId);
+        const activePlanned = getActivePlanned();
+        const res = TreeEngine.allocateNodeWithPath(treeDef, activePlanned, selectedNodeId, state.progression, { respectEarnedCap: true });
+        if (res.ok && res.changed) {
+          updatePlannedPlan(res.plan, { recordUndo: true });
+        } else if (!res.ok) {
+          migrationBanner = t(res.en, res.tr);
+        }
+        render();
+      });
+      container.querySelector('#atlas-route-remove-plan')?.addEventListener('click', () => {
+        if (!selectedNodeId) return;
+        const treeDef = getTreeDef(state.activeTreeId);
+        const activePlanned = getActivePlanned();
+        const res = TreeEngine.deallocateNode(treeDef, activePlanned, selectedNodeId, { allowCascade: true });
+        if (res.ok && res.changed) {
+          updatePlannedPlan(res.plan, { recordUndo: true });
+        }
+        render();
+      });
+
       container.querySelector('#atlas-node-allocate')?.addEventListener('click', () => {
+        if (!selectedNodeId) return;
         const treeDef = getTreeDef(state.activeTreeId);
         const res = TreeEngine.allocateNodeWithPath(treeDef, getEditingPlan(), selectedNodeId, state.progression, { respectEarnedCap: state.editingTarget === 'current' });
         if (res.ok && res.changed) { undoHistory.push(res.plan); saveAll(res.plan); }
@@ -1138,6 +1526,7 @@
         render();
       });
       container.querySelector('#atlas-node-deallocate')?.addEventListener('click', () => {
+        if (!selectedNodeId) return;
         const treeDef = getTreeDef(state.activeTreeId);
         const res = TreeEngine.deallocateNode(treeDef, getEditingPlan(), selectedNodeId, { allowCascade: true });
         if (res.ok && res.changed) { undoHistory.push(res.plan); saveAll(res.plan); }
@@ -1411,7 +1800,9 @@
       if (!container) return;
       if (!initialized) {
         initialized = true;
-        refreshEconomyCache().then(() => { if (initialized && state.activeView === 'strategy') render(); });
+        refreshEconomyCache().then(() => {
+          if (initialized && (state.activeView === 'strategy' || state.activeView === 'overview')) render();
+        });
       }
       render();
     }
@@ -1423,7 +1814,14 @@
       if (initialized) render();
     }
 
-    return { init, render, setView, getStateSnapshot, onLanguageChanged() { if (initialized) render(); } };
+    return {
+      init,
+      render,
+      setView,
+      getStateSnapshot,
+      onBuildDataChanged() { if (initialized) render(); },
+      onLanguageChanged() { if (initialized) render(); }
+    };
   }
 
   return { createAtlasWorkspace };

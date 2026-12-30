@@ -172,9 +172,13 @@
     }
 
     if (parsed.corrupted) {
-      economy.craftStatus = 'Corrupted — Modifiers and rarity are permanently locked.';
+      economy.craftStatus = (parsed.explicitModCount || 0) >= 8
+        ? `Corrupted ${parsed.explicitModCount}-Mod Endgame Waystone — Locked & Juiced.`
+        : 'Corrupted — Modifiers and rarity are permanently locked.';
       economy.blockedActions.push('Cannot apply Orb of Transmutation, Orb of Augmentation, Regal Orb, Exalted Orb, Chaos Orb, Vaal Orb, or Desecration.');
-      if (difficulty.riskLevel === 'Deadly' || (scores.waystoneScore !== null && scores.waystoneScore < 42)) {
+      if ((parsed.explicitModCount || 0) >= 8 && scores.lootScore >= 60) {
+        economy.safeCraftActions.push('8–10 Mod corrupted map with strong rarity/density — keep for high-juice Tablet farming or list on Trade (do not vendor).');
+      } else if (difficulty.riskLevel === 'Deadly' || (scores.waystoneScore !== null && scores.waystoneScore < 42)) {
         economy.safeCraftActions.push('Not worth risking Portal/Revive loss unless needed for Atlas completion — store or trade if T15/T16 is valuable.');
       } else {
         economy.safeCraftActions.push('Corrupted Waystone is ready to run as-is if Build Compatibility and Revives are acceptable.');
@@ -240,7 +244,9 @@
     const warnings = [];
     const m = loot.metrics || {};
 
-    if ((m.areaItemRarity || 0) >= 35) pros.push(`Strong Area Item Rarity (+${m.areaItemRarity}%)`);
+    if ((m.areaItemRarity || 0) >= 25) pros.push(`Strong Area Item Rarity (+${m.areaItemRarity}%)`);
+    if ((m.monsterRarity || 0) >= 18) pros.push(`Monster Rarity Bonus (+${m.monsterRarity}%)`);
+    if ((parsed.explicitModCount || 0) >= 8) pros.push(`${parsed.explicitModCount}-Mod Corrupted Endgame Scaling`);
     if ((m.packSize || 0) >= 18) pros.push(`High Monster Pack Size (+${m.packSize}%)`);
     if ((m.waystoneDropChance || 0) >= 120) pros.push(`Excellent Waystone Sustain (+${m.waystoneDropChance}%)`);
     if ((m.rareMonsters || 0) >= 25 || (m.rareExtraModsCount || 0) > 0) pros.push('Elevated Rare Monster density/modifiers');
@@ -260,6 +266,7 @@
     const buildBad = buildCompat.available && buildCompat.compatibilityScore < 50;
     const deadly = difficulty.riskLevel === 'Deadly';
     const highRisk = difficulty.riskLevel === 'High';
+    const isHighModJuice = (parsed.explicitModCount || 0) >= 8 || ((m.areaItemRarity || 0) >= 30 && (parsed.tier || 0) >= 14);
 
     if (buildBad) {
       action = parsed.corrupted ? 'Avoid / Sell to Other Build' : 'Reroll — Build Conflict';
@@ -268,16 +275,18 @@
     } else if (deadly && profile.riskTolerance === 'low') {
       action = parsed.corrupted ? 'Do Not Run (Safe Profile)' : 'Reroll — Too Lethal';
       tone = 'danger';
-      headline = `Deadly risk (${difficulty.difficultyScore}/100 difficulty) exceeds Safe Progression tolerance.`;
-    } else if (deadly && loot.lootScore < 55) {
+      headline = isHighModJuice
+        ? `Valuable juiced map (${loot.lootScore}/100 loot), but Deadly (${difficulty.difficultyScore}/100) exceeds Safe Progression tolerance — save or trade.`
+        : `Deadly risk (${difficulty.difficultyScore}/100 difficulty) exceeds Safe Progression tolerance.`;
+    } else if (deadly && loot.lootScore < 55 && !isHighModJuice) {
       action = parsed.corrupted ? 'High-Risk Skip / Store' : 'Reroll Recommended';
       tone = 'danger';
       headline = `Deadly lethality (${difficulty.difficultyScore}/100) without elite loot return (${loot.lootScore}/100).`;
     } else if (deadly) {
-      action = 'High-Risk High-Reward';
+      action = isHighModJuice ? 'High-Value Juiced (High Risk)' : 'High-Risk High-Reward';
       tone = 'warning';
-      headline = `Strong loot potential (${loot.lootScore}/100) but Deadly threats (${difficulty.difficultyScore}/100). Check Revives & Tablet investment.`;
-    } else if (waystoneScore >= 68 && (loot.lootScore >= 62 || loot.monsterDensityScore >= 65) && !deadly) {
+      headline = `Strong loot potential (${loot.lootScore}/100) with Deadly threats (${difficulty.difficultyScore}/100). Check Revives & Tablet investment.`;
+    } else if (waystoneScore >= 68 && (loot.lootScore >= 60 || loot.monsterDensityScore >= 62 || isHighModJuice) && !deadly) {
       action = 'High-Value Juicing Candidate';
       tone = 'positive';
       headline = `Top-tier rewards for ${profile.name} with controlled risk (${difficulty.riskLevel}).`;
@@ -312,6 +321,75 @@
     };
   }
 
+  function evaluateMarketValueTier(parsed, reward) {
+    if (!parsed || parsed.unidentified) {
+      return { grade: 'N/A', label: 'Unidentified', points: 0, tags: [], stashRegex: '' };
+    }
+    const m = reward?.metrics || {};
+    const tier = parsed.tier || 0;
+    const modCnt = parsed.explicitModCount || 0;
+    const effRarity = Math.round((m.areaItemRarity || 0) + ((m.monsterRarity || 0) * 0.85));
+    const pack = m.packSize || 0;
+    const rares = m.rareMonsters || 0;
+    const del = m.deliriumPercent || 0;
+    const hasOverrun = (reward?.encounters || []).some(e => e.tags?.includes('overrun'));
+
+    let pts = 0;
+    const tags = [];
+    if (tier >= 16) { pts += 24; tags.push('Tier 16'); }
+    else if (tier === 15) { pts += 20; tags.push('Tier 15'); }
+    else if (tier === 14) { pts += 14; tags.push('Tier 14'); }
+    else if (tier >= 11) { pts += 8; tags.push(`Tier ${tier}`); }
+    else if (tier > 0) { pts += 2; }
+
+    if (modCnt >= 9) { pts += 28; tags.push(`${modCnt}-Mod Corrupted`); }
+    else if (modCnt >= 7) { pts += 20; tags.push(`${modCnt}-Mod Corrupted`); }
+    else if (modCnt === 6) { pts += 12; tags.push('6-Mod Rare'); }
+    else if (modCnt >= 4) { pts += 6; }
+
+    if (effRarity >= 50) { pts += 28; tags.push(`+${effRarity}% Rarity Value`); }
+    else if (effRarity >= 30) { pts += 22; tags.push(`+${effRarity}% Rarity`); }
+    else if (effRarity >= 20) { pts += 14; tags.push(`+${effRarity}% Rarity`); }
+    else if (effRarity >= 10) { pts += 6; }
+
+    if (pack >= 20) { pts += 10; tags.push(`+${pack}% Pack Size`); }
+    else if (pack >= 10) { pts += 5; }
+
+    if (rares >= 30 || (m.rareExtraModsCount || 0) >= 1) {
+      pts += 10;
+      tags.push(rares >= 30 ? `+${rares}% Rare Monsters` : 'Extra Rare Mod');
+    }
+    if (hasOverrun) { pts += 16; tags.push('Overrun Abyssal'); }
+    if (del >= 20) { pts += 10; tags.push(`${del}% Delirious`); }
+    else if (del > 0) { pts += 5; }
+
+    const points = Math.max(0, Math.min(100, pts));
+    let grade = 'C';
+    let label = 'Standard / Needs Crafting';
+    if (points >= 82) { grade = 'S+'; label = 'Chase Endgame (Trade / Heavy Juice)'; }
+    else if (points >= 68) { grade = 'S'; label = 'High-Value Endgame Map'; }
+    else if (points >= 52) { grade = 'A'; label = 'Strong Farmable Waystone'; }
+    else if (points >= 35) { grade = 'B'; label = 'Solid / Sustain Run'; }
+
+    // poe2way-style stash filter regex helper for finding similar high-value maps
+    const regexParts = [];
+    if (tier >= 15) regexParts.push('"tier: 1[56]"');
+    else if (tier >= 14) regexParts.push('"tier: 1[456]"');
+    if (effRarity >= 30) regexParts.push('"rity: \\\\+([3-9]\\\\d|\\\\d{3})%"');
+    else if (effRarity >= 20) regexParts.push('"rity: \\\\+([2-9]\\\\d|\\\\d{3})%"');
+    if (pack >= 20) regexParts.push('"pack size: \\\\+([2-9]\\\\d)%"');
+    if (hasOverrun) regexParts.push('"overrun"');
+
+    return {
+      grade,
+      label,
+      points,
+      effectiveRarity: effRarity,
+      tags: tags.slice(0, 5),
+      stashRegex: regexParts.join(' ')
+    };
+  }
+
   function analyzeWaystone(parsed, options = {}) {
     const profileKey = options.profileId && Data.FARMING_PROFILES[options.profileId] ? options.profileId : 'balanced';
     const profileBase = Data.FARMING_PROFILES[profileKey];
@@ -326,6 +404,7 @@
     const buildCompat = BuildCompat.evaluateBuildCompatibility(parsed, difficulty, options.buildContext || { mode: 'generic' });
     const dataConfidence = computeDataConfidence(parsed, buildCompat);
     const setupBreakdown = evaluateAtlasAndTabletsSetup(parsed, options.setup || {});
+    const valueTier = evaluateMarketValueTier(parsed, reward);
 
     let waystoneScore = null;
     if (parsed && !parsed.unidentified && reward.available && difficulty.available) {
@@ -342,8 +421,13 @@
         const hasSlow = (parsed.allEffects || []).some(e => e.tags?.includes('clear_slow'));
         if (hasSlow) raw -= 10;
       }
+      // High-Mod & High-Rarity PoE 2 Endgame Value calibration for farming profiles (non-HC/safe)
+      if (profile.riskTolerance !== 'low') {
+        const juiceBonus = Math.round(Math.max(0, (valueTier.points - 48) * 0.28));
+        raw += Math.min(14, juiceBonus);
+      }
       // Synergy bonus/penalty nudge (capped so subscores remain clear)
-      raw += Math.max(-12, Math.min(12, synergy.netSynergyDelta * 0.35));
+      raw += Math.max(-10, Math.min(14, synergy.netSynergyDelta * 0.35));
 
       // Personal build conflict nudge ONLY if personal build context active
       if (buildCompat.available && buildCompat.compatibilityScore < 60) {
@@ -359,6 +443,7 @@
       analyzedAt: Date.now(),
       profile,
       parsed,
+      valueTier,
       scores: {
         waystoneScore,
         lootScore: reward.lootScore,

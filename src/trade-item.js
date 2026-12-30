@@ -88,7 +88,18 @@ function parseItem(raw) {
     return nums.reduce((acc, m) => acc + (Number(m[1]) + Number(m[2])) / 2, 0);
   };
   const props = {};
-  for (const section of sections) {
+  const usageHints = [];
+  const flavourLines = [];
+  const isSocketHintLine = line => /^Place into an allocated (?:Jewel|Time-Lost) Socket\b|^Right click to remove from the Socket\.?$/i.test(line);
+  const isFlavourSection = (section, idx) => {
+    if (rarity !== 'unique' || !section.length || idx === 0) return false;
+    return section.every(line =>
+      /^["“”'].+["“”']$/.test(line) &&
+      !/[\d+%]|\b(?:grants|allocates|adds|triggers|immune|cannot|increased|reduced|more|less)\b/i.test(line)
+    );
+  };
+  for (let sIdx = 0; sIdx < sections.length; sIdx++) {
+    const section = sections[sIdx];
     const level = section.find(line => /^Item Level: \d+$/i.test(line));
     if (level) item.level = Number(level.split(':')[1]);
     item.corrupted ||= section.includes('Corrupted');
@@ -97,8 +108,24 @@ function parseItem(raw) {
       const m = line.match(/^(Armour|Evasion Rating|Energy Shield|Quality|Sockets|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Attacks per Second|Critical Hit Chance):\s*(.+)$/i);
       if (m) props[m[1].toLowerCase()] = m[2].trim();
     }
-    if (section.length && !section.some(line => METADATA.test(line))) item.modSections.push(section);
+    if (section.length && section.every(isSocketHintLine)) {
+      usageHints.push(...section);
+      continue;
+    }
+    if (isFlavourSection(section, sIdx)) {
+      flavourLines.push(...section);
+      continue;
+    }
+    if (section.length && !section.some(line => METADATA.test(line))) {
+      const cleanedSection = section.filter(line => {
+        if (isSocketHintLine(line)) { usageHints.push(line); return false; }
+        return true;
+      });
+      if (cleanedSection.length) item.modSections.push(cleanedSection);
+    }
   }
+  if (usageHints.length) item.usageHint = usageHints.join('\n');
+  if (flavourLines.length) item.flavourText = flavourLines.join('\n');
   const aps = Number(String(props['attacks per second'] || '').match(/[\d.]+/)?.[0]) || 0;
   const physAvg = parseNumRangeAvg(props['physical damage']);
   const eleAvg = parseNumRangeAvg(props['elemental damage'])
@@ -198,9 +225,9 @@ function findStat(text, kind, index, ctx) {
   const kinds = kind === 'rune' || kind === 'augment'
     ? ['rune', 'augment']
     : (kind === 'explicit' && /^grants skill:/i.test(normalized) ? ['explicit', 'skill'] : [kind]);
-  const lookup = probe => {
+  const lookup = (probe, searchKinds = kinds) => {
     const matches = new Map();
-    for (const bucket of kinds) {
+    for (const bucket of searchKinds) {
       for (const entry of index.get(bucket) || []) {
         const match = entry.pattern.exec(probe);
         if (match) matches.set(entry.id, { entry, rolls: match.slice(1).map(Number) });
@@ -225,6 +252,18 @@ function findStat(text, kind, index, ctx) {
         candidates = invCandidates;
         probeNorm = flipped;
         negated = true;
+      }
+    }
+  }
+  // Unique Jewels / Diamonds & Uniques sometimes display enchant/implicit/skill lines without section tags
+  if (!candidates.length && kind === 'explicit') {
+    for (const fallbackKind of ['enchant', 'implicit', 'skill']) {
+      candidates = lookup(normalized, [fallbackKind]);
+      if (candidates.length) break;
+      const flipped = invertPolarity(normalized);
+      if (flipped) {
+        candidates = lookup(flipped, [fallbackKind]);
+        if (candidates.length) { probeNorm = flipped; negated = true; break; }
       }
     }
   }
@@ -418,8 +457,16 @@ function buildQuery(item, options = {}) {
     equip.rune_sockets = { min: Math.floor(options.minSockets) };
   }
   const dpsKey = ['dps', 'pdps', 'edps'].includes(options.dpsKind) ? options.dpsKind : 'dps';
-  if (Number.isFinite(options.minDps) && options.minDps > 0) {
-    equip[dpsKey] = { min: Math.floor(options.minDps) };
+  const minDps = Number.isFinite(options.minDps) && options.minDps > 0 ? Math.floor(options.minDps) : null;
+  const maxDps = Number.isFinite(options.maxDps) && options.maxDps > 0 ? Math.floor(options.maxDps) : null;
+  if (minDps !== null && maxDps !== null && minDps > maxDps) {
+    throw new Error('Minimum DPS exceeds maximum DPS.');
+  }
+  if (minDps !== null || maxDps !== null) {
+    equip[dpsKey] = {
+      ...(minDps !== null ? { min: minDps } : {}),
+      ...(maxDps !== null ? { max: maxDps } : {})
+    };
   }
   if (Object.keys(equip).length) query.filters.equipment_filters = { filters: equip };
   const priceFilter = {};

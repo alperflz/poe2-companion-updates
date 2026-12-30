@@ -240,7 +240,8 @@
 
     function renderAnalysisView() {
       if (!currentAnalysis || !currentAnalysis.parsed) {
-        return `<div class="ws-empty-state"><h3>No Waystone Analyzed Yet</h3><p>Hover over a Waystone in PoE 2, press <b>Ctrl+C</b>, and click <b>Read Clipboard</b> or press <b>Ctrl+D</b> anywhere in-game.</p></div>`;
+        const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+        return `<div class="ws-empty-state"><h3>${isTr ? 'Henüz Waystone Analiz Edilmedi' : 'No Waystone Analyzed Yet'}</h3><p>${isTr ? 'PoE 2\'de bir Waystone üzerine gelip <b>Ctrl+C</b> yapın ve <b>Panodan Oku (Ctrl+C)</b> butonuna tıklayın ya da oyun içinden <b>Ctrl+D</b> tuşuna basın.' : 'Hover over a Waystone in PoE 2, press <b>Ctrl+C</b>, and click <b>Read Clipboard</b> or press <b>Ctrl+D</b> anywhere in-game.'}</p></div>`;
       }
       const a = currentAnalysis;
       const p = a.parsed;
@@ -306,7 +307,8 @@
                   </div>
                   <div class="ws-hero-badges">
                     ${p.tier ? `<span class="ws-pill gold">Tier ${p.tier}${p.areaLevel ? ` · Lv ${p.areaLevel}` : ''}</span>` : ''}
-                    <span class="ws-pill">${Pres.esc(p.rarity.toUpperCase())}</span>
+                    ${a.valueTier && a.valueTier.grade !== 'N/A' ? `<span class="ws-pill value-${a.valueTier.grade === 'S+' || a.valueTier.grade === 'S' ? 's' : a.valueTier.grade === 'A' ? 'a' : 'std'}" title="${Pres.esc(a.valueTier.label)}">Tier ${Pres.esc(a.valueTier.grade)}</span>` : ''}
+                    <span class="ws-pill">${Pres.esc(p.rarity.toUpperCase())}${p.explicitModCount ? ` · ${p.explicitModCount} Mods` : ''}</span>
                     ${p.corrupted ? '<span class="ws-pill danger">Corrupted</span>' : ''}
                     ${p.unidentified ? '<span class="ws-pill warn">Unidentified</span>' : ''}
                     ${m.deliriumPercent ? `<span class="ws-pill purple">${m.deliriumPercent}% Delirious</span>` : ''}
@@ -402,10 +404,12 @@
               </section>
 
               <section class="ws-card">
-                <div class="ws-card-head"><h3>Economy &amp; Safe Craft Advice</h3><span class="ws-pill">${Pres.esc(a.economy.marketPrice)}</span></div>
+                <div class="ws-card-head"><h3>Economy &amp; Safe Craft Advice</h3><span class="ws-pill ${a.valueTier?.grade === 'S+' || a.valueTier?.grade === 'S' ? 'value-s' : ''}">${a.valueTier && a.valueTier.grade !== 'N/A' ? `Value ${Pres.esc(a.valueTier.grade)} · ` : ''}${Pres.esc(a.economy.marketPrice)}</span></div>
+                ${a.valueTier?.label ? `<p class="ws-craft-status"><strong>Farm / Market Tier:</strong> ${Pres.esc(a.valueTier.label)}${a.valueTier.tags?.length ? ` <small class="ws-muted">(${Pres.esc(a.valueTier.tags.join(' · '))})</small>` : ''}</p>` : ''}
                 <p class="ws-craft-status"><strong>Status:</strong> ${Pres.esc(a.economy.craftStatus)}</p>
                 ${a.economy.blockedActions.length ? `<div class="ws-blocked-box">${a.economy.blockedActions.map(b => `<span>✖ ${Pres.esc(b)}</span>`).join('')}</div>` : ''}
                 <ul class="ws-craft-list">${a.economy.safeCraftActions.map(c => `<li>${Pres.esc(c)}</li>`).join('')}</ul>
+                ${a.valueTier?.stashRegex ? `<div class="ws-regex-bar"><code>${Pres.esc(a.valueTier.stashRegex)}</code><button type="button" class="secondary compact-btn" id="ws-copy-regex" data-ws-regex="${Pres.esc(a.valueTier.stashRegex)}">Copy Stash Regex</button></div>` : ''}
                 <small class="ws-muted">Price Source: ${Pres.esc(a.economy.priceSource)}</small>
               </section>
             </div>
@@ -773,21 +777,40 @@
 
     function render() {
       if (!container) return;
-      const bodyHtml = activeView === 'analysis'
-        ? renderAnalysisView()
-        : activeView === 'compare'
-          ? renderCompareView()
-          : activeView === 'atlas'
-            ? renderAtlasView()
-            : renderHistoryView();
+      try {
+        const bodyHtml = activeView === 'analysis'
+          ? renderAnalysisView()
+          : activeView === 'compare'
+            ? renderCompareView()
+            : activeView === 'atlas'
+              ? renderAtlasView()
+              : renderHistoryView();
 
-      container.innerHTML = `
-        <div class="ws-workspace">
-          ${renderHeroAndControls()}
-          <div class="ws-body">${bodyHtml}</div>
-        </div>
-      `;
-      bindEvents();
+        container.innerHTML = `
+          <div class="ws-workspace">
+            ${renderHeroAndControls()}
+            <div class="ws-body">${bodyHtml}</div>
+          </div>
+        `;
+        bindEvents();
+      } catch (err) {
+        const msg = err?.message || 'Unexpected rendering error in Waystone Analyzer.';
+        container.innerHTML = `
+          <div class="ws-panel ws-error-recovery" style="padding:18px;border:1px solid var(--danger);border-radius:var(--r);background:var(--panel);">
+            <div style="font-weight:700;color:var(--danger);margin-bottom:6px;">Waystone Analyzer Recovery</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">${Pres.esc(msg)}</div>
+            <button type="button" class="primary compact-btn" id="ws-recover-default-btn">Reset to Default Sample</button>
+          </div>
+        `;
+        container.querySelector('#ws-recover-default-btn')?.addEventListener('click', () => {
+          settings = Storage.loadSettings();
+          settings.buildMode = 'generic';
+          Storage.saveSettings(settings);
+          activeView = 'analysis';
+          currentError = '';
+          runAnalysis(Context.getSampleWaystones()[0].rawText, { saveHistory: false });
+        });
+      }
     }
 
     function persistAndReanalyze() {
@@ -888,6 +911,15 @@
         if (currentAnalysis?.parsed?.rawText && typeof deps.openInTradeOverlay === 'function') {
           deps.openInTradeOverlay(currentAnalysis.parsed.rawText);
         }
+      });
+
+      container.querySelector('#ws-copy-regex')?.addEventListener('click', async e => {
+        const rx = e.currentTarget?.dataset?.wsRegex || '';
+        if (!rx) return;
+        await navigator.clipboard?.writeText?.(rx).catch(() => {});
+        const btn = e.currentTarget;
+        const isTr = window.PoeI18n?.getLanguage?.() === 'tr';
+        if (btn) btn.textContent = isTr ? 'Regex Kopyalandı ✓' : 'Copied Regex ✓';
       });
 
       // Manual character editor bindings
@@ -1024,9 +1056,9 @@
           }
         }).catch(() => {});
       }
-      if (!initialized && container) {
+      if ((!initialized || !currentAnalysis) && container) {
         initialized = true;
-        runAnalysis(currentRawText, { saveHistory: false });
+        runAnalysis(currentRawText || Context.getSampleWaystones()[0].rawText, { saveHistory: false });
       } else if (container) {
         render();
       }

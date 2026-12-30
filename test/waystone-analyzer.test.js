@@ -289,3 +289,84 @@ test('Real PoE2 Ctrl+Alt+C Waystone with Monster Rarity header, multi-line Crit 
   assert.ok(res.difficulty.subScores.crowdDensityPressure > 0, 'Header Pack Size +22% must contribute to Crowd & Density axis');
   assert.equal(res.dataConfidence.score, 100, 'All modifiers, Monster Rarity, and headers verified cleanly at 100%');
 });
+
+test('Waystone storage normalizes corrupted data and parser supports Conquerors Tier X Waystone headers without Item Class', () => {
+  const Storage = require('../src/waystone-storage');
+  const prevStorage = global.localStorage;
+  try {
+    global.localStorage = {
+      getItem: k => {
+        if (k === 'poe2-waystone-settings-v1') return JSON.stringify({ setup: null, manualProfile: null, customWeights: 'bad' });
+        if (k === 'poe2-waystone-history-v1') return JSON.stringify([null, { bad: true }, { id: 'ok', rawText: 'Waystone (Tier 15)' }]);
+        if (k === 'poe2-waystone-compare-v1') return JSON.stringify('not-an-array');
+        return null;
+      },
+      setItem: () => {}
+    };
+    const settings = Storage.loadSettings();
+    assert.ok(Array.isArray(settings.setup.atlasNotableIds));
+    assert.ok(Array.isArray(settings.setup.tablets));
+    assert.equal(typeof settings.customWeights.loot, 'number');
+    assert.equal(Storage.loadHistory().length, 1);
+    assert.deepEqual(Storage.loadCompareList(), []);
+  } finally {
+    global.localStorage = prevStorage;
+  }
+
+  const tierPrefixSnippet = [
+    'Rarity: Magic',
+    'Tier 14 Waystone',
+    '--------',
+    '60% increased Waystones found in Area'
+  ].join('\n');
+  assert.equal(Parser.isWaystoneText(tierPrefixSnippet), true);
+  const parsed = Parser.parseWaystone(tierPrefixSnippet);
+  assert.equal(parsed.tier, 14);
+});
+
+test('10-mod Corrupted T15 Waystone with 36% Rarity achieves S-tier market value and strong Currency/Farm score while preserving Deadly risk warnings', () => {
+  const tenModRaw = [
+    'Item Class: Waystones',
+    'Rarity: Rare',
+    'Mirage Vortex',
+    'Waystone (Tier 15)',
+    '--------',
+    'Waystone Tier: 15',
+    'Monster Level: 79',
+    'Item Rarity: +36% (augmented)',
+    'Monster Rarity: +22% (augmented)',
+    'Monster Pack Size: +28% (augmented)',
+    'Rare Monsters: +44% (augmented)',
+    'Waystone Drop Chance: +210% (augmented)',
+    'Revives Available: 0',
+    '--------',
+    'Item Level: 79',
+    '--------',
+    '36% increased Rarity of Items found in Map',
+    '28% increased Pack Size in Map',
+    'Map has 44% increased number of Rare Monsters',
+    '210% increased Quantity of Waystones found in Map',
+    'Monsters in Area have 22% increased Rarity',
+    'Monsters deal 17% of Damage as Extra Cold',
+    'Monsters have 14% increased Attack, Cast and Movement Speed',
+    'Monsters have 215% increased Critical Hit Chance',
+    '-7% maximum Player Resistances',
+    'Map is overrun by the Abyssal',
+    '--------',
+    'Corrupted'
+  ].join('\n');
+
+  const parsed = Parser.parseWaystone(tenModRaw);
+  assert.equal(parsed.explicitModCount, 10);
+  const resCurrency = Scoring.analyzeWaystone(parsed, { profileId: 'currency' });
+  const resSafe = Scoring.analyzeWaystone(parsed, { profileId: 'safe' });
+
+  assert.ok(resCurrency.scores.lootScore >= 75, `Expected Loot >= 75, got ${resCurrency.scores.lootScore}`);
+  assert.ok(resCurrency.scores.waystoneScore >= 75, `Expected Currency WaystoneScore >= 75, got ${resCurrency.scores.waystoneScore}`);
+  assert.ok(['S', 'S+'].includes(resCurrency.valueTier.grade), `Expected S or S+ value tier, got ${resCurrency.valueTier.grade}`);
+  assert.ok(resCurrency.valueTier.stashRegex.includes('tier: 1[56]'));
+  assert.equal(resCurrency.scores.riskLevel, 'Deadly');
+  assert.notEqual(resCurrency.recommendation.action, 'High-Risk Skip / Store');
+  assert.notEqual(resCurrency.recommendation.action, 'Reroll Recommended');
+  assert.ok(resSafe.scores.waystoneScore < resCurrency.scores.waystoneScore - 20);
+});

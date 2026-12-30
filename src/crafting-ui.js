@@ -167,31 +167,39 @@
   function savePrices() { try { localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(state.priceState)); } catch {} }
 
   function resolveItemArtworkUrl(item) {
-    if (!item) return '../assets/gear/weapon.png';
-    const c = `${item.itemClass || ''} ${item.baseType || ''}`.toLowerCase();
-    if (/ring/.test(c)) return '../assets/gear/ring.png';
-    if (/amulet|talisman/.test(c)) return '../assets/gear/amulet.png';
-    if (/belt/.test(c)) return '../assets/gear/belt.png';
-    if (/helmet|helm|crown|hood|mask/.test(c)) return '../assets/gear/helmet.png';
-    if (/body armour|cuirass|plate|robe/.test(c)) return '../assets/gear/body.png';
-    if (/glove|gauntlet|mitts/.test(c)) return '../assets/gear/gloves.png';
-    if (/boot|greave/.test(c)) return '../assets/gear/boots.png';
-    if (/shield|buckler|quiver|foci|focus/.test(c)) return '../assets/gear/offhand.png';
-    if (/bow|crossbow/.test(c)) return '../assets/gear/bow.png';
-    if (/wand/.test(c)) return '../assets/gear/wand.png';
-    if (/sceptre/.test(c)) return '../assets/gear/sceptre.png';
-    if (/dagger/.test(c)) return '../assets/gear/dagger.png';
-    if (/sword/.test(c)) return '../assets/gear/sword.png';
-    if (/jewel/.test(c)) return '../assets/gear/jewel.png';
-    return '../assets/gear/weapon.png';
+    const qName = item?.rarity === 'unique' && item?.name ? item.name : (item?.baseType || item?.name || '');
+    const real = root.PoeEquipmentIcons?.findItemIcon?.(qName, item?.rarity || '');
+    if (real) return real;
+    const hint = `${item?.itemClass || ''} ${item?.baseType || ''} ${item?.name || ''}`.trim();
+    return root.PoeEquipmentIcons?.getSlotPlaceholderSvg?.(hint) || '';
   }
 
+  const CRAFT_NEUTRAL_SVGS = {
+    omen: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.4"/><path d="M14 6l6 4v7c0 3-6 5-6 5s-6-2-6-5v-7l6-4z" fill="#98BDD3" fill-opacity="0.16" stroke="#98BDD3" stroke-width="1.4"/></svg>'),
+    essence: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.4"/><path d="M14 5l4.5 6.5L14 23L9.5 11.5L14 5z" fill="#87D4A0" fill-opacity="0.16" stroke="#87D4A0" stroke-width="1.4"/></svg>'),
+    desecration: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.4"/><path d="M8 10l6-4 6 4v8l-6 4-6-4z" fill="#E1C27B" fill-opacity="0.16" stroke="#E1C27B" stroke-width="1.4"/></svg>'),
+    fallback: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.4"/><circle cx="14" cy="14" r="5" fill="#B4C1C9" fill-opacity="0.18" stroke="#B4C1C9" stroke-width="1.4"/></svg>')
+  };
+
+  const LOCAL_CRAFT_CURRENCY_BY_ID = {
+    transmute: 'transmute.png', greater_transmute: 'greater-orb-of-transmutation.png', perfect_transmute: 'perfect-orb-of-transmutation.png',
+    aug: 'aug.png', greater_aug: 'greater-orb-of-augmentation.png', perfect_aug: 'perfect-orb-of-augmentation.png',
+    regal: 'regal.png', greater_regal: 'greater-regal-orb.png', perfect_regal: 'perfect-regal-orb.png',
+    alch: 'alch.png',
+    exalted: 'exalted.png', greater_exalted: 'greater-exalted-orb.png', perfect_exalted: 'perfect-exalted-orb.png',
+    chaos: 'chaos.png', greater_chaos: 'greater-chaos-orb.png', perfect_chaos: 'perfect-chaos-orb.png',
+    annul: 'annul.png', divine: 'divine.png', fracturing: 'fracturing-orb.png',
+    vaal: 'vaal.png', chance: 'chance.png', artificers: 'artificers.png',
+    whetstone: 'whetstone.png', scrap: 'scrap.png', etcher: 'etcher.png', bauble: 'bauble.png',
+    hinekora_lock: 'hinekoras-lock.png', mirror: 'mirror.png'
+  };
+
   function getAssetForMat(id) {
+    if (LOCAL_CRAFT_CURRENCY_BY_ID[id]) return `../assets/currency/${LOCAL_CRAFT_CURRENCY_BY_ID[id]}`;
+    const cur = D().CURRENCIES.find(c => c.id === id);
+    if (cur?.asset) return cur.asset;
     const cachedIcons = state.priceState?.icons || {};
     if (cachedIcons[id]) return cachedIcons[id];
-    const cur = D().CURRENCIES.find(c => c.id === id);
-    if (cur?.name && cachedIcons[cur.name.toLowerCase()]) return cachedIcons[cur.name.toLowerCase()];
-    if (cur?.asset) return cur.asset;
     const om = D().OMENS.find(o => o.id === id);
     if (om?.name && cachedIcons[om.name.toLowerCase()]) return cachedIcons[om.name.toLowerCase()];
     const ess = D().ESSENCES.find(e => e.id === id);
@@ -199,11 +207,11 @@
     const bone = D().DESECRATION_MATERIALS.find(b => b.id === id);
     if (bone?.name && cachedIcons[bone.name.toLowerCase()]) return cachedIcons[bone.name.toLowerCase()];
     if (/omen|whittling|erasure|exaltation|annul|light|coronation|crystallisation|necromancy|echoes|corruption|sanctif|recomb|blessed|chance/i.test(id)) {
-      return 'https://assets.poe.ninja/poe2/items/omen/voodooomens1dark.webp';
+      return CRAFT_NEUTRAL_SVGS.omen;
     }
-    if (/essence/i.test(id)) return 'https://assets.poe.ninja/poe2/items/stackablecurrency/attackessence.webp';
-    if (/jawbone|rib|collarbone|cranium/i.test(id)) return 'https://assets.poe.ninja/poe2/items/stackablecurrency/preservedjawbone.webp';
-    return '../assets/currency/exalted.png';
+    if (/essence/i.test(id)) return CRAFT_NEUTRAL_SVGS.essence;
+    if (/jawbone|rib|collarbone|cranium/i.test(id)) return CRAFT_NEUTRAL_SVGS.desecration;
+    return CRAFT_NEUTRAL_SVGS.fallback;
   }
 
   async function refreshExchangeRates(force = false) {
@@ -483,6 +491,21 @@
               <span class="pill ${matrix.canDesecrate ? 'green' : ''}">Desecrate: ${matrix.canDesecrate ? tr('Yes', 'Evet') : tr('No', 'Hayır')}</span>
               <span class="pill ${matrix.canCorrupt ? 'green' : ''}">Vaal: ${matrix.canCorrupt ? tr('Yes', 'Evet') : tr('No', 'Hayır')}</span>
             </div>
+            ${(() => {
+              const allExp = Core().getAllExplicitMods(it);
+              const fracCount = allExp.filter(m => m.fractured).length;
+              const planKeepCount = allExp.filter(m => !m.fractured && m.plannerTag === 'keep').length;
+              const mutableCount = allExp.length - fracCount - planKeepCount;
+              return `
+                <div class="craft-scope-box">
+                  <div class="craft-scope-row">
+                    <span>🔒 <b>${tr('Fractured (Real Lock)', 'Fractured (Gerçek Kilit)')}:</b> ${fracCount}</span>
+                    <span>📌 <b>${tr('Planner Keep', 'Plan "Koru"')}:</b> ${planKeepCount}</span>
+                    <span>⇄ <b>${tr('Mutable', 'Değişebilir')}:</b> ${mutableCount}</span>
+                  </div>
+                  <p class="craft-scope-note">${tr('Scope: Risk and route estimates use verified PoE 2 affix rules and local tag weights; "Keep" marks planner intent only, while Fractured locks mods in-game.', 'Kapsam: Risk ve rota tahminleri PoE 2 affix kuralları ve ağırlıklarına dayanır; "Koru" yalnızca planlama hedefidir, oyunda kalıcı kilit sadece Fractured statlarda geçerlidir.')}</p>
+                </div>`;
+            })()}
             ${decision.strengths.length ? `<ul class="craft-list good">${decision.strengths.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
             ${decision.weaknesses.length ? `<ul class="craft-list warn">${decision.weaknesses.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
             <b>${tr('Next Steps', 'Önerilen Adımlar')}</b>

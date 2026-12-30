@@ -1123,6 +1123,19 @@
       return true;
     }
 
+    function getNodeInfo(id) {
+      const n = treeIndex?.nodes?.get(String(id));
+      if (!n) return null;
+      return {
+        id: String(id),
+        name: n.name || '',
+        isKeystone: Boolean(n.isKeystone),
+        isNotable: Boolean(n.isNotable),
+        isJewelSocket: Boolean(n.isJewelSocket),
+        ascendancyName: n.ascendancyName || ''
+      };
+    }
+
     return {
       loadFromPlanner,
       onTabShown,
@@ -1130,6 +1143,7 @@
       exportToPlannerData,
       getHeaderSummaryText,
       getActiveKeystones,
+      getNodeInfo,
       getStatSummary: () => (treeIndex && getActiveSpec()) ? Engine.computeStatSummary(treeIndex, getActiveSpec()) : null,
       getActiveSpec,
       getMetrics: () => canvasCtrl?.getMetrics() || null

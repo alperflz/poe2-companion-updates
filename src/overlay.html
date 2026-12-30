@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: file:;">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PoE 2 Trade</title>
+  <title>PoE2 Ashmark Trade</title>
   <link rel="stylesheet" href="overlay.css">
 </head>
 <body>
   <main class="panel">
     <header class="titlebar">
-      <span class="app-name"><span class="brand-diamond" aria-hidden="true"></span>PoE 2 Trade</span>
+      <span class="app-name"><img src="../assets/brand/icon-20.png" alt="" class="ov-brand-logo" width="16" height="16">PoE2 Ashmark <span class="ov-brand-sub">Trade</span></span>
       <span id="overlay-rate-strip" class="overlay-rate-strip" hidden></span>
       <label id="league-field" hidden>League<select id="league"></select></label>
       <button id="close" class="close" title="Close (Esc)" aria-label="Close"><span class="ui-icon icon-x" aria-hidden="true"></span></button>
@@ -51,18 +51,6 @@
             <option value="3">3+</option>
             <option value="4">4+</option>
           </select></label>
-        </div>
-        <div class="combat-filters" id="combat-filters" hidden aria-label="DPS filters">
-          <label><span>DPS Metric</span>
-            <select id="dps-kind">
-              <option value="dps">Total DPS ≥</option>
-              <option value="pdps">Phys DPS ≥</option>
-              <option value="edps">Ele DPS ≥</option>
-            </select>
-          </label>
-          <label><span>Min DPS</span>
-            <input type="number" id="min-dps" min="0" step="10" placeholder="Any">
-          </label>
         </div>
         <div class="filter-header">
           <div class="section-heading"><h2>Search filters</h2><span id="selected-count"></span></div>
@@ -141,11 +129,13 @@
     </div>
     <details id="raw-box">
       <summary>Item text</summary>
+      <div id="raw-item-notes" class="raw-item-notes" hidden></div>
       <textarea id="raw" aria-label="PoE 2 item text" placeholder="Paste item text copied from the English game client." spellcheck="false"></textarea>
       <div class="compact-actions"><button id="reload" type="button">Load text</button><button id="clipboard" type="button">Load clipboard</button></div>
     </details>
   </main>
   <script src="i18n.js"></script>
+  <script src="equipment-icons-data.js"></script>
   <script src="overlay.js"></script>
 </body>
 </html>

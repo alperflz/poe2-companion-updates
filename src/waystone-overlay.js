@@ -69,7 +69,8 @@
           <p class="wo-subtitle">${Pres.esc(p.displaySecondaryTitle)} · Profile: ${Pres.esc(res.profile.shortLabel)}</p>
           <div class="wo-pills">
             ${p.tier ? `<span class="wo-pill gold">Tier ${p.tier}</span>` : ''}
-            <span class="wo-pill">${Pres.esc(p.rarity.toUpperCase())}</span>
+            ${res.valueTier && res.valueTier.grade !== 'N/A' ? `<span class="wo-pill gold">${Pres.esc(res.valueTier.grade)}-Tier</span>` : ''}
+            <span class="wo-pill">${Pres.esc(p.rarity.toUpperCase())}${p.explicitModCount ? ` · ${p.explicitModCount} Mods` : ''}</span>
             ${p.corrupted ? '<span class="wo-pill danger">Corrupted</span>' : ''}
             ${p.unidentified ? '<span class="wo-pill warn">Unidentified</span>' : ''}
             ${res.reward.metrics.deliriumPercent ? `<span class="wo-pill purple">${res.reward.metrics.deliriumPercent}% Delirious</span>` : ''}

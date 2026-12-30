@@ -433,9 +433,152 @@ test('Unique Diamonds, Grants Skill, DPS parsing (Fire/Cold/Q20), DPS filter, an
     stats: [{ id: phys.id, min: 211 }],
     minimum: 1,
     minDps: 450,
+    maxDps: 800,
     dpsKind: 'pdps'
   });
-  assert.deepEqual(lastQuery.filters.equipment_filters.filters.pdps, { min: 450 });
+  assert.deepEqual(lastQuery.filters.equipment_filters.filters.pdps, { min: 450, max: 800 });
+  assert.deepEqual(wpnRes.applied.dpsFilter, { kind: 'pdps', min: 450, max: 800 });
   assert.equal(wpnRes.listings[0].statMatches[0].state, 'matched');
   assert.equal(wpnRes.listings[0].statMatches[0].roll, 215);
+});
+
+test("Pale Sovereign's Demand cross-domain stats, maxDps bounds, and bundled EquipmentIcons artwork resolve cleanly", async () => {
+  const EquipmentIcons = require('../src/equipment-icons-data');
+  assert.match(EquipmentIcons.findItemIcon('Greatsword'), /2HGreatSword12\.webp/);
+  assert.match(EquipmentIcons.findItemIcon("Pale Sovereign's Demand", 'unique'), /ConquerorsDemand\.webp/);
+  assert.ok(EquipmentIcons.getSlotPlaceholderSvg('Two Hand Swords').startsWith('data:image/svg+xml,'));
+
+  const paleSovereign = [
+    'Item Class: Jewels', 'Rarity: Unique', "Pale Sovereign's Demand", 'Diamond',
+    '--------', 'Limited to: 1', '--------', 'Item Level: 82',
+    '--------',
+    'Immune to Maim',
+    'Grants Lesser Menace Affinity',
+    'Grants Moderate Charged Affinity',
+    '--------', 'Corrupted'
+  ].join('\r\n');
+
+  const client = createTradeClient(async (url) => {
+    if (url.includes('/data/')) return new Response('', { status: 503 });
+    if (url.includes('/search/')) return Response.json({ id: 'ps-q', result: [], total: 0 });
+    return Response.json({ result: [] });
+  }, 'Companion test');
+
+  const item = await client.prepare(paleSovereign);
+  assert.equal(item.stats.length, 3);
+  assert.equal(item.stats[0].id, 'enchant.stat_3429557654');
+  assert.equal(item.stats[1].id, 'explicit.stat_1867001943|12');
+  assert.equal(item.stats[2].id, 'explicit.stat_3850797892|9');
+});
+
+test("Diamond option-suffixed stats (|option) match exact options, reject wrong options, mark bare-base ambiguous as unverified, and separate Jewel hints/flavour", async () => {
+  const diamond = [
+    'Item Class: Jewels',
+    'Rarity: Unique',
+    "Pale Sovereign's Demand",
+    'Diamond',
+    '--------',
+    'Limited to: 1',
+    '--------',
+    'Item Level: 82',
+    '--------',
+    'Grants Lesser Anima Affinity',
+    'Grants Moderate Marksman Affinity',
+    '--------',
+    'Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.',
+    '--------',
+    '"In the twilight of Wraeclast, even sovereign power must kneel."',
+    '--------',
+    'Corrupted'
+  ].join('\r\n');
+
+  const client = createTradeClient(async (url) => {
+    if (url.includes('/data/')) return new Response('', { status: 503 });
+    if (url.includes('/search/')) {
+      return Response.json({ id: 'diam-opt', result: ['exact-row', 'wrong-opt-row', 'bare-hash-row', 'ext-hash-row'], total: 4 });
+    }
+    return Response.json({
+      result: [
+        {
+          id: 'exact-row',
+          listing: { price: { amount: 9, currency: 'divine' } },
+          item: {
+            name: "Pale Sovereign's Demand",
+            baseType: 'Diamond',
+            explicitMods: [
+              { hash: 'stat.explicit.stat_1867001943|8', description: 'Grants Lesser Anima Affinity' },
+              { hash: 'stat.explicit.stat_3850797892|32', description: 'Grants Moderate Marksman Affinity' }
+            ]
+          }
+        },
+        {
+          id: 'wrong-opt-row',
+          listing: { price: { amount: 19, currency: 'divine' } },
+          item: {
+            name: "Pale Sovereign's Demand",
+            baseType: 'Diamond',
+            explicitMods: [
+              { hash: 'stat.explicit.stat_1867001943|13', description: 'Grants Lesser Agility Affinity' },
+              { hash: 'stat.explicit.stat_3850797892|32', description: 'Grants Moderate Marksman Affinity' }
+            ]
+          }
+        },
+        {
+          id: 'bare-hash-row',
+          listing: { price: { amount: 35, currency: 'divine' } },
+          item: {
+            name: "Pale Sovereign's Demand",
+            baseType: 'Diamond',
+            explicitMods: [
+              { hash: 'stat.explicit.stat_1867001943', description: 'Grants Lesser Anima Affinity' },
+              { hash: 'stat.implicit.stat_3850797892|32', description: 'Grants Moderate Marksman Affinity' }
+            ]
+          }
+        },
+        {
+          id: 'ext-hash-row',
+          listing: { price: { amount: 35, currency: 'divine' } },
+          item: {
+            name: "Pale Sovereign's Demand",
+            baseType: 'Diamond',
+            explicitMods: [
+              'Grants Lesser Anima Affinity',
+              'Grants Moderate Marksman Affinity'
+            ],
+            extended: {
+              hashes: {
+                explicit: [
+                  ['explicit.stat_1867001943|8', [0]],
+                  ['explicit.stat_3850797892|32', [1]]
+                ]
+              }
+            }
+          }
+        }
+      ]
+    });
+  }, 'Companion test');
+
+  const item = await client.prepare(diamond);
+  assert.equal(item.usageHint, 'Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.');
+  assert.equal(item.flavourText, '"In the twilight of Wraeclast, even sovereign power must kneel."');
+  assert.deepEqual(item.stats.map(s => [s.id, s.text]), [
+    ['explicit.stat_1867001943|8', 'Grants Lesser Anima Affinity'],
+    ['explicit.stat_3850797892|32', 'Grants Moderate Marksman Affinity']
+  ]);
+
+  const res = await client.search(item, 'Conquerors of Wraeclast', {
+    stats: item.stats.map(s => ({ id: s.id })),
+    minimum: 2,
+    sameCorruption: true
+  });
+
+  // Listing 1: exact |8 and |32 -> 2/2 matched
+  assert.deepEqual(res.listings[0].statMatches.map(m => m.state), ['matched', 'matched']);
+  // Listing 2: wrong option |13 on Anima Affinity -> strictly missing, |32 matched
+  assert.deepEqual(res.listings[1].statMatches.map(m => m.state), ['missing', 'matched']);
+  // Listing 3: bare hash without option is ambiguous (unverified), wrong modifier kind (implicit vs explicit) is missing
+  assert.deepEqual(res.listings[2].statMatches.map(m => m.state), ['unverified', 'missing']);
+  // Listing 4: string mods mapped via extended.hashes -> 2/2 matched
+  assert.deepEqual(res.listings[3].statMatches.map(m => m.state), ['matched', 'matched']);
 });

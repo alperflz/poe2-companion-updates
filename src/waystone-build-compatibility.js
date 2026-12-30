@@ -137,14 +137,51 @@
     };
   }
 
+function computeBuildSignature(context) {
+    const mode = context?.mode || 'generic';
+    if (mode === 'generic') return 'generic';
+    if (mode === 'manual') {
+      const m = context?.manualProfile || {};
+      return 'manual:' + [
+        m.label || '', m.defenseStyle || '', String(m.chaosImmune),
+        String(m.overcapResMargin), String(m.curseProtected), String(m.ailmentProtected),
+        String(m.recoveryReliant), String(m.critBased), String(m.cooldownReliant), String(m.comfortTier)
+      ].join('|');
+    }
+    const slots = context?.slots || {};
+    const slotSig = Object.keys(slots).sort().map(k => {
+      const it = slots[k];
+      if (!it) return '';
+      return `${k}=${it.name || ''}:${it.baseType || ''}:${(it.mods || []).length}`;
+    }).filter(Boolean).join(';');
+    const ksSig = Array.isArray(context?.keystones) ? [...context.keystones].sort().join(',') : '';
+    return `${mode}:${context?.buildName || ''}:${context?.variantId || ''}:${ksSig}:${slotSig}`;
+  }
+
+  function collectSourceModsByTags(parsed, tagsList = []) {
+    const want = new Set(Array.isArray(tagsList) ? tagsList : [tagsList]);
+    const out = [];
+    for (const ef of (parsed?.allEffects || [])) {
+      if (!ef?.matched || !Array.isArray(ef.tags)) continue;
+      if (ef.tags.some(t => want.has(t))) {
+        const line = String(ef.cleanedLine || ef.rawLine || '').trim();
+        if (line && !out.includes(line)) out.push(line);
+      }
+    }
+    return out;
+  }
+
   function evaluateBuildCompatibility(parsed, difficultyResult, buildContext = { mode: 'generic' }) {
     const profile = extractTraitsFromBuild(buildContext);
+    const buildSignature = buildContext?.signature || computeBuildSignature(buildContext);
 
     if (!parsed || parsed.unidentified) {
       return {
         available: false,
         mode: profile.mode,
+        buildName: buildContext?.buildName || '',
         sourceLabel: profile.sourceLabel,
+        signature: buildSignature,
         compatibilityScore: null,
         verdict: parsed?.unidentified ? 'Unknown (Unidentified)' : 'Unknown',
         criticalConflicts: [],
@@ -158,7 +195,9 @@
       return {
         available: false,
         mode: profile.mode,
+        buildName: buildContext?.buildName || '',
         sourceLabel: profile.sourceLabel,
+        signature: buildSignature,
         compatibilityScore: null,
         verdict: profile.mode === 'generic'
           ? 'Generic Mode (No Build Linked)'
@@ -167,7 +206,8 @@
         manageableWarnings: (difficultyResult?.hazards || []).slice(0, 3).map(h => ({
           title: h.name,
           detail: `${h.cleanedLine} — evaluate against your character defences.`,
-          severity: h.severity
+          severity: h.severity,
+          sourceMods: h.cleanedLine ? [h.cleanedLine] : []
         })),
         favorableTraits: [],
         missingDataNotes: profile.missingFields
@@ -183,19 +223,22 @@
 
     // 1. Recovery Rate penalty vs Recovery/ES reliant builds
     if (tags.has('less_recovery')) {
+      const srcMods = collectSourceModsByTags(parsed, ['less_recovery']);
       if (traits.defenseStyle === 'es' || traits.recoveryReliant) {
         score -= 26;
         criticalConflicts.push({
           title: 'Less Recovery Rate vs ES / Recovery Build',
           detail: '40% less Life & ES recovery cripples regeneration, leech, and Energy Shield recharge/sustain.',
-          severity: 'critical'
+          severity: 'critical',
+          sourceMods: srcMods
         });
       } else {
         score -= 12;
         manageableWarnings.push({
           title: 'Reduced Life/ES Recovery Rate',
           detail: 'Noticeable recovery drop; keep Life/Mana flasks ready.',
-          severity: 'moderate'
+          severity: 'moderate',
+          sourceMods: srcMods
         });
       }
     }
@@ -206,30 +249,35 @@
       manageableWarnings.push({
         title: 'Ignited Ground vs Energy Shield',
         detail: 'Continuous Ignited Ground ticks interrupt Energy Shield Recharge start.',
-        severity: 'high'
+        severity: 'high',
+        sourceMods: collectSourceModsByTags(parsed, ['ignited_ground'])
       });
     }
 
     // 3. Chaos Damage vs CI vs Low Chaos Res
     if (tags.has('extra_chaos') || tags.has('monster_poison')) {
+      const srcMods = collectSourceModsByTags(parsed, ['extra_chaos', 'monster_poison']);
       if (traits.chaosImmune === true) {
         favorableTraits.push({
           title: 'Chaos Inoculation Counters Extra Chaos & Poison',
-          detail: 'Chaos Inoculation renders Monster Extra Chaos Damage and Poison Hits harmless.'
+          detail: 'Chaos Inoculation renders Monster Extra Chaos Damage and Poison Hits harmless.',
+          sourceMods: srcMods
         });
       } else if (traits.chaosResFromGear !== null && traits.chaosResFromGear < 35) {
         score -= 20;
         criticalConflicts.push({
           title: 'Low Chaos Resistance vs Extra Chaos / Poison',
           detail: `Verified gear shows +${traits.chaosResFromGear}% Chaos Res; chaos damage spikes pose severe risk.`,
-          severity: 'critical'
+          severity: 'critical',
+          sourceMods: srcMods
         });
       } else {
         score -= 10;
         manageableWarnings.push({
           title: 'Chaos / Poison Exposure',
           detail: 'Verify Chaos Resistance cap before rushing dense Poison/Extra Chaos packs.',
-          severity: 'moderate'
+          severity: 'moderate',
+          sourceMods: srcMods
         });
       }
     }
@@ -237,18 +285,21 @@
     // 4. Max Res Penalty & Elemental Weakness
     if (tags.has('player_max_res_penalty') || tags.has('curse_ele_weakness')) {
       const both = tags.has('player_max_res_penalty') && tags.has('curse_ele_weakness');
+      const srcMods = collectSourceModsByTags(parsed, ['player_max_res_penalty', 'curse_ele_weakness']);
       if (Number.isFinite(traits.overcapResMargin)) {
         if (traits.overcapResMargin < 25 && tags.has('curse_ele_weakness')) {
           score -= 24;
           criticalConflicts.push({
             title: 'Insufficient Resistance Overcap vs Elemental Weakness',
             detail: `Overcap margin (+${traits.overcapResMargin}%) cannot absorb Elemental Weakness safely.`,
-            severity: 'critical'
+            severity: 'critical',
+            sourceMods: srcMods
           });
         } else {
           favorableTraits.push({
             title: 'Healthy Resistance Overcap',
-            detail: `+${traits.overcapResMargin}% overcap absorbs Elemental Weakness well.`
+            detail: `+${traits.overcapResMargin}% overcap absorbs Elemental Weakness well.`,
+            sourceMods: srcMods
           });
           if (tags.has('player_max_res_penalty')) score -= 12;
         }
@@ -257,7 +308,8 @@
         manageableWarnings.push({
           title: both ? '-Max Player Res + Elemental Weakness' : 'Elemental Resistance Pressure',
           detail: 'Overcap cushion not fully verified — ensure resistances stay capped against boss/rare elemental hits.',
-          severity: both ? 'critical' : 'high'
+          severity: both ? 'critical' : 'high',
+          sourceMods: srcMods
         });
       }
     }
@@ -268,7 +320,8 @@
       manageableWarnings.push({
         title: 'Monsters Break Armour vs Armour Stacker',
         detail: 'Your physical mitigation drops rapidly on sustained physical hits.',
-        severity: 'high'
+        severity: 'high',
+        sourceMods: collectSourceModsByTags(parsed, ['armour_break'])
       });
     }
 
@@ -278,7 +331,8 @@
       manageableWarnings.push({
         title: 'Increased Monster Accuracy vs Evasion',
         detail: 'Lowers effective evade chance in dense packs.',
-        severity: 'moderate'
+        severity: 'moderate',
+        sourceMods: collectSourceModsByTags(parsed, ['evasion_counter'])
       });
     }
 
@@ -288,7 +342,8 @@
       manageableWarnings.push({
         title: 'Less Curse Effect on Monsters',
         detail: 'Your detected Curse/Hex setup loses up to half its effectiveness.',
-        severity: 'moderate'
+        severity: 'moderate',
+        sourceMods: collectSourceModsByTags(parsed, ['curse_counter'])
       });
     }
 
@@ -298,7 +353,8 @@
       manageableWarnings.push({
         title: 'Monsters Take Reduced Extra Crit Damage',
         detail: 'Significantly slows down Crit-scaled Rare and Boss kills.',
-        severity: 'moderate'
+        severity: 'moderate',
+        sourceMods: collectSourceModsByTags(parsed, ['crit_counter'])
       });
     }
 
@@ -308,7 +364,8 @@
       manageableWarnings.push({
         title: 'Less Cooldown Recovery Rate vs Cooldown Skills',
         detail: 'Affects mobility (Blink), Warcries, or cooldown-gated skills.',
-        severity: 'moderate'
+        severity: 'moderate',
+        sourceMods: collectSourceModsByTags(parsed, ['cooldown'])
       });
     }
 
@@ -334,7 +391,8 @@
       criticalConflicts.push({
         title: `Tier ${parsed.tier} Exceeds Comfort Tier (${traits.comfortTier})`,
         detail: `Monster Level ${parsed.areaLevel || '?'} sits ${diff} tier(s) above your configured comfort level.`,
-        severity: 'high'
+        severity: 'high',
+        sourceMods: [`Waystone Tier: ${parsed.tier} (Area Level ${parsed.areaLevel || '?'})`]
       });
     }
 
@@ -351,7 +409,9 @@
     return {
       available: true,
       mode: profile.mode,
+      buildName: buildContext?.buildName || '',
       sourceLabel: profile.sourceLabel,
+      signature: buildSignature,
       compatibilityScore: clamped,
       verdict,
       criticalConflicts,
@@ -363,6 +423,7 @@
 
   return {
     extractTraitsFromBuild,
-    evaluateBuildCompatibility
+    evaluateBuildCompatibility,
+    computeBuildSignature
   };
 });

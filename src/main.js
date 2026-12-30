@@ -11,6 +11,7 @@ const { createCaptureWorker } = require('./capture');
 const { createTradeClient, DEFAULT_LEAGUE } = require('./trade');
 const { createCastlesClient } = require('./atlas-castles-service');
 const { parseItem } = require('./trade-item');
+const EquipmentIcons = require('./equipment-icons-data');
 const { isWaystoneText } = require('./waystone-parser');
 const {
   normalizeGemQueryName,
@@ -122,10 +123,16 @@ function webPreferences() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 800, minHeight: 620, backgroundColor: '#0d0e12',
-    icon: path.join(__dirname, '..', 'assets', 'app-logo.png'),
+    width: 1280, height: 860, minWidth: 800, minHeight: 620, backgroundColor: '#0B0D0F',
+    icon: path.join(__dirname, '..', 'assets', 'brand', 'icon-256.png'),
     autoHideMenuBar: true,
-    title: 'PoE 2 Companion', webPreferences: webPreferences()
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: '#00000000',
+      symbolColor: '#E8ECEE',
+      height: 36
+    },
+    title: 'PoE2 Ashmark', webPreferences: webPreferences()
   });
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
@@ -142,7 +149,8 @@ function createPriceOverlay() {
   priceOverlay = new BrowserWindow({
     width, height, minWidth: 420, minHeight: 360, show: false, frame: false, transparent: true,
     alwaysOnTop: true, skipTaskbar: true, resizable: true, backgroundColor: '#00000000',
-    title: 'PoE 2 Trade', webPreferences: webPreferences()
+    icon: path.join(__dirname, '..', 'assets', 'brand', 'icon-64.png'),
+    title: 'PoE2 Ashmark Trade', webPreferences: webPreferences()
   });
   const window = priceOverlay;
   let resizeTimer;
@@ -167,7 +175,8 @@ function createWaystoneOverlay() {
   waystoneOverlay = new BrowserWindow({
     width, height, minWidth: 360, minHeight: 420, show: false, frame: false, transparent: true,
     alwaysOnTop: true, skipTaskbar: true, resizable: true, backgroundColor: '#00000000',
-    title: 'PoE 2 Waystone Analyzer', webPreferences: webPreferences()
+    icon: path.join(__dirname, '..', 'assets', 'brand', 'icon-64.png'),
+    title: 'PoE2 Ashmark Waystone', webPreferences: webPreferences()
   });
   const window = waystoneOverlay;
   let resizeTimer;
@@ -682,6 +691,14 @@ app.whenReady().then(() => {
     if (!clean) return { icon: '', mods: [] };
     const cacheKey = `${kind}:${clean.toLowerCase()}`;
     if (poe2dbCache.has(cacheKey)) return poe2dbCache.get(cacheKey);
+    const preIcon = ['unique', 'base', 'item', 'equipment', 'any'].includes(kind)
+      ? EquipmentIcons.findItemIcon(clean, kind === 'unique' ? 'unique' : '')
+      : '';
+    if (preIcon && kind !== 'unique') {
+      const fast = { icon: preIcon, mods: [] };
+      poe2dbCache.set(cacheKey, fast);
+      return fast;
+    }
 
     if (kind === 'gem') {
       try {
@@ -800,9 +817,9 @@ app.whenReady().then(() => {
           }
         }
       }
-      return { icon: '', mods: [] };
+      return preIcon ? { icon: preIcon, mods: [] } : { icon: '', mods: [] };
     } catch {
-      return { icon: '', mods: [] };
+      return preIcon ? { icon: preIcon, mods: [] } : { icon: '', mods: [] };
     }
   }
 
@@ -1110,7 +1127,7 @@ app.whenReady().then(() => {
     if (/^https:\/\/(?:www\.)?pobb\.in\/([A-Za-z0-9_-]+)/i.test(url)) {
       const id = url.match(/pobb\.in\/([A-Za-z0-9_-]+)/i)[1];
       const res = await net.fetch(`https://pobb.in/${id}/raw`, {
-        headers: { 'User-Agent': 'PoE2-Companion/0.8.1' }, signal: AbortSignal.timeout(10000)
+        headers: { 'User-Agent': 'PoE2-Ashmark/0.9.0' }, signal: AbortSignal.timeout(10000)
       });
       if (!res.ok) throw new Error(`pobb.in did not respond (HTTP ${res.status}).`);
       const code = await res.text();
@@ -1745,14 +1762,14 @@ app.whenReady().then(() => {
 
     const installerPath = autoUpdater.installerPath || autoUpdater?.downloadedUpdateHelper?.file || '';
     const scriptSrc = path.join(__dirname, 'standalone-updater.ps1');
-    const logoSrc = path.join(__dirname, '..', 'assets', 'app-logo.png');
+    const logoSrc = path.join(__dirname, '..', 'assets', 'brand', 'icon-256.png');
 
     if (process.platform === 'win32' && installerPath && fs.existsSync(installerPath) && fs.existsSync(scriptSrc)) {
       try {
         const workDir = path.join(os.tmpdir(), 'poe2-companion-updater-ui');
         fs.mkdirSync(workDir, { recursive: true });
         const tempScript = path.join(workDir, 'standalone-updater.ps1');
-        const tempLogo = path.join(workDir, 'app-logo.png');
+        const tempLogo = path.join(workDir, 'ashmark-icon.png');
         const configPath = path.join(workDir, 'updater-config.json');
         const vbsPath = path.join(workDir, 'launch-updater.vbs');
 

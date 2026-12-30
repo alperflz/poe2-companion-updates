@@ -24,7 +24,7 @@
     }).join(' ');
     const last = clean[clean.length - 1];
     const first = clean[0];
-    const color = last > first ? '#5fbf6e' : (last < first ? '#ff7a6b' : '#aaa093');
+    const color = last > first ? '#A6C69E' : (last < first ? '#E0A7A2' : '#BAC2C9');
     return `<svg class="eco-spark" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
   }
 
@@ -80,8 +80,8 @@
     const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
       const y = padT + f * priceH;
       const val = yMax - f * ySpan;
-      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(201,154,69,0.12)" stroke-width="1"/>` +
-             `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" fill="#8a6a35" font-size="10" text-anchor="end">${fmtN(val)}</text>`;
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(65,74,82,0.62)" stroke-width="1"/>` +
+             `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" fill="#BAC2C9" font-size="10" text-anchor="end">${fmtN(val)}</text>`;
     }).join('');
 
     const linePts = series.map((s, i) => `${xFor(i).toFixed(1)},${yFor(s.val).toFixed(1)}`).join(' ');
@@ -94,7 +94,7 @@
       const top = series.map((s, i) => Number.isFinite(s.maxV) ? `${xFor(i).toFixed(1)},${yFor(s.maxV).toFixed(1)}` : null).filter(Boolean);
       const bot = [...series].map((s, i) => Number.isFinite(s.minV) ? `${xFor(i).toFixed(1)},${yFor(s.minV).toFixed(1)}` : null).filter(Boolean).reverse();
       if (top.length >= 2 && bot.length >= 2) {
-        bandPoly = `<polygon points="${top.concat(bot).join(' ')}" fill="rgba(201,154,69,0.14)" stroke="none"/>`;
+        bandPoly = `<polygon points="${top.concat(bot).join(' ')}" fill="rgba(212,182,109,0.14)" stroke="none"/>`;
       }
     }
 
@@ -103,7 +103,7 @@
       const h = (s.vol / vMax) * volH;
       const x = xFor(i) - barW / 2;
       const y = volTop + volH - h;
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="rgba(201,154,69,0.45)" />`;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="rgba(166,192,208,0.42)" />`;
     }).join('');
 
     const lastPt = series[series.length - 1];
@@ -115,21 +115,21 @@
         <svg class="eco-chart-svg" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="ecoPriceArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgba(201,154,69,0.28)" />
-              <stop offset="100%" stop-color="rgba(201,154,69,0.0)" />
+              <stop offset="0%" stop-color="rgba(184,194,203,0.24)" />
+              <stop offset="100%" stop-color="rgba(184,194,203,0.0)" />
             </linearGradient>
           </defs>
           ${gridLines}
           ${bandPoly}
           <polygon points="${areaPts}" fill="url(#ecoPriceArea)" />
-          <polyline fill="none" stroke="#c99a45" stroke-width="2" stroke-linejoin="round" points="${linePts}" />
-          <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="#f0d28a" stroke="#070707" stroke-width="1.5" />
-          <line x1="${padL}" y1="${volTop + volH}" x2="${W - padR}" y2="${volTop + volH}" stroke="rgba(201,154,69,0.2)" stroke-width="1"/>
-          <text x="${padL - 6}" y="${volTop + 10}" fill="#8a6a35" font-size="9.5" text-anchor="end">VOL</text>
+          <polyline fill="none" stroke="#E1C27B" stroke-width="2" stroke-linejoin="round" points="${linePts}" />
+          <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="#E1C27B" stroke="#0B0D0F" stroke-width="1.5" />
+          <line x1="${padL}" y1="${volTop + volH}" x2="${W - padR}" y2="${volTop + volH}" stroke="#394147" stroke-width="1"/>
+          <text x="${padL - 6}" y="${volTop + 10}" fill="#C4CDD2" font-size="9.5" text-anchor="end">VOL</text>
           ${volBars}
-          <text x="${padL}" y="${H - 4}" fill="#776d61" font-size="10">${esc(new Date(series[0].tsMs).toLocaleDateString())}</text>
-          <text x="${W - padR}" y="${H - 4}" fill="#776d61" font-size="10" text-anchor="end">${esc(new Date(lastPt.tsMs).toLocaleString())}</text>
-          <line class="eco-xhair" id="eco-xhair" x1="0" y1="${padT}" x2="0" y2="${volTop + volH}" stroke="rgba(240,210,138,0.45)" stroke-dasharray="3 3" visibility="hidden" />
+          <text x="${padL}" y="${H - 4}" fill="#C4CDD2" font-size="10">${esc(new Date(series[0].tsMs).toLocaleDateString())}</text>
+          <text x="${W - padR}" y="${H - 4}" fill="#C4CDD2" font-size="10" text-anchor="end">${esc(new Date(lastPt.tsMs).toLocaleString())}</text>
+          <line class="eco-xhair" id="eco-xhair" x1="0" y1="${padT}" x2="0" y2="${volTop + volH}" stroke="rgba(166,192,208,0.62)" stroke-dasharray="3 3" visibility="hidden" />
         </svg>
         <div class="eco-chart-tooltip" id="eco-chart-tooltip" hidden></div>
       </div>
@@ -182,7 +182,7 @@
     if (!container) return;
     const isTr = opts.lang === 'tr';
     const mode = opts.mode === 'percent' ? 'percent' : 'absolute';
-    const colors = ['#f0d28a', '#5fbf6e', '#8888ff', '#ff7a6b'];
+    const colors = ['#D4B66D', '#A6C69E', '#A6C0D0', '#D79B70'];
     const prepared = (itemSeriesList || []).filter(s => s.points?.length).map((s, idx) => {
       const pts = [...s.points].sort((a, b) => a.tsMs - b.tsMs);
       const baseVal = pts[0]?.val || 1;
@@ -209,7 +209,7 @@
     const vSpan = maxV - minV || 1;
 
     const scaleWarning = mode === 'absolute' && minV > 0 && (maxV / minV > 20)
-      ? `<div class="hint" style="margin-bottom:6px;color:#ffa63d">${isTr ? 'Farklı fiyat ölçekleri nedeniyle mutlak grafik sıkışabilir; net karşılaştırma için "% Performans" modunu kullanın.' : 'Wide price scale difference; switch to "% Performance" for proportional comparison.'}</div>`
+      ? `<div class="hint" style="margin-bottom:6px;color:#CDB585">${isTr ? 'Farklı fiyat ölçekleri nedeniyle mutlak grafik sıkışabilir; net karşılaştırma için "% Performans" modunu kullanın.' : 'Wide price scale difference; switch to "% Performance" for proportional comparison.'}</div>`
       : '';
 
     const W = 700, H = 210, padL = 52, padR = 16, padT = 14, padB = 24;
@@ -227,10 +227,10 @@
       ${scaleWarning}
       <div class="eco-cmp-legend">${legend}</div>
       <svg class="eco-chart-svg" viewBox="0 0 ${W} ${H}" width="100%">
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(201,154,69,0.22)" />
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(201,154,69,0.22)" />
-        <text x="${padL - 5}" y="${padT + 8}" fill="#8a6a35" font-size="10" text-anchor="end">${mode === 'percent' ? `${maxV.toFixed(1)}%` : Math.round(maxV)}</text>
-        <text x="${padL - 5}" y="${H - padB}" fill="#8a6a35" font-size="10" text-anchor="end">${mode === 'percent' ? `${minV.toFixed(1)}%` : Math.round(minV)}</text>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#394147" />
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#394147" />
+        <text x="${padL - 5}" y="${padT + 8}" fill="#C4CDD2" font-size="10" text-anchor="end">${mode === 'percent' ? `${maxV.toFixed(1)}%` : Math.round(maxV)}</text>
+        <text x="${padL - 5}" y="${H - padB}" fill="#C4CDD2" font-size="10" text-anchor="end">${mode === 'percent' ? `${minV.toFixed(1)}%` : Math.round(minV)}</text>
         ${linesSvg}
       </svg>
     `;

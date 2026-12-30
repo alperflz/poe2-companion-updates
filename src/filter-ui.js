@@ -228,36 +228,32 @@
   }
 
   function inferGearAssetByClassOrName(itemClass = '', name = '') {
-    const cls = `${itemClass} ${name}`.toLowerCase();
-    if (/ring\b|signet/.test(cls)) return '../assets/gear/ring.png';
-    if (/amulet|talisman/.test(cls)) return '../assets/gear/amulet.png';
-    if (/belt|sash/.test(cls)) return '../assets/gear/belt.png';
-    if (/helmet|helm|crown|hood|circlet|mask|cap/.test(cls)) return '../assets/gear/helmet.png';
-    if (/body armour|cuirass|plate|robe|jacket|coat|vest|mail|brigandine/.test(cls)) return '../assets/gear/body.png';
-    if (/glove|gauntlet|mitts|bracer/.test(cls)) return '../assets/gear/gloves.png';
-    if (/boot|greave|sabaton|slipper|shoe/.test(cls)) return '../assets/gear/boots.png';
-    if (/shield|quiver|foci|focus|buckler|targe/.test(cls)) return '../assets/gear/offhand.png';
-    if (/bow\b|crossbow/.test(cls)) return '../assets/gear/bow.png';
-    if (/wand\b/.test(cls)) return '../assets/gear/wand.png';
-    if (/sceptre/.test(cls)) return '../assets/gear/sceptre.png';
-    if (/dagger/.test(cls)) return '../assets/gear/dagger.png';
-    if (/sword|greatsword|blade|sledge|mace|axe|maul|spear|quarterstaff|staff|flail/.test(cls)) return '../assets/gear/weapon.png';
-    if (/jewel/.test(cls)) return '../assets/gear/jewel.png';
-    if (/tablet/.test(cls)) return '../assets/gear/jewel.png';
+    const cls = `${itemClass} ${name}`.trim();
+    if (root.PoeEquipmentIcons?.getSlotPlaceholderSvg) {
+      return root.PoeEquipmentIcons.getSlotPlaceholderSvg(cls);
+    }
     return '';
   }
 
-  function resolveItemIconUrl(entryOrName, categoryId = '') {
+  function resolveListIconUrl(entryOrName, categoryId = '') {
     const name = typeof entryOrName === 'string' ? entryOrName : (entryOrName?.name || '');
     const cat = typeof entryOrName === 'string' ? categoryId : (entryOrName?.categoryId || categoryId || '');
     const itemClass = typeof entryOrName === 'object' ? (entryOrName?.itemClass || '') : '';
     const lc = String(name || '').trim().toLowerCase();
     if (CURRENCY_ASSET_MAP[lc]) return `../assets/currency/${CURRENCY_ASSET_MAP[lc]}`;
-    if (state.iconCache.has(lc)) return state.iconCache.get(lc);
     const gearAsset = inferGearAssetByClassOrName(itemClass, name);
     if (gearAsset) return gearAsset;
     if (CATEGORY_ASSET_MAP[cat]) return CATEGORY_ASSET_MAP[cat];
-    return '../assets/gear/jewel.png';
+    return root.PoeEquipmentIcons?.getSlotPlaceholderSvg?.('jewel') || '';
+  }
+
+  function resolveItemIconUrl(entryOrName, categoryId = '') {
+    const name = typeof entryOrName === 'string' ? entryOrName : (entryOrName?.name || '');
+    const lc = String(name || '').trim().toLowerCase();
+    if (state.iconCache.has(lc)) return state.iconCache.get(lc);
+    const eqReal = root.PoeEquipmentIcons?.findItemIcon?.(name, entryOrName?.rarity || '');
+    if (eqReal) return eqReal;
+    return resolveListIconUrl(entryOrName, categoryId);
   }
 
   let pendingIconTimer = null;
@@ -268,7 +264,7 @@
       const lc = e.name.toLowerCase();
       if (CURRENCY_ASSET_MAP[lc] || state.iconCache.has(lc)) continue;
       missing.push(e.name);
-      if (missing.length >= 40) break;
+      if (missing.length >= 4) break;
     }
     if (!missing.length) return;
     clearTimeout(pendingIconTimer);
@@ -282,7 +278,7 @@
             updated = true;
           }
         }
-        if (updated && state.activeSubtab === 'editor') renderItemsListOnly();
+        if (updated && state.activeSubtab === 'editor') renderInspector();
       } catch {}
     }, 120);
   }
@@ -469,7 +465,6 @@
     if (state.page > totalPages) state.page = totalPages;
     const start = (state.page - 1) * PAGE_SIZE;
     const slice = matches.slice(start, start + PAGE_SIZE);
-    queueBatchIconResolution(slice);
 
     $('lf-items-count').textContent = `${matches.length} ${tr('items matched', 'eşya listelendi')}`;
     $('lf-page-num').textContent = `${state.page} / ${totalPages}`;
@@ -493,11 +488,11 @@
       const isChecked = state.selectedItems.has(entry.name);
       const isFav = favSet.has(entry.key);
       const vis = eff.evalRes.finalVisibility;
-      const iconUrl = resolveItemIconUrl(entry);
+      const iconUrl = resolveListIconUrl(entry);
       return `
         <div class="lf-item-row ${state.multiSelect ? 'has-check' : ''} ${isActive ? 'active' : ''} ${vis === 'Hide' ? 'is-hidden-item' : ''}" data-lf-item="${esc(entry.name)}">
           ${state.multiSelect ? `<input type="checkbox" class="lf-item-chk" data-lf-check="${esc(entry.name)}" ${isChecked ? 'checked' : ''} aria-label="${esc(entry.name)}">` : ''}
-          <img class="lf-item-icon" src="${esc(iconUrl)}" alt="" loading="lazy" onerror="this.src='../assets/gear/jewel.png'">
+          <img class="lf-item-icon" src="${esc(iconUrl)}" width="24" height="24" decoding="async" alt="" onerror="this.onerror=null;this.src='${esc(inferGearAssetByClassOrName(entry.itemClass, entry.name) || '')}'">
           <div class="lf-item-main">
             <div class="lf-item-title">
               <span class="lf-canonical no-i18n">${esc(entry.name)}</span>
@@ -574,7 +569,7 @@
 
     el.innerHTML = `
       <div class="lf-insp-head">
-        <img class="lf-insp-icon" src="${esc(iconUrl)}" alt="" onerror="this.src='../assets/gear/jewel.png'">
+        <img class="lf-insp-icon" src="${esc(iconUrl)}" referrerpolicy="no-referrer" alt="" onerror="this.onerror=null;this.src='${esc(inferGearAssetByClassOrName(entry.itemClass, entry.name) || '')}'">
         <div class="lf-insp-title-wrap">
           <h3 class="lf-canonical no-i18n">${esc(entry.name)}</h3>
           <div class="lf-insp-sub no-i18n">${esc(entry.itemClass || entry.categoryId)} · ${esc(term?.sectionTitle || 'Conquerors V3.9')}</div>
@@ -1408,8 +1403,15 @@
 
       const itemRow = e.target.closest('[data-lf-item]');
       if (itemRow) {
+        const prevKey = state.activeItemKey;
         state.activeItemKey = itemRow.dataset.lfItem;
-        renderItemsListOnly();
+        if (prevKey !== state.activeItemKey) {
+          const host = $('lf-item-list');
+          host?.querySelectorAll('.lf-item-row.active').forEach(r => r.classList.remove('active'));
+          itemRow.classList.add('active');
+          const activeEntry = state.catalogEntries.find(x => x.name === state.activeItemKey);
+          if (activeEntry) queueBatchIconResolution([activeEntry]);
+        }
         renderInspector();
         return;
       }

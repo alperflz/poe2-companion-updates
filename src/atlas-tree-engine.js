@@ -441,31 +441,171 @@
   }
 
   /**
-   * Computes deterministic next progression & passive recommendations without speculation.
+   * Computes a route preview strictly targeting the Planned Atlas plan and its budget.
+   * Never mutates any plan; reports lock/disconnect/budget blockers cleanly.
    */
-  function getNextDeterministicObjectives(dataset, progressionState = {}, currentAtlasPlan = null) {
+  function previewRouteToNode(treeDef, plannedPlan, targetId, progressionState = {}, options = {}) {
+    const indexed = treeDef?.nodesById ? treeDef : indexTree(treeDef);
+    const treeSlice = plannedPlan?.trees?.[indexed.id];
+    if (!treeSlice) {
+      return {
+        canApply: false,
+        alreadyAllocated: false,
+        pathIds: [],
+        pathNodes: [],
+        neededCost: 0,
+        currentSpent: 0,
+        budget: 0,
+        treeMaxPoints: indexed?.maxPoints || 0,
+        remainingAfter: 0,
+        blocker: { code: 'missing_tree', en: 'Planned tree data missing.', tr: 'Planlanan ağaç verisi eksik.' }
+      };
+    }
+
+    const allocated = new Set(treeSlice.allocated || [indexed.startNodeId]);
+    const budget = Math.min(
+      indexed.maxPoints,
+      Math.max(0, Number(options.budget ?? plannedPlan.poolsEarned?.[indexed.id] ?? indexed.maxPoints))
+    );
+    const currentSpent = getAllocatedPointCount(indexed, allocated);
+
+    if (allocated.has(targetId)) {
+      return {
+        canApply: false,
+        alreadyAllocated: true,
+        pathIds: [],
+        pathNodes: [],
+        neededCost: 0,
+        currentSpent,
+        budget,
+        treeMaxPoints: indexed.maxPoints,
+        remainingAfter: Math.max(0, budget - currentSpent),
+        blocker: null
+      };
+    }
+
+    const pathRes = findShortestPath(indexed, allocated, targetId, progressionState);
+    if (!pathRes.reachable) {
+      return {
+        canApply: false,
+        alreadyAllocated: false,
+        pathIds: [],
+        pathNodes: [],
+        neededCost: 0,
+        currentSpent,
+        budget,
+        treeMaxPoints: indexed.maxPoints,
+        remainingAfter: Math.max(0, budget - currentSpent),
+        blocker: pathRes.blocker
+      };
+    }
+
+    const pathNodes = pathRes.path.map(id => indexed.nodesById.get(id)).filter(Boolean);
+    if (currentSpent + pathRes.neededCost > budget) {
+      const remaining = Math.max(0, budget - currentSpent);
+      return {
+        canApply: false,
+        alreadyAllocated: false,
+        pathIds: pathRes.path,
+        pathNodes,
+        neededCost: pathRes.neededCost,
+        currentSpent,
+        budget,
+        treeMaxPoints: indexed.maxPoints,
+        remainingAfter: remaining - pathRes.neededCost,
+        blocker: {
+          code: 'budget_exceeded',
+          en: `Route exceeds Planned Atlas budget (+${pathRes.neededCost} pts needed, ${remaining} left under ${budget} budget / ${indexed.maxPoints} cap).`,
+          tr: `Rota Planlanan Atlas bütçesini aşıyor (+${pathRes.neededCost} puan gerekir, ${budget} bütçe içinde ${remaining} kaldı / üst sınır ${indexed.maxPoints}).`
+        }
+      };
+    }
+
+    return {
+      canApply: true,
+      alreadyAllocated: false,
+      pathIds: pathRes.path,
+      pathNodes,
+      neededCost: pathRes.neededCost,
+      currentSpent,
+      budget,
+      treeMaxPoints: indexed.maxPoints,
+      remainingAfter: budget - (currentSpent + pathRes.neededCost),
+      blocker: null
+    };
+  }
+
+  /**
+   * Computes deterministic next progression & passive recommendations without speculation.
+   * Never mutates completion state when inspected.
+   */
+  function getNextDeterministicObjectives(dataset, progressionState = {}, currentAtlasPlan = null, plannedAtlasPlan = null) {
     const ds = dataset || Dataset.buildFullDataset();
     const completed = new Set(Array.isArray(progressionState.completedIds) ? progressionState.completedIds : ['prog_ziggurat']);
     const tierCompleted = Number(progressionState.highestWaystoneTier || 1);
     const recommendations = [];
 
+    const MILESTONE_TARGET_MAP = {
+      prog_ziggurat: { treeId: 'core', nodeId: '25703', view: 'tree' },
+      prog_precursor_towers: { treeId: 'core', nodeId: '25703', view: 'tree' },
+      prog_gateways: { treeId: 'core', nodeId: '25703', view: 'tree' },
+      prog_enigma_chambers: { treeId: 'core', nodeId: '58273', view: 'tree' },
+      prog_citadels: { treeId: 'core', nodeId: '58273', view: 'explorer' },
+      prog_burning_monolith: { treeId: 'core', nodeId: '58273', view: 'tree' },
+      prog_halls: { treeId: 'core', nodeId: '23554', view: 'tree' },
+      prog_origin_tower: { treeId: 'core', nodeId: '23554', view: 'tree' },
+      prog_abyss_boss: { treeId: 'abyss', nodeId: '63227', view: 'tree' },
+      prog_breach_boss: { treeId: 'breach', nodeId: '5477', view: 'tree' },
+      prog_ritual_boss: { treeId: 'ritual', nodeId: '18887', view: 'tree' },
+      prog_delirium_boss: { treeId: 'delirium', nodeId: '30679', view: 'tree' },
+      prog_expedition_boss: { treeId: 'expedition', nodeId: '25844', view: 'tree' }
+    };
+
+    const milestoneById = new Map((ds.progression || []).map(x => [x.id, x]));
+
     for (const m of (ds.progression || [])) {
       if (completed.has(m.id)) continue;
-      const prereqsMet = (m.prerequisites || []).every(p => completed.has(p));
-      if (prereqsMet) {
-        recommendations.push({
-          id: `obj_${m.id}`,
-          milestoneId: m.id,
-          priority: m.stage <= 4 ? 'high' : 'normal',
-          title: m.name,
-          titleTr: m.nameTr || m.name,
-          reason: m.grants,
-          reasonTr: m.grantsTr || m.grants,
-          warning: m.lossRisk,
-          warningTr: m.lossRiskTr || m.lossRisk,
-          targetView: 'progression'
+      const prereqIds = Array.isArray(m.prerequisites) ? m.prerequisites : [];
+      const prereqsMet = prereqIds.every(p => completed.has(p));
+      if (!prereqsMet) continue;
+
+      const routing = MILESTONE_TARGET_MAP[m.id] || { treeId: 'core', nodeId: null, view: 'tree' };
+      const prereqDetails = prereqIds.map(pid => {
+        const pm = milestoneById.get(pid);
+        return {
+          id: pid,
+          en: pm ? pm.name : pid,
+          tr: pm ? (pm.nameTr || pm.name) : pid,
+          met: completed.has(pid)
+        };
+      });
+      if (m.id === 'prog_citadels' && tierCompleted < 15) {
+        prereqDetails.push({
+          id: 'tier_15_req',
+          en: `Reach Waystone Tier 15+ (current T${tierCompleted})`,
+          tr: `Waystone Tier 15+ seviyesine ulaş (mevcut T${tierCompleted})`,
+          met: false
         });
       }
+
+      recommendations.push({
+        id: `obj_${m.id}`,
+        milestoneId: m.id,
+        stage: m.stage || 1,
+        priority: m.stage <= 4 ? 'high' : 'normal',
+        title: m.name,
+        titleTr: m.nameTr || m.name,
+        reason: m.grants,
+        reasonTr: m.grantsTr || m.grants,
+        reward: m.grants,
+        rewardTr: m.grantsTr || m.grants,
+        prerequisites: prereqDetails,
+        warning: m.lossRisk,
+        warningTr: m.lossRiskTr || m.lossRisk,
+        targetView: routing.view,
+        targetTreeId: routing.treeId,
+        targetNodeId: routing.nodeId
+      });
     }
 
     if (currentAtlasPlan && ds.trees?.length) {
@@ -473,17 +613,27 @@
       if (coreTree) {
         const spent = (currentAtlasPlan.trees?.core?.allocated?.length || 1) - 1;
         const earned = Number(currentAtlasPlan.poolsEarned?.core ?? 0);
+        const plannedSpent = plannedAtlasPlan
+          ? ((plannedAtlasPlan.trees?.core?.allocated?.length || 1) - 1)
+          : spent;
         if (earned > spent) {
           recommendations.unshift({
             id: 'obj_unspent_core',
             priority: 'high',
             title: `Allocate ${earned - spent} unspent Core Atlas Point(s)`,
             titleTr: `Harcanmamış ${earned - spent} Çekirdek Atlas Puanını dağıt`,
-            reason: `You have ${earned - spent} available points out of ${earned} earned Core points (cap ${coreTree.maxPoints}).`,
-            reasonTr: `Kazanılan ${earned} Çekirdek puanının ${earned - spent} adedi boşta (üst sınır ${coreTree.maxPoints}).`,
+            reason: `You have ${earned - spent} available points out of ${earned} earned Core points (Planned: ${plannedSpent}, Tree cap ${coreTree.maxPoints}).`,
+            reasonTr: `Kazanılan ${earned} Çekirdek puanının ${earned - spent} adedi boşta (Planlanan: ${plannedSpent}, Üst sınır ${coreTree.maxPoints}).`,
+            reward: 'Immediate Core Atlas passive scaling & tablet bonuses',
+            rewardTr: 'Anında Çekirdek Atlas pasifi ve tablet bonusları',
+            prerequisites: [
+              { id: 'earned_core', en: `${earned} Core Atlas points recorded`, tr: `${earned} Çekirdek Atlas puanı kayıtlı`, met: true }
+            ],
             warning: '',
             warningTr: '',
-            targetView: 'tree'
+            targetView: 'tree',
+            targetTreeId: 'core',
+            targetNodeId: coreTree.startNodeId
           });
         }
       }
@@ -497,13 +647,25 @@
         titleTr: `Waystone seviyesini T${tierCompleted} -> T15+ seviyesine çıkar`,
         reason: 'Citadels (Iron, Copper, Stone) and Burning Monolith require T15+ Waystones to drop Crisis Fragments.',
         reasonTr: 'Citadel\'ler ve Burning Monolith Crisis Fragment düşürmek için T15+ Waystone gerektirir.',
+        reward: 'Unlocks Citadel Crisis Fragments & Lv 79+ Tablet mod gates',
+        rewardTr: 'Citadel Crisis Fragmentları ve Lv 79+ Tablet mod kilitlerini açar',
+        prerequisites: [
+          { id: 'tier_cur', en: `Current highest tier: T${tierCompleted}`, tr: `Mevcut en yüksek tier: T${tierCompleted}`, met: true }
+        ],
         warning: '',
         warningTr: '',
-        targetView: 'explorer'
+        targetView: 'tree',
+        targetTreeId: 'core',
+        targetNodeId: '25703'
       });
     }
 
     return recommendations;
+  }
+
+  function getTopActionableGoal(dataset, progressionState = {}, currentAtlasPlan = null, plannedAtlasPlan = null) {
+    const list = getNextDeterministicObjectives(dataset, progressionState, currentAtlasPlan, plannedAtlasPlan);
+    return list[0] || null;
   }
 
   function createUndoHistory(initialState, limit = 50) {
@@ -555,7 +717,9 @@
     getMilestoneSnapshot,
     diffAtlasPlans,
     importAtlasPlanJson,
+    previewRouteToNode,
     getNextDeterministicObjectives,
+    getTopActionableGoal,
     createUndoHistory
   };
 });

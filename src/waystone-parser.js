@@ -8,10 +8,13 @@
   'use strict';
 
   const RARITIES = new Set(['normal', 'magic', 'rare', 'unique']);
+  const ITEM_CLASS_LINE_RE = /^Item Class:\s*(.+)$/im;
   const CLASS_WAYSTONE_RE = /^Item Class:\s*Waystones?\b/im;
   const CLASS_TABLET_RE = /^Item Class:\s*(?:Precursor\s+)?Tablets?\b/im;
   const CLASS_MAP_RE = /^Item Class:\s*Maps?\b/im;
   const WAYSTONE_BASE_RE = /\bWaystone\s*\(\s*Tier\s+(\d+)\s*\)/i;
+  const WAYSTONE_TIER_PREFIX_RE = /\bTier\s+(\d+)\s+Waystone\b/i;
+  const WAYSTONE_PROP_RE = /^Waystone Tier:\s*(\d+)/im;
   const TABLET_BASE_RE = /\b(?:Abyss|Breach|Delirium|Expedition|Irradiated|Overseer|Ritual|Temple|Precursor)\s+Tablet\b/i;
 
   function cleanLine(text) {
@@ -27,13 +30,17 @@
   function isWaystoneOrTabletText(raw) {
     if (typeof raw !== 'string' || !raw.trim()) return false;
     if (CLASS_WAYSTONE_RE.test(raw) || CLASS_TABLET_RE.test(raw)) return true;
-    if (CLASS_MAP_RE.test(raw) && (WAYSTONE_BASE_RE.test(raw) || /^Waystone Tier:/im.test(raw) || TABLET_BASE_RE.test(raw))) return true;
-    return false;
+    if (CLASS_MAP_RE.test(raw) && (WAYSTONE_BASE_RE.test(raw) || WAYSTONE_TIER_PREFIX_RE.test(raw) || WAYSTONE_PROP_RE.test(raw) || TABLET_BASE_RE.test(raw))) return true;
+    // Reject explicit non-Waystone/non-Tablet Item Classes (e.g. Two Hand Swords, Rings)
+    const explicitClass = ITEM_CLASS_LINE_RE.exec(raw);
+    if (explicitClass) return false;
+    // Support snippets copied without an Item Class line (e.g. Trade / PoB / partial clipboard)
+    return WAYSTONE_BASE_RE.test(raw) || WAYSTONE_TIER_PREFIX_RE.test(raw) || WAYSTONE_PROP_RE.test(raw) || TABLET_BASE_RE.test(raw);
   }
 
   function isWaystoneText(raw) {
     if (!isWaystoneOrTabletText(raw)) return false;
-    if (CLASS_TABLET_RE.test(raw) || (TABLET_BASE_RE.test(raw) && !CLASS_WAYSTONE_RE.test(raw) && !WAYSTONE_BASE_RE.test(raw))) return false;
+    if (CLASS_TABLET_RE.test(raw) || (TABLET_BASE_RE.test(raw) && !CLASS_WAYSTONE_RE.test(raw) && !WAYSTONE_BASE_RE.test(raw) && !WAYSTONE_TIER_PREFIX_RE.test(raw))) return false;
     return true;
   }
 
@@ -137,8 +144,9 @@
     const isTablet = CLASS_TABLET_RE.test(classLine) || (TABLET_BASE_RE.test(baseType) && !CLASS_WAYSTONE_RE.test(classLine));
     const isWaystone = CLASS_WAYSTONE_RE.test(classLine)
       || WAYSTONE_BASE_RE.test(baseType)
-      || (CLASS_MAP_RE.test(classLine) && (/^Waystone Tier:/im.test(raw) || WAYSTONE_BASE_RE.test(baseType)))
-      || (!itemClass && WAYSTONE_BASE_RE.test(baseType));
+      || WAYSTONE_TIER_PREFIX_RE.test(baseType)
+      || (CLASS_MAP_RE.test(classLine) && (WAYSTONE_PROP_RE.test(raw) || WAYSTONE_BASE_RE.test(baseType) || WAYSTONE_TIER_PREFIX_RE.test(baseType)))
+      || (!itemClass && (WAYSTONE_BASE_RE.test(baseType) || WAYSTONE_TIER_PREFIX_RE.test(baseType) || WAYSTONE_PROP_RE.test(raw)));
 
     if (!isWaystone && !isTablet && !options.allowFallbackParse) {
       throw new Error(
@@ -150,7 +158,8 @@
 
     // Extract tier
     let tier = null;
-    const baseTierMatch = WAYSTONE_BASE_RE.exec(baseType || identityLines.join(' '));
+    const baseTierMatch = WAYSTONE_BASE_RE.exec(baseType || identityLines.join(' '))
+      || WAYSTONE_TIER_PREFIX_RE.exec(baseType || identityLines.join(' '));
     if (baseTierMatch) tier = Number(baseTierMatch[1]);
 
     // Extract properties, flags, and sections

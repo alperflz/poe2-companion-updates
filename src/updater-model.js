@@ -72,12 +72,12 @@
     if (status === 'checking') {
       heroTitle = isTr ? 'Güncellemeler kontrol ediliyor…' : 'Checking for updates…';
       heroDesc = isTr
-        ? 'GitHub Releases üzerinden yeni PoE 2 Companion sürümü sorgulanıyor.'
-        : 'Checking GitHub Releases for a newer PoE 2 Companion release.';
+        ? 'GitHub Releases üzerinden yeni PoE2 Ashmark sürümü sorgulanıyor.'
+        : 'Checking GitHub Releases for a newer PoE2 Ashmark release.';
     } else if (status === 'available') {
       heroTitle = isTr
-        ? `PoE 2 Companion v${latestVer || '?'} hazır!`
-        : `PoE 2 Companion v${latestVer || '?'} is available!`;
+        ? `PoE2 Ashmark v${latestVer || '?'} hazır!`
+        : `PoE2 Ashmark v${latestVer || '?'} is available!`;
       heroDesc = isTr
         ? 'Güncelleme indirildiğinde Setup sihirbazı açılmadan doğrudan uygulama içinden uygulanacaktır.'
         : 'Once downloaded, the update applies directly in-place with no Setup wizard.';
@@ -115,7 +115,7 @@
         ? `${isTr ? 'Hata' : 'Details'}: ${state.errorDetail}`
         : (isTr ? 'İnternet bağlantını kontrol edip tekrar deneyebilir veya GitHub Releases sayfasını açabilirsin.' : 'Check your connection and retry, or download manually from GitHub Releases.');
     } else {
-      heroTitle = isTr ? `PoE 2 Companion v${curVer}` : `PoE 2 Companion v${curVer}`;
+      heroTitle = isTr ? `PoE2 Ashmark v${curVer}` : `PoE2 Ashmark v${curVer}`;
       heroDesc = isTr ? 'Yeni sürüm kontrolü başlatmak için "Tekrar Kontrol Et" butonunu kullan.' : 'Click Check Again to query GitHub Releases.';
     }
 
@@ -137,8 +137,8 @@
       canInstall: Boolean(state?.canInstall) && status === 'downloaded',
       showGithubFallback: status === 'error',
       labels: {
-        eyebrow: isTr ? 'UYGULAMA GÜNCELLEMESİ · CONQUERORS' : 'APPLICATION UPDATE · CONQUERORS',
-        title: isTr ? 'PoE 2 Companion Güncelleme Merkezi' : 'PoE 2 Companion Updater',
+        eyebrow: isTr ? 'POE2 ASHMARK · GÜNCELLEME' : 'POE2 ASHMARK · UPDATE',
+        title: isTr ? 'PoE2 Ashmark Güncelleme Merkezi' : 'PoE2 Ashmark Updater',
         current: isTr ? 'MEVCUT' : 'CURRENT',
         target: isTr ? 'HEDEF' : 'TARGET',
         step1: isTr ? 'Kontrol' : 'Check',

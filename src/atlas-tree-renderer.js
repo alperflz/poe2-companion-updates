@@ -79,6 +79,7 @@
     let treesList = []; // May render a single tree OR unified overview of all 7 Atlas trees
     let activeTreeId = 'core';
     let allocatedByTree = new Map();
+    let plannedByTree = new Map();
     let blockedByTree = new Map();
     let diffByTree = new Map();
     let hoveredId = null;
@@ -208,6 +209,10 @@
       else if (next.allocatedIds !== undefined && activeTreeId) {
         allocatedByTree = new Map([[activeTreeId, new Set(next.allocatedIds)]]);
       }
+      if (next.plannedByTree !== undefined) plannedByTree = next.plannedByTree;
+      else if (next.plannedIds !== undefined && activeTreeId) {
+        plannedByTree = new Map([[activeTreeId, new Set(next.plannedIds)]]);
+      }
       if (next.blockedByTree !== undefined) blockedByTree = next.blockedByTree;
       else if (next.blockedReasons !== undefined && activeTreeId) {
         blockedByTree = new Map([[activeTreeId, next.blockedReasons]]);
@@ -308,11 +313,11 @@
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Authentic PoE 2 obsidian cosmic backdrop
+      // Ashmark Deep Graphite (#0B0D0F) backdrop
       const grad = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.72);
-      grad.addColorStop(0, '#16130f');
-      grad.addColorStop(0.55, '#0d0f16');
-      grad.addColorStop(1, '#08090d');
+      grad.addColorStop(0, '#14181B');
+      grad.addColorStop(0.55, '#0F1316');
+      grad.addColorStop(1, '#0B0D0F');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -342,6 +347,7 @@
 
       for (const tr of visibleTrees) {
         const allocSet = allocatedByTree.get(tr.id) || new Set([tr.startNodeId]);
+        const planSet = plannedByTree.get(tr.id) || new Set();
         const blockedMap = blockedByTree.get(tr.id) || new Map();
         const diffObj = diffByTree.get(tr.id) || null;
         const nodesById = new Map((tr.nodes || []).map(n => [n.id, n]));
@@ -357,7 +363,7 @@
             ctx.save();
             ctx.font = `700 ${labelPx}px "Segoe UI", sans-serif`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = isCurrentActiveTree ? 'rgba(235, 208, 139, 0.82)' : 'rgba(180, 190, 210, 0.55)';
+            ctx.fillStyle = isCurrentActiveTree ? 'rgba(242, 245, 250, 0.90)' : 'rgba(177, 190, 208, 0.62)';
             ctx.fillText(String(options.getTreeLabel ? options.getTreeLabel(tr) : tr.name).toUpperCase(), sn.x, maxY + 135);
             ctx.restore();
           }
@@ -374,35 +380,42 @@
           }
           const bothAlloc = allocSet.has(a.id) && allocSet.has(b.id);
           const oneAlloc = allocSet.has(a.id) || allocSet.has(b.id);
-          const onPreview = isCurrentActiveTree && (allocSet.has(a.id) || previewSet.has(a.id)) && (allocSet.has(b.id) || previewSet.has(b.id)) && (previewSet.has(a.id) || previewSet.has(b.id));
+          const onPreview = isCurrentActiveTree && (planSet.has(a.id) || allocSet.has(a.id) || previewSet.has(a.id))
+            && (planSet.has(b.id) || allocSet.has(b.id) || previewSet.has(b.id))
+            && (previewSet.has(a.id) || previewSet.has(b.id));
+          const bothPlanned = (planSet.has(a.id) || allocSet.has(a.id)) && (planSet.has(b.id) || allocSet.has(b.id)) && !bothAlloc;
 
           ctx.save();
           ctx.beginPath();
           drawRichEdge(ctx, a, b, edge.arc);
           if (bothAlloc) {
-            ctx.strokeStyle = '#e4c188';
+            ctx.strokeStyle = '#A6C69E';
             ctx.lineWidth = activeLineW;
           } else if (onPreview) {
-            ctx.strokeStyle = '#6ec29e';
-            ctx.lineWidth = activeLineW * 0.9;
-            ctx.setLineDash([28, 18]);
+            ctx.strokeStyle = '#D4B66D';
+            ctx.lineWidth = activeLineW * 0.96;
+            ctx.setLineDash([12, 10]);
+          } else if (bothPlanned) {
+            ctx.strokeStyle = '#A6C0D0';
+            ctx.lineWidth = activeLineW * 0.92;
+            ctx.setLineDash([28, 16]);
           } else if (oneAlloc) {
-            ctx.strokeStyle = '#5c6a84';
+            ctx.strokeStyle = '#5E6A73';
             ctx.lineWidth = baseLineW * 1.15;
           } else {
-            ctx.strokeStyle = '#283042';
+            ctx.strokeStyle = '#414A52';
             ctx.lineWidth = baseLineW;
           }
           ctx.stroke();
           ctx.restore();
         }
 
-        // Draw Nodes (sorted so selected/hovered/allocated render on top)
+        // Draw Nodes (sorted so selected/hovered/allocated/planned render on top)
         const sorted = (tr.nodes || [])
           .filter(n => n.x >= minVX && n.x <= maxVX && n.y >= minVY && n.y <= maxVY)
           .sort((a, b) => {
-            const za = a.id === selectedId ? 4 : a.id === hoveredId ? 3 : allocSet.has(a.id) ? 2 : 0;
-            const zb = b.id === selectedId ? 4 : b.id === hoveredId ? 3 : allocSet.has(b.id) ? 2 : 0;
+            const za = a.id === selectedId ? 5 : a.id === hoveredId ? 4 : allocSet.has(a.id) ? 3 : planSet.has(a.id) ? 2 : 0;
+            const zb = b.id === selectedId ? 5 : b.id === hoveredId ? 4 : allocSet.has(b.id) ? 3 : planSet.has(b.id) ? 2 : 0;
             return za - zb;
           });
 
@@ -412,43 +425,44 @@
         for (const n of sorted) {
           const r = getNodeRadius(n);
           const isAlloc = allocSet.has(n.id);
-          const isPreview = isCurrentActiveTree && previewSet.has(n.id);
+          const isPlannedOnly = !isAlloc && planSet.has(n.id);
+          const isPreview = isCurrentActiveTree && !isAlloc && previewSet.has(n.id);
           const isHovered = hoveredId === n.id;
           const isSelected = selectedId === n.id;
           const isMatch = searchMatches.has(n.id);
           const isBlocked = blockedMap.has(n.id);
-          const isDiffAdd = diffObj?.toAdd?.has?.(n.id);
-          const isDiffRemove = diffObj?.toRemove?.has?.(n.id);
-          const dimSearch = hasSearch && !isMatch && !isAlloc && !isSelected && !isHovered;
+          const isDiffAdd = !isAlloc && (isPlannedOnly || Boolean(diffObj?.toAdd?.has?.(n.id)));
+          const isDiffRemove = Boolean(diffObj?.toRemove?.has?.(n.id));
+          const dimSearch = hasSearch && !isMatch && !isAlloc && !isPlannedOnly && !isSelected && !isHovered;
 
           ctx.save();
           if (dimSearch) ctx.globalAlpha = 0.25;
 
           // Selection / Diff / Search halo
-          if (isSelected || isHovered || isMatch || isDiffAdd || isDiffRemove) {
+          if (isSelected || isHovered || isMatch || isDiffAdd || isDiffRemove || isPreview) {
             ctx.beginPath();
             ctx.arc(n.x, n.y, r + strokeStd * 2.4, 0, Math.PI * 2);
             ctx.lineWidth = strokeStd * 1.9;
-            if (isSelected) ctx.strokeStyle = '#fff0cb';
-            else if (isMatch) ctx.strokeStyle = '#f2c76b';
-            else if (isDiffAdd) ctx.strokeStyle = '#52c48c';
-            else if (isDiffRemove) ctx.strokeStyle = '#e06c6c';
-            else ctx.strokeStyle = 'rgba(228, 193, 136, 0.72)';
+            if (isSelected) ctx.strokeStyle = '#A6C0D0';
+            else if (isMatch || isPreview) ctx.strokeStyle = '#D4B66D';
+            else if (isDiffAdd) ctx.strokeStyle = '#A6C0D0';
+            else if (isDiffRemove) ctx.strokeStyle = '#E0A7A2';
+            else ctx.strokeStyle = 'rgba(237, 240, 242, 0.78)';
             ctx.stroke();
           }
 
           traceNodePath(ctx, n.x, n.y, n, r);
-          ctx.fillStyle = isAlloc ? '#261e12' : (isPreview ? '#182d25' : (isBlocked ? '#221518' : '#141822'));
+          ctx.fillStyle = isAlloc ? '#222F29' : (isPreview ? '#353126' : (isPlannedOnly ? '#3B4954' : (isBlocked ? '#342628' : '#262C31')));
           ctx.fill();
 
           // Real clipped PoE 2 node icon
-          if (wantIcons && (scale >= 0.1 || n.type !== 'small' || isAlloc)) {
+          if (wantIcons && (scale >= 0.1 || n.type !== 'small' || isAlloc || isPlannedOnly)) {
             const img = getNodeIconImage(n);
             if (img) {
               ctx.save();
               traceNodePath(ctx, n.x, n.y, n, r * 0.88);
               ctx.clip();
-              ctx.globalAlpha = dimSearch ? 0.2 : (isAlloc ? 1 : (isBlocked ? 0.45 : 0.8));
+              ctx.globalAlpha = dimSearch ? 0.2 : (isAlloc || isPlannedOnly ? 0.95 : (isBlocked ? 0.45 : 0.8));
               const drawR = r * 0.94;
               ctx.drawImage(img, n.x - drawR, n.y - drawR, drawR * 2, drawR * 2);
               ctx.restore();
@@ -459,17 +473,20 @@
           ctx.lineWidth = n.type === 'keystone' || n.type === 'start' || n.type === 'multi_choice'
             ? strokeStd * 1.7
             : (n.type === 'notable' ? strokeStd * 1.4 : strokeStd);
-          ctx.strokeStyle = isAlloc ? '#ebd08b'
-            : isPreview ? '#6ec29e'
-            : isBlocked ? '#9d5156'
-            : (n.type === 'keystone' || n.type === 'multi_choice' ? '#9c7c4e' : (n.type === 'notable' ? '#706046' : '#3d465a'));
+          ctx.strokeStyle = isAlloc ? '#A6C69E'
+            : isPreview ? '#D4B66D'
+            : isPlannedOnly ? '#A6C0D0'
+            : isBlocked ? '#E0A7A2'
+            : (n.type === 'keystone' || n.type === 'multi_choice' ? '#D4B66D' : (n.type === 'notable' ? '#B8C2CB' : '#5E6A73'));
+          if (isPlannedOnly || isPreview) ctx.setLineDash([14, 9]);
           ctx.stroke();
+          ctx.setLineDash([]);
 
           if (n.type === 'notable' || n.type === 'keystone' || n.type === 'multi_choice') {
             ctx.beginPath();
             ctx.arc(n.x, n.y, r * 0.82, 0, Math.PI * 2);
             ctx.lineWidth = strokeStd * 0.65;
-            ctx.strokeStyle = isAlloc ? 'rgba(246, 223, 166, 0.55)' : 'rgba(212, 168, 87, 0.22)';
+            ctx.strokeStyle = isAlloc ? 'rgba(166, 198, 158, 0.55)' : 'rgba(212, 182, 109, 0.28)';
             ctx.stroke();
           }
 
@@ -478,9 +495,9 @@
             const ly = n.y - r * 0.66;
             ctx.beginPath();
             ctx.arc(lx, ly, r * 0.34, 0, Math.PI * 2);
-            ctx.fillStyle = '#2d1519';
+            ctx.fillStyle = '#342628';
             ctx.fill();
-            ctx.strokeStyle = '#d47070';
+            ctx.strokeStyle = '#E0A7A2';
             ctx.lineWidth = strokeStd * 0.9;
             ctx.stroke();
           }
@@ -515,9 +532,9 @@
             if (placedBoxes.some(b => !(lx + tw < b.x || lx > b.x + b.w || ly + th < b.y || ly > b.y + b.h))) continue;
           }
           placedBoxes.push({ x: lx, y: ly, w: tw, h: th });
-          ctx.strokeStyle = 'rgba(10, 12, 17, 0.94)';
+          ctx.strokeStyle = 'rgba(23, 27, 30, 0.94)';
           ctx.strokeText(short, n.x, ly);
-          ctx.fillStyle = (isAlloc || isSelected || isHovered) ? '#f6e1ae' : '#c4ccdc';
+          ctx.fillStyle = (isAlloc || isSelected || isHovered) ? '#EDF0F2' : '#BAC2C9';
           ctx.fillText(short, n.x, ly);
         }
       }
@@ -536,8 +553,8 @@
         const mOffY = my + mh / 2 - ((b.minY + b.maxY) / 2) * mScale;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(10, 12, 17, 0.9)';
-        ctx.strokeStyle = 'rgba(212, 168, 87, 0.35)';
+        ctx.fillStyle = 'rgba(29, 34, 38, 0.94)';
+        ctx.strokeStyle = '#5E6A73';
         ctx.lineWidth = 1;
         ctx.fillRect(mx, my, mw, mh);
         ctx.strokeRect(mx, my, mw, mh);
@@ -545,7 +562,7 @@
         for (const tr of visibleTrees) {
           const allocSet = allocatedByTree.get(tr.id) || new Set();
           for (const n of (tr.nodes || [])) {
-            ctx.fillStyle = allocSet.has(n.id) ? '#ecc878' : '#58627a';
+            ctx.fillStyle = allocSet.has(n.id) ? '#A6C69E' : '#5E6A73';
             ctx.beginPath();
             ctx.arc(n.x * mScale + mOffX, n.y * mScale + mOffY, n.type === 'small' ? 1.4 : 2.5, 0, Math.PI * 2);
             ctx.fill();
@@ -554,7 +571,7 @@
 
         const tl = screenToWorld(0, 0, w, h);
         const br = screenToWorld(w, h, w, h);
-        ctx.strokeStyle = '#6ec29e';
+        ctx.strokeStyle = '#A6C0D0';
         ctx.strokeRect(
           Math.max(mx, tl.x * mScale + mOffX),
           Math.max(my, tl.y * mScale + mOffY),

@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$ConfigPath = "",
   [int]$ParentPid = 0,
   [string]$InstallerPath = "",
@@ -46,11 +46,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $arrowChar = [char]0x2192
 $isTr = ($Lang -eq "tr")
-$txtEyebrow  = if ($isTr) { "POE 2 COMPANION · GÜNCELLEME MERKEZİ" } else { "POE 2 COMPANION · UPDATER" }
+$txtEyebrow  = if ($isTr) { "POE2 ASHMARK · GÜNCELLEME MERKEZİ" } else { "POE2 ASHMARK · UPDATER" }
 $txtHeader   = "v$($FromVersion.TrimStart('v'))  $arrowChar  v$($ToVersion.TrimStart('v'))"
 $txtStepWait = if ($isTr) { "Uygulama kapatılıyor ve dosyalar hazırlanıyor…" } else { "Closing app and preparing update files…" }
 $txtStepInst = if ($isTr) { "Yeni sürüm sessizce uygulanıyor…" } else { "Applying update silently in-place…" }
-$txtStepDone = if ($isTr) { "Güncelleme tamamlandı, PoE 2 Companion başlatılıyor…" } else { "Update complete, launching PoE 2 Companion…" }
+$txtStepDone = if ($isTr) { "Güncelleme tamamlandı, PoE2 Ashmark başlatılıyor…" } else { "Update complete, launching PoE2 Ashmark…" }
 $txtFooter   = if ($isTr) { "Setup sihirbazı olmadan doğrudan güncellenir" } else { "Seamless in-place update · no Setup wizard" }
 $txtRetry    = if ($isTr) { "Tekrar Dene" } else { "Retry" }
 $txtClose    = if ($isTr) { "Kapat" } else { "Close" }
@@ -58,7 +58,7 @@ $txtClose    = if ($isTr) { "Kapat" } else { "Close" }
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PoE 2 Companion Updater"
+        Title="PoE2 Ashmark Updater"
         Width="460" Height="232"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -67,14 +67,14 @@ $txtClose    = if ($isTr) { "Kapat" } else { "Close" }
         Topmost="True"
         ResizeMode="NoResize"
         ShowInTaskbar="True">
-  <Border CornerRadius="12" BorderThickness="1.2" Padding="20">
+  <Border CornerRadius="5" BorderThickness="1" Padding="20">
     <Border.BorderBrush>
-      <SolidColorBrush Color="#C9A56B" Opacity="0.62"/>
+      <SolidColorBrush Color="#394147" Opacity="1"/>
     </Border.BorderBrush>
     <Border.Background>
       <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#141822" Offset="0"/>
-        <GradientStop Color="#0B0D12" Offset="1"/>
+        <GradientStop Color="#23272C" Offset="0"/>
+        <GradientStop Color="#1B2023" Offset="1"/>
       </LinearGradientBrush>
     </Border.Background>
     <Grid>
@@ -91,36 +91,36 @@ $txtClose    = if ($isTr) { "Kapat" } else { "Close" }
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="8" Background="#090B10" BorderBrush="#C9A56B" BorderThickness="1" Padding="3" Margin="0,0,12,0">
+        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="5" Background="#121819" BorderBrush="#394147" BorderThickness="1" Padding="4" Margin="0,0,12,0">
           <Image x:Name="LogoImg" Stretch="Uniform"/>
         </Border>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock x:Name="EyebrowText" FontSize="10" FontWeight="Bold" Foreground="#C9A56B" FontFamily="Segoe UI"/>
-          <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" Foreground="#F6E7C8" Margin="0,2,0,0" FontFamily="Segoe UI"/>
+          <TextBlock x:Name="EyebrowText" FontSize="10" FontWeight="Bold" Foreground="#C4D0D6" FontFamily="Segoe UI"/>
+          <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" Foreground="#E8ECEE" Margin="0,2,0,0" FontFamily="Segoe UI"/>
         </StackPanel>
-        <TextBlock Grid.Column="2" x:Name="PctText" FontSize="14" FontWeight="Bold" Foreground="#F0CA7D" VerticalAlignment="Center" FontFamily="Segoe UI"/>
+        <TextBlock Grid.Column="2" x:Name="PctText" FontSize="14" FontWeight="Bold" Foreground="#E1C27B" VerticalAlignment="Center" FontFamily="Segoe UI"/>
       </Grid>
 
-      <TextBlock Grid.Row="1" x:Name="StatusText" FontSize="12.5" Foreground="#D7DEEA" TextWrapping="Wrap" Margin="0,0,0,12" FontFamily="Segoe UI"/>
+      <TextBlock Grid.Row="1" x:Name="StatusText" FontSize="12.5" Foreground="#C4CDD2" TextWrapping="Wrap" Margin="0,0,0,12" FontFamily="Segoe UI"/>
 
       <StackPanel Grid.Row="2" VerticalAlignment="Top">
-        <Border Height="10" CornerRadius="5" Background="#07090D" BorderBrush="#262C3B" BorderThickness="1" ClipToBounds="True">
-          <Border x:Name="ProgressFill" Height="8" HorizontalAlignment="Left" CornerRadius="4" Width="20">
+        <Border Height="10" CornerRadius="4" Background="#111517" BorderBrush="#394147" BorderThickness="1" ClipToBounds="True">
+          <Border x:Name="ProgressFill" Height="8" HorizontalAlignment="Left" CornerRadius="3" Width="20">
             <Border.Background>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#B88A42" Offset="0"/>
-                <GradientStop Color="#F0CA7D" Offset="1"/>
+                <GradientStop Color="#97A7B1" Offset="0"/>
+                <GradientStop Color="#D1DADF" Offset="1"/>
               </LinearGradientBrush>
             </Border.Background>
           </Border>
         </Border>
         <StackPanel x:Name="ErrorActions" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0" Visibility="Collapsed">
-          <Button x:Name="RetryBtn" Content="Retry" Padding="12,5" Margin="0,0,8,0" Background="#B88A42" Foreground="#0B0D12" FontWeight="Bold" BorderThickness="0" Cursor="Hand" FontFamily="Segoe UI"/>
-          <Button x:Name="CloseBtn" Content="Close" Padding="12,5" Background="#1D2230" Foreground="#D7DEEA" FontWeight="SemiBold" BorderBrush="#343C50" BorderThickness="1" Cursor="Hand" FontFamily="Segoe UI"/>
+          <Button x:Name="RetryBtn" Content="Retry" Padding="12,5" Margin="0,0,8,0" Background="#B4C1C9" Foreground="#101518" FontWeight="Bold" BorderThickness="0" Cursor="Hand" FontFamily="Segoe UI"/>
+          <Button x:Name="CloseBtn" Content="Close" Padding="12,5" Background="#191E21" Foreground="#E8ECEE" FontWeight="SemiBold" BorderBrush="#4C5961" BorderThickness="1" Cursor="Hand" FontFamily="Segoe UI"/>
         </StackPanel>
       </StackPanel>
 
-      <TextBlock Grid.Row="3" x:Name="FooterText" FontSize="10.5" Foreground="#7D879A" VerticalAlignment="Bottom" FontFamily="Segoe UI"/>
+      <TextBlock Grid.Row="3" x:Name="FooterText" FontSize="10.5" Foreground="#A3AFB6" VerticalAlignment="Bottom" FontFamily="Segoe UI"/>
     </Grid>
   </Border>
 </Window>
@@ -301,12 +301,18 @@ $timer.Add_Tick({
 
   if ($script:stage -eq "done") {
     $script:waitTicks++
-    if ($script:waitTicks -eq 2 -and $AppExe -and (Test-Path -LiteralPath $AppExe)) {
-      Write-UpdLog "Launching updated app: $AppExe"
-      try {
-        Start-Process -FilePath $AppExe -ArgumentList "--updated" -WorkingDirectory $InstallDir
-      } catch {
-        Write-UpdLog "App launch err: $($_.Exception.Message)"
+    if ($script:waitTicks -eq 2) {
+      $launchExe = if ($AppExe -and (Test-Path -LiteralPath $AppExe)) { $AppExe }
+        elseif ($InstallDir -and (Test-Path -LiteralPath (Join-Path $InstallDir "PoE2 Ashmark.exe"))) { Join-Path $InstallDir "PoE2 Ashmark.exe" }
+        elseif ($InstallDir -and (Test-Path -LiteralPath (Join-Path $InstallDir "PoE2 Companion.exe"))) { Join-Path $InstallDir "PoE2 Companion.exe" }
+        else { "" }
+      if ($launchExe) {
+        Write-UpdLog "Launching updated app: $launchExe"
+        try {
+          Start-Process -FilePath $launchExe -ArgumentList "--updated" -WorkingDirectory $InstallDir
+        } catch {
+          Write-UpdLog "App launch err: $($_.Exception.Message)"
+        }
       }
     }
     if ($script:waitTicks -ge 8) {

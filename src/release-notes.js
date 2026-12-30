@@ -9,6 +9,72 @@
 
   const RELEASE_NOTES = [
     {
+      version: '0.9.0',
+      date: '2026-12-30',
+      title: {
+        en: 'PoE2 Ashmark Rebrand, Home Hub, Build Link Sync & Diff, Atlas Readiness & Waystone Endgame Calibration',
+        tr: 'PoE2 Ashmark Marka Dönüşümü, Ana Sayfa Hub, Linkten Build Güncelleme & Diff, Atlas Hazırlık ve Waystone Optimizasyonu'
+      },
+      summary: {
+        en: 'Rebrands the application, executable, installer, and updater to PoE2 Ashmark with an Obsidian Graphite & Brushed Silver design, blurred Windows titlebar, and custom backdrops across every module. Adds an interactive Home Hub, Build Link Sync & Diff Changelog, in-place Atlas build/readiness planning, a Trade matching fix for Diamond option modifiers, and calibrated 8–10 Mod / High-Rarity Waystone scoring.',
+        tr: 'Uygulamayı, EXE/kurulum paketini ve güncelleyiciyi PoE2 Ashmark markasına taşır; koyu grafit & mat gümüş yüzeyler, buzlu cam Windows başlık çubuğu ve tüm sayfalara özel atmosfer görselleri sunar. Yeni Ana Sayfa Hub, Linkten Build Güncelleme & Değişiklik Raporu (Diff), Atlas "Haritaya Girmeden Önce" risk kartı, Trade Diamond stat düzeltmesi ve 8–10 Mod / Yüksek Rarity Waystone puanlamasını içerir.'
+      },
+      sections: [
+        {
+          heading: {
+            en: 'PoE2 Ashmark Brand, Design System & Home Hub',
+            tr: 'PoE2 Ashmark Marka Kimliği, Tasarım Dili & Ana Sayfa Hub'
+          },
+          items: {
+            en: [
+              'Full visual rebrand to PoE2 Ashmark (logo, EXE & Setup icon, frosted smoky Windows titlebar, obsidian graphite panels, brushed silver CTAs, and atmospheric backdrops across all 10 workspaces).',
+              'Added the Home Hub start screen showing your active build portrait, quick Planner/Library actions, active league & filter strip, recent price check history, and categorized module launcher.',
+              'Updated the In-App Updater Center, standalone silent PowerShell updater, and Trade / Waystone overlays to PoE2 Ashmark branding and colors.'
+            ],
+            tr: [
+              'Uygulama adı, EXE/kurulum ikonu, buzlu cam Windows başlık çubuğu, koyu grafit kartlar, gümüş birincil butonlar ve 10 modül arka planıyla PoE2 Ashmark kimliğine geçildi.',
+              'Uygulama açılışını aktif build kartı, lig/filtre durumu, son fiyat sorguları ve tek tıkla araç erişimi sunan Ana Sayfa Hub ile yeniledi.',
+              'Uygulama içi Güncelleme Merkezi, sessiz PowerShell güncelleyici ve Trade / Waystone overlay ekranları PoE2 Ashmark logosu ve renkleriyle uyarlandı.'
+            ]
+          }
+        },
+        {
+          heading: {
+            en: 'Build Link Sync & Changelog Diff + Atlas Readiness',
+            tr: 'Linkten Build Güncelleme (Diff) & Atlas Harita Hazırlığı'
+          },
+          items: {
+            en: [
+              'Added Build Link Sync & Changelog Diff: re-fetch pobb.in, Mobalytics, or poe.ninja builds via button or optional background pobb.in auto-check, inspect slot-by-slot gear/mod/rune, gem level, and passive node differences, and preserve personal quest/note progress.',
+              'Integrated a direct build selector & URL importer into Atlas & Endgame, added the "Before Entering Map" Waystone + Tablet compatibility card, and highlighted next Atlas passive routes.'
+            ],
+            tr: [
+              'Build Arşivi ve Planlayıcı\'ya "Linkten Güncelle" ve arka plan pobb.in otomatik kontrolü eklendi; yeni sürümde değişen eşyalar, rün/stat farkları, gem seviyeleri ve pasif düğümler net değişiklik raporu olarak gösterilir.',
+              'Atlas & Endgame ekranına doğrudan build seçici/içe aktarma, "Haritaya Girmeden Önce" risk kartı ve sıradaki Atlas hedef rotası vurgulaması eklendi.'
+            ]
+          }
+        },
+        {
+          heading: {
+            en: 'Map / Waystone Analyzer & Trade Overlay Fixes',
+            tr: 'Harita / Waystone Analizi & Trade Overlay İyileştirmeleri'
+          },
+          items: {
+            en: [
+              'Fixed the packaged .exe "Bundled dataset loader is only available in Node/Electron main process" crash in Map Analyzer by loading Passive Tree keystone data safely via IPC.',
+              'Calibrated Waystone scoring for PoE 2 Endgame (8–10 Mod corrupted maps, 30–40%+ Item/Monster Rarity, Overrun by the Abyssal), added Market/Farm Tier badges (S+ / S / A / B / C), and added a poe2way-style Stash Regex copy tool.',
+              'Fixed Diamond option-suffixed Trade stat matching (0/2 vs 2/2 mismatch), locked listing filter snapshots against live edits, separated lowest vs median prices, and raised right-panel readability.'
+            ],
+            tr: [
+              'Paketli .exe açılışında Harita Analizi\'nin "Bundled dataset loader..." hatası verip çalışmaması IPC tabanlı güvenli pasif ağaç yüklemesiyle tamamen giderildi.',
+              'Waystone puanlaması PoE 2 Endgame metasına uyarlandı (8–10 Mod, %30–40+ Rarity ve Overrun Abyssal çarpanları), Tier S+/S/A/B/C değerleme rozeti ve poe2way tarzı Stash Filter Regex kopyalayıcı eklendi.',
+              'Trade Overlay\'de Diamond option statlarının ilan karşılaştırmasında 0/2 görünme hatası çözüldü, en düşük / medyan fiyat özeti ayrıştırıldı ve panel opaklığı güçlendirildi.'
+            ]
+          }
+        }
+      ]
+    },
+    {
       version: '0.8.15',
       date: '2026-12-28',
       title: {

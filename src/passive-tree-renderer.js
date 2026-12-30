@@ -5,10 +5,10 @@
   'use strict';
 
   const SET_COLORS = {
-    0: '#e4c188', // Shared (Warm Gold)
-    1: '#63a4e6', // Weapon Set I (Muted Blue)
-    2: '#db7c5e', // Weapon Set II (Muted Copper)
-    3: '#52b89a'  // Weapon Set III (Muted Teal)
+    0: '#D4B66D', // Shared (Matte Gold)
+    1: '#A6C0D0', // Weapon Set I (Smoke Ice)
+    2: '#E0A7A2', // Weapon Set II (Muted Coral)
+    3: '#A6C69E'  // Weapon Set III (Sage Green)
   };
 
   function getNodeBaseRadius(node) {
@@ -421,11 +421,11 @@
       const { w, h, dpr } = getCanvasSize();
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#0c0f15';
+      ctx.fillStyle = '#0B0D0F';
       ctx.fillRect(0, 0, w, h);
 
       if (!tree) {
-        ctx.fillStyle = '#9ea6b6';
+        ctx.fillStyle = '#C4CDD2';
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Loading Passive Tree data…', w / 2, h / 2);
@@ -434,7 +434,7 @@
       }
 
       if (viewScope === 'ascendancy' && !state?.ascendancy) {
-        ctx.fillStyle = '#9ea6b6';
+        ctx.fillStyle = '#BAC2C9';
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Select an Ascendancy above to view its Ascendancy tree.', w / 2, h / 2);
@@ -468,20 +468,20 @@
         const proj = getCenterAscProjection();
         const mr = proj ? proj.medallionRadius : 1140;
         const grad = ctx.createRadialGradient(0, 0, 80, 0, 0, mr);
-        grad.addColorStop(0, 'rgba(30, 26, 22, 0.55)');
-        grad.addColorStop(0.82, 'rgba(15, 19, 28, 0.85)');
-        grad.addColorStop(1, 'rgba(11, 14, 21, 0.94)');
+        grad.addColorStop(0, 'rgba(38, 51, 68, 0.55)');
+        grad.addColorStop(0.82, 'rgba(25, 34, 45, 0.85)');
+        grad.addColorStop(1, 'rgba(16, 21, 29, 0.94)');
         ctx.beginPath();
         ctx.arc(0, 0, mr, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.strokeStyle = state?.ascendancy ? 'rgba(228,193,136,0.34)' : 'rgba(120,135,160,0.22)';
+        ctx.strokeStyle = state?.ascendancy ? 'rgba(232,177,132,0.42)' : 'rgba(55,70,89,0.7)';
         ctx.lineWidth = Math.max(7, 1.5 / scale);
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(0, 0, mr - 55, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(228,193,136,0.12)';
+        ctx.strokeStyle = 'rgba(55,70,89,0.55)';
         ctx.lineWidth = Math.max(4, 0.9 / scale);
         ctx.stroke();
 
@@ -497,7 +497,7 @@
             ctx.save();
             ctx.beginPath();
             ctx.setLineDash([28, 22]);
-            ctx.strokeStyle = 'rgba(228,193,136,0.32)';
+            ctx.strokeStyle = 'rgba(232,177,132,0.38)';
             ctx.lineWidth = Math.max(7, 1.4 / scale);
             ctx.moveTo(pc.x, pc.y);
             ctx.lineTo(pa.x, pa.y);
@@ -508,7 +508,7 @@
             const titlePx = Math.max(36, Math.round(12 / scale));
             ctx.save();
             ctx.font = `700 ${titlePx}px "Segoe UI", sans-serif`;
-            ctx.fillStyle = 'rgba(228,193,136,0.38)';
+            ctx.fillStyle = 'rgba(232,177,132,0.45)';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(state.ascendancy.toUpperCase(), 0, -mr + Math.max(85, 22 / scale));
@@ -518,7 +518,7 @@
           const hintPx = Math.max(34, Math.round(11 / scale));
           ctx.save();
           ctx.font = `600 ${hintPx}px "Segoe UI", sans-serif`;
-          ctx.fillStyle = 'rgba(158,166,182,0.45)';
+          ctx.fillStyle = 'rgba(170,183,198,0.48)';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('No Ascendancy Selected', 0, 0);
@@ -532,9 +532,9 @@
           const rad = Math.max(box.maxX - box.minX, box.maxY - box.minY) * 0.58 + 160;
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(228,193,136,0.035)';
+          ctx.fillStyle = 'rgba(38,51,68,0.18)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(228,193,136,0.28)';
+          ctx.strokeStyle = 'rgba(232,177,132,0.34)';
           ctx.lineWidth = Math.max(6, 1.5 / scale);
           ctx.stroke();
         }
@@ -570,18 +570,18 @@
         } else if ((wsA || wsB) && scale >= 0.04) {
           availEdges.push(edge);
         } else {
-          drawEdgeSegment(edge, '#262e3e', baseLineW, false);
+          drawEdgeSegment(edge, '#414A52', baseLineW, false);
         }
       }
 
       for (const edge of availEdges) {
-        drawEdgeSegment(edge, '#49566e', baseLineW * 1.15, false);
+        drawEdgeSegment(edge, '#5E6A73', baseLineW * 1.15, false);
       }
       for (const { edge, edgeColor } of activeEdges) {
         drawEdgeSegment(edge, edgeColor, activeLineW, false);
       }
       for (const edge of previewEdges) {
-        drawEdgeSegment(edge, '#f3d9a4', activeLineW * 1.2, true);
+        drawEdgeSegment(edge, '#A6C0D0', activeLineW * 1.2, true);
       }
 
       // Draw Nodes (collect visible -> sort allocated on top so stacked choice nodes never hide active picks)
@@ -620,29 +620,29 @@
           if (!iconUrlMap.has(effIcon)) neededIcons.push(effIcon);
         }
 
-        let fill = '#151923';
-        let stroke = '#374152';
+        let fill = '#1E2225';
+        let stroke = '#465159';
         let lineW = strokeStd;
 
         if (isAlloc) {
-          fill = '#251e13';
+          fill = '#333F48';
           stroke = primaryColorForSets(ws);
           lineW = strokeStd * 1.65;
           if (viewMode > 0 && ws.length > 0 && !ws.includes(viewMode)) {
-            fill = '#141821';
-            stroke = '#444b5c';
+            fill = '#1E2225';
+            stroke = '#465159';
           }
         } else if (isGranted) {
-          fill = '#21192e';
-          stroke = '#b892e6';
+          fill = '#333F48';
+          stroke = '#98BDD3';
           lineW = strokeStd * 1.6;
         } else if (isReach) {
-          fill = '#1b2230';
-          stroke = '#7688a3';
+          fill = '#2A3034';
+          stroke = '#A3AFB6';
         }
 
         if (isPreview) {
-          stroke = '#f3d9a4';
+          stroke = '#A6C0D0';
           lineW = strokeStd * 1.9;
         }
 
@@ -687,7 +687,7 @@
         // Socketed jewel fallback dot when texture unavailable
         if (node.isJewelSocket && state?.jewelAssignments?.[node.id] && !getNodeIconImage(node)) {
           ctx.beginPath();
-          ctx.fillStyle = '#e4c188';
+          ctx.fillStyle = '#D4B66D';
           ctx.arc(px, py, r * 0.42, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -696,13 +696,13 @@
         if (compareSet) {
           if (compareSet.added.has(node.id)) {
             ctx.beginPath();
-            ctx.strokeStyle = '#52c48c';
+            ctx.strokeStyle = '#A6C69E';
             ctx.lineWidth = lineW * 1.5;
             ctx.arc(px, py, r + lineW * 2, 0, Math.PI * 2);
             ctx.stroke();
           } else if (compareSet.removed.has(node.id)) {
             ctx.beginPath();
-            ctx.strokeStyle = '#e06c6c';
+            ctx.strokeStyle = '#E0A7A2';
             ctx.lineWidth = lineW * 1.5;
             ctx.arc(px, py, r + lineW * 2, 0, Math.PI * 2);
             ctx.stroke();
@@ -712,7 +712,7 @@
         // Search highlight halo
         if (isSearch) {
           ctx.beginPath();
-          ctx.strokeStyle = '#f2c76b';
+          ctx.strokeStyle = '#D4B66D';
           ctx.lineWidth = strokeStd * 2;
           ctx.arc(px, py, r + strokeStd * 3.1, 0, Math.PI * 2);
           ctx.stroke();
@@ -721,7 +721,7 @@
         // Selected / Hovered crisp ring
         if (isSel || isHov) {
           ctx.beginPath();
-          ctx.strokeStyle = isSel ? '#fff3d6' : '#e4c188';
+          ctx.strokeStyle = isSel ? '#A6C0D0' : '#EDF0F2';
           ctx.lineWidth = strokeStd * 2.1;
           ctx.arc(px, py, r + strokeStd * 2.1, 0, Math.PI * 2);
           ctx.stroke();
@@ -734,7 +734,7 @@
           if (node.isAttribute && isAlloc && scale >= 0.075 && !getNodeIconImage(node)) {
             const attrName = state.attributeOverrides?.[node.id] || node.options?.[0]?.name || 'A';
             const letter = attrName.charAt(0).toUpperCase();
-            ctx.fillStyle = letter === 'S' ? '#e07b5c' : letter === 'D' ? '#63c48c' : '#63a4e6';
+            ctx.fillStyle = letter === 'S' ? '#D4B66D' : letter === 'D' ? '#A6C69E' : '#A6C0D0';
             ctx.font = `700 ${Math.round(r * 0.9)}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -774,9 +774,9 @@
             if (collides) continue;
           }
           placedBoxes.push({ x: lx, y: ly, w: tw, h: th });
-          ctx.strokeStyle = 'rgba(12,15,21,0.94)';
+          ctx.strokeStyle = 'rgba(23,27,30,0.94)';
           ctx.strokeText(node.name, px, ly);
-          ctx.fillStyle = (isAlloc || isSel || isHov) ? '#f3e5cb' : '#a8b1c2';
+          ctx.fillStyle = (isAlloc || isSel || isHov) ? '#EDF0F2' : '#BAC2C9';
           ctx.fillText(node.name, px, ly);
         }
       }
@@ -793,8 +793,8 @@
         minimapRect = { x: mx, y: my, w: mw, h: mh };
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = 'rgba(11, 14, 20, 0.90)';
-        ctx.strokeStyle = 'rgba(228, 193, 136, 0.28)';
+        ctx.fillStyle = 'rgba(29, 34, 38, 0.92)';
+        ctx.strokeStyle = '#414A52';
         ctx.lineWidth = 1;
         ctx.fillRect(mx, my, mw, mh);
 
@@ -812,7 +812,7 @@
           const n = tree.nodes.get(id);
           if (!n || !isNodeInScope(n)) continue;
           const p = getNodePos(n);
-          ctx.fillStyle = n.type === 'classStart' || n.type === 'ascStart' ? '#ffffff' : primaryColorForSets(state.allocated[id].weaponSets);
+          ctx.fillStyle = n.type === 'classStart' || n.type === 'ascStart' ? '#EDF0F2' : primaryColorForSets(state.allocated[id].weaponSets);
           const dotSize = (n.type === 'classStart' || n.type === 'ascStart') ? 3.8 : 2.3;
           ctx.fillRect(ox + p.x * mScale - dotSize / 2, oy + p.y * mScale - dotSize / 2, dotSize, dotSize);
         }
@@ -821,7 +821,7 @@
         const vy1 = oy + minVY * mScale;
         const vw = (maxVX - minVX) * mScale;
         const vh = (maxVY - minVY) * mScale;
-        ctx.strokeStyle = '#e4c188';
+        ctx.strokeStyle = '#A6C0D0';
         ctx.lineWidth = 1.2;
         ctx.strokeRect(
           Math.max(mx + 1, vx1),
@@ -829,7 +829,7 @@
           Math.min(mw - 2, Math.max(6, vw)),
           Math.min(mh - 2, Math.max(6, vh))
         );
-        ctx.strokeStyle = 'rgba(228, 193, 136, 0.28)';
+        ctx.strokeStyle = '#414A52';
         ctx.strokeRect(mx, my, mw, mh);
         ctx.restore();
       }

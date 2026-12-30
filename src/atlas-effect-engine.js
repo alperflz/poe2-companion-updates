@@ -290,8 +290,251 @@
     };
   }
 
+  /**
+   * Evaluates "Before Entering Map" readiness for Atlas Overview:
+   * - Separates Waystone hazard & build compatibility from Atlas/Tablet reward scaling
+   * - Detects build changes since stored Waystone history snapshot and either recalculates
+   *   with current build context or marks stale if raw item text cannot be evaluated
+   * - Never converts missing material prices to 0
+   * - Marks unidentified / missing build traits transparently as Unknown
+   */
+  function evaluatePreMapReadiness(input = {}) {
+    const strategySummary = evaluateStrategyEffects(input);
+    const activeTablets = Array.isArray(input.tablets) ? input.tablets.slice(0, strategySummary.slotRule.slots) : [];
+    const buildContext = input.buildContext || { mode: 'generic' };
+    const currentSignature = input.currentBuildSignature || buildContext.signature || buildContext.mode || 'generic';
+    const league = input.league || 'Conquerors of Wraeclast';
+
+    let costStatus = 'no_tablets';
+    let costValueExalted = null;
+    const ecoSynced = Boolean(input.economyState && Array.isArray(input.economyState.items) && input.economyState.items.length);
+    const costSourceEn = ecoSynced ? `Economy Hub (${league})` : 'Economy Hub (Not synced)';
+    const costSourceTr = ecoSynced ? `Ekonomi Merkezi (${league})` : 'Ekonomi Merkezi (Senkronize değil)';
+
+    if (activeTablets.length > 0) {
+      const details = strategySummary.economics.tabletCostDetails || [];
+      const priced = details.filter(d => d.perUseExalted != null);
+      if (priced.length === activeTablets.length) {
+        costStatus = 'verified';
+        costValueExalted = Math.round(priced.reduce((s, d) => s + d.perUseExalted, 0) * 100) / 100;
+      } else if (priced.length > 0) {
+        costStatus = 'partial_unpriced';
+        costValueExalted = Math.round(priced.reduce((s, d) => s + d.perUseExalted, 0) * 100) / 100;
+      } else {
+        costStatus = 'unpriced';
+        costValueExalted = null;
+      }
+    }
+
+    const scopeNote = {
+      en: 'Risk & build compatibility evaluate the Waystone modifiers against the active character basis. Atlas nodes and slotted Tablets affect Area/Boss scaling and are reported in Strategy scope without fabricating combined lethality or drop odds.',
+      tr: 'Risk ve build uyumluluğu, Waystone modlarını seçili karakter temeline göre değerlendirir. Atlas düğümleri ve takılı Tabletler alan/boss ölçeklemesini etkiler; doğrulanmamış bileşik ölüm/drop olasılığı uydurulmadan Strateji kapsamında ayrıştırılır.'
+    };
+
+    const latest = input.latestWaystoneEntry || null;
+    if (!latest) {
+      return {
+        status: 'empty',
+        riskLevel: 'Unknown',
+        waystone: null,
+        provenance: 'none',
+        staleSnapshot: false,
+        buildContext: {
+          mode: buildContext.mode || 'generic',
+          buildName: buildContext.buildName || '',
+          signature: currentSignature,
+          dataAvailable: false,
+          missingNotes: []
+        },
+        warnings: [],
+        strategySummary,
+        cost: { status: costStatus, valueExalted: costValueExalted, currency: 'Ex', sourceEn: costSourceEn, sourceTr: costSourceTr },
+        scopeNote
+      };
+    }
+
+    const storedSig = latest.buildContextMeta?.signature || '';
+    const staleSnapshot = Boolean(storedSig && storedSig !== currentSignature);
+
+    let parsed = null;
+    let analysis = null;
+    if (latest.rawText && typeof input.parseWaystoneFn === 'function' && typeof input.analyzeWaystoneFn === 'function') {
+      try {
+        parsed = input.parseWaystoneFn(latest.rawText);
+        analysis = input.analyzeWaystoneFn(parsed, {
+          profileId: latest.profileId || 'balanced',
+          buildContext
+        });
+      } catch {}
+    }
+
+    if (!analysis || !parsed) {
+      return {
+        status: 'stale_needs_reanalysis',
+        riskLevel: 'Unknown',
+        waystone: {
+          title: latest.title || 'Waystone',
+          subtitle: latest.subtitle || '',
+          tier: latest.tier || null,
+          corrupted: Boolean(latest.corrupted),
+          unidentified: Boolean(latest.unidentified),
+          savedAt: latest.savedAt || null,
+          rawText: latest.rawText || ''
+        },
+        provenance: 'stale_needs_reanalysis',
+        staleSnapshot: true,
+        storedBuildLabel: latest.buildContextMeta?.sourceLabel || '',
+        buildContext: {
+          mode: buildContext.mode || 'generic',
+          buildName: buildContext.buildName || '',
+          signature: currentSignature,
+          dataAvailable: false,
+          missingNotes: ['Stored Waystone raw text unavailable for live recalculation; open Map Analyzer to re-analyze.']
+        },
+        warnings: [
+          {
+            severity: 'unknown',
+            origin: 'unverified',
+            sourceModText: latest.title || 'Stored Waystone snapshot',
+            whyEn: 'Waystone snapshot was scored for another state or lacks raw text; re-analyze before entering map.',
+            whyTr: 'Kayıtlı Waystone başka bir profil için hesaplandı veya ham metni eksik; haritaya girmeden önce Harita Analizinde yeniden analiz edin.'
+          }
+        ],
+        strategySummary,
+        cost: { status: costStatus, valueExalted: costValueExalted, currency: 'Ex', sourceEn: costSourceEn, sourceTr: costSourceTr },
+        scopeNote
+      };
+    }
+
+    const compat = analysis.buildCompat || {};
+    const diff = analysis.difficulty || {};
+    const warnings = [];
+    const seenMods = new Set();
+
+    const pushWarning = w => {
+      const normMod = String(w.sourceModText || '').trim().toLowerCase();
+      const k = normMod || `${w.severity}::${w.whyEn}`;
+      if (seenMods.has(k)) return;
+      seenMods.add(k);
+      warnings.push(w);
+    };
+
+    if (parsed.unidentified) {
+      pushWarning({
+        severity: 'unknown',
+        origin: 'unverified',
+        sourceModText: 'Unidentified',
+        whyEn: 'Waystone is unidentified; all modifiers, hazards, and revives are Unknown until identified.',
+        whyTr: 'Waystone tanımlanmamış (Unidentified); tanımlanana kadar modlar, tehlikeler ve canlanma hakkı Bilinmiyor.'
+      });
+    } else {
+      for (const c of (compat.criticalConflicts || [])) {
+        const srcText = Array.isArray(c.sourceMods) && c.sourceMods.length ? c.sourceMods.join(' | ') : c.title;
+        pushWarning({
+          severity: c.severity || 'critical',
+          origin: 'build_conflict',
+          sourceModText: srcText,
+          whyEn: `${c.title} — ${c.detail}`,
+          whyTr: `${c.title} — ${c.detail}`
+        });
+      }
+      for (const m of (compat.manageableWarnings || [])) {
+        const srcText = Array.isArray(m.sourceMods) && m.sourceMods.length ? m.sourceMods.join(' | ') : m.title;
+        pushWarning({
+          severity: m.severity || 'high',
+          origin: compat.available ? 'build_conflict' : 'waystone_hazard',
+          sourceModText: srcText,
+          whyEn: `${m.title} — ${m.detail}`,
+          whyTr: `${m.title} — ${m.detail}`
+        });
+      }
+      for (const h of (diff.hazards || [])) {
+        if (!['critical', 'high'].includes(h.severity)) continue;
+        pushWarning({
+          severity: h.severity,
+          origin: 'waystone_hazard',
+          sourceModText: h.cleanedLine || h.name,
+          whyEn: `${h.name}: High-threat Waystone modifier (Threat ${h.points}).`,
+          whyTr: `${h.name}: Yüksek tehlikeli Waystone modu (Tehdit ${h.points}).`
+        });
+      }
+      if ((parsed.unknownModifiers || []).length) {
+        for (const unk of parsed.unknownModifiers) {
+          pushWarning({
+            severity: 'unknown',
+            origin: 'unverified',
+            sourceModText: unk.cleanedText || 'Unknown Modifier',
+            whyEn: 'Unrecognized modifier text — verify manually before running.',
+            whyTr: 'Tanımlanamayan mod metni — haritaya girmeden önce elle kontrol edin.'
+          });
+        }
+      }
+      if (!compat.available) {
+        pushWarning({
+          severity: 'unknown',
+          origin: 'unverified',
+          sourceModText: compat.mode === 'current_gear'
+            ? 'Current Character Gear (Empty/Incomplete)'
+            : compat.mode === 'target_build'
+              ? `Target Build (${buildContext.buildName || 'Incomplete'})`
+              : 'Build Context: Generic',
+          whyEn: 'Personal defence data missing or incomplete — build compatibility is Unknown (map-only hazards shown).',
+          whyTr: 'Kişisel savunma verisi eksik — build uyumu Bilinmiyor (yalnızca harita tehlikeleri gösteriliyor).'
+        });
+      }
+    }
+
+    const sevRank = { critical: 0, high: 1, unknown: 2, moderate: 3 };
+    warnings.sort((a, b) => (sevRank[a.severity] ?? 9) - (sevRank[b.severity] ?? 9));
+
+    const riskLevel = parsed.unidentified
+      ? 'Unknown'
+      : (compat.available && compat.compatibilityScore < 45 && diff.riskLevel !== 'Deadly'
+          ? 'High'
+          : (diff.riskLevel || 'Unknown'));
+
+    return {
+      status: parsed.unidentified ? 'unidentified' : 'ready',
+      riskLevel,
+      recommendationAction: analysis.recommendation?.action || '',
+      waystoneScore: analysis.scores?.waystoneScore ?? null,
+      difficultyScore: analysis.scores?.difficultyScore ?? null,
+      compatibilityScore: compat.compatibilityScore ?? null,
+      compatibilityVerdict: compat.verdict || 'Unknown',
+      waystone: {
+        title: parsed.displayPrimaryTitle || latest.title || 'Waystone',
+        subtitle: parsed.displaySecondaryTitle || latest.subtitle || '',
+        tier: parsed.tier ?? latest.tier ?? null,
+        explicitCount: parsed.explicitModCount ?? 0,
+        revivesRemaining: diff.revivesResolved ?? null,
+        corrupted: Boolean(parsed.corrupted),
+        unidentified: Boolean(parsed.unidentified),
+        savedAt: latest.savedAt || null,
+        rawText: latest.rawText
+      },
+      provenance: staleSnapshot ? 'recalculated_for_build' : 'latest_history_matching',
+      staleSnapshot,
+      storedBuildLabel: latest.buildContextMeta?.sourceLabel || '',
+      buildContext: {
+        mode: buildContext.mode || 'generic',
+        buildName: buildContext.buildName || '',
+        sourceLabel: compat.sourceLabel || buildContext.buildName || '',
+        signature: currentSignature,
+        dataAvailable: Boolean(compat.available),
+        isTargetAssumption: buildContext.mode === 'target_build',
+        missingNotes: compat.missingDataNotes || []
+      },
+      warnings,
+      favorableTraits: compat.favorableTraits || [],
+      strategySummary,
+      cost: { status: costStatus, valueExalted: costValueExalted, currency: 'Ex', sourceEn: costSourceEn, sourceTr: costSourceTr },
+      scopeNote
+    };
+  }
+
   return {
     evaluateStrategyEffects,
-    generateAtlasOptimizationPreview
+    generateAtlasOptimizationPreview,
+    evaluatePreMapReadiness
   };
 });

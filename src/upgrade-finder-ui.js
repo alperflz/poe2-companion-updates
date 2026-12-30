@@ -7,6 +7,8 @@
   const QB = root.PoeUpgradeQueryBuilder;
   const RANK = root.PoeUpgradeRanking;
   const IP = root.PoeItemPresentation;
+  const isTr = () => root.PoeI18n?.getLanguage?.() === 'tr';
+  const tr = (en, trTxt) => (isTr() ? trTxt : en);
 
   const SESSION_STORAGE_KEY = 'poe2-upgrade-finder-session-v1';
   const SNAPSHOT_STORAGE_KEY = 'poe2-upgrade-current-snapshots-v1';
@@ -455,7 +457,7 @@
           charStats.int != null ? `${charStats.int}I` : ''
         ].filter(Boolean);
         if (attrs.length) attrParts.push(attrs.join('/'));
-        metaSumEl.textContent = attrParts.length ? attrParts.join(' · ') : (prog.recorded > 0 ? 'Partial context' : 'Character missing');
+        metaSumEl.textContent = attrParts.length ? attrParts.join(' · ') : (prog.recorded > 0 ? tr('Partial context', 'Kısmi bağlam') : tr('Character missing', 'Karakter eksik'));
       }
 
       if ($('upg-char-lv')) $('upg-char-lv').value = charStats.level || '';
@@ -499,8 +501,8 @@
       const targetData = getTargetBuildData();
       const subEl = $('upg-ov-sub');
       if (subEl) {
-        const metaParts = [targetData.buildName || 'No Build Selected', targetData.className, targetData.ascendancy].filter(Boolean);
-        subEl.textContent = `${metaParts.join(' · ')} — Select a slot to inspect the target item and start a Trade search.`;
+        const metaParts = [targetData.buildName || tr('No Build Selected', 'Build Seçilmedi'), targetData.className, targetData.ascendancy].filter(Boolean);
+        subEl.textContent = `${metaParts.join(' · ')} — ${tr('Select a slot to inspect the target item and start a Trade search.', 'Hedef eşyayı incelemek ve Trade araması başlatmak için bir slot seçin.')}`;
       }
 
       const renderSlotCard = s => {
@@ -512,7 +514,7 @@
         const semEntries = Object.values(tarProf?.semanticGroups || {}).slice(0, 2);
         const coreBadges = [];
         if (tar?.offence?.physDps > 0) coreBadges.push(`${tar.offence.physDps} pDPS`);
-        if (tar?.defences?.armour > 0) coreBadges.push(`${tar.defences.armour} Armour`);
+        if (tar?.defences?.armour > 0) coreBadges.push(`${tar.defences.armour} ${tr('Armour', 'Zırh')}`);
         if (tar?.defences?.energyShield > 0) coreBadges.push(`${tar.defences.energyShield} ES`);
         for (const sg of semEntries) {
           coreBadges.push(`${sg.label.split(' ')[0]}: ${sg.totalValue}${sg.unit}`);
@@ -526,16 +528,16 @@
             <div class="upg-ov-meta">
               <div class="upg-ov-slot-row">
                 <span>${esc(s.label)}</span>
-                <span class="upg-ov-cur-pill ${cur ? 'is-ok' : ''}">${cur ? 'Current ✓' : 'No current'}</span>
+                <span class="upg-ov-cur-pill ${cur ? 'is-ok' : ''}">${cur ? tr('Current ✓', 'Mevcut ✓') : tr('No current', 'Mevcut yok')}</span>
               </div>
-              <div class="upg-ov-name">${esc(pres ? pres.primaryName : 'No Target Selected')}</div>
+              <div class="upg-ov-name">${esc(pres ? pres.primaryName : tr('No Target Selected', 'Hedef Seçilmedi'))}</div>
               ${pres?.secondaryName ? `<div class="upg-ov-subname">${esc(pres.secondaryName)}</div>` : ''}
             </div>
           </div>
           ${coreBadges.length ? `<div class="upg-ov-stats">${coreBadges.slice(0, 3).map(b => `<span class="upg-ov-stat-pill">${esc(b)}</span>`).join('')}</div>` : ''}
           <div class="upg-ov-foot">
-            <span>${tar ? 'Target ready' : (cur ? 'Current only' : 'Empty slot')}</span>
-            <span class="upg-ov-cta">Inspect &amp; Search →</span>
+            <span>${tar ? tr('Target ready', 'Hedef hazır') : (cur ? tr('Current only', 'Yalnızca mevcut') : tr('Empty slot', 'Boş slot'))}</span>
+            <span class="upg-ov-cta">${tr('Inspect & Search →', 'İncele & Ara →')}</span>
           </div>
         </button>`;
       };
@@ -547,15 +549,15 @@
 
       gridEl.innerHTML = `
         <div>
-          <div class="upg-ov-sec-title">Main Weapons &amp; Armour</div>
+          <div class="upg-ov-sec-title">${tr('Main Weapons & Armour', 'Ana Silah ve Zırhlar')}</div>
           <div class="upg-ov-grid">${weaponsAndArmour.map(renderSlotCard).join('')}</div>
         </div>
         <div>
-          <div class="upg-ov-sec-title">Accessories</div>
+          <div class="upg-ov-sec-title">${tr('Accessories', 'Aksesuarlar')}</div>
           <div class="upg-ov-grid">${accessories.map(renderSlotCard).join('')}</div>
         </div>
         <div>
-          <div class="upg-ov-sec-title">Flasks, Charms &amp; Passive Jewels</div>
+          <div class="upg-ov-sec-title">${tr('Flasks, Charms & Passive Jewels', 'Flask, Charm ve Pasif Mücevherler')}</div>
           <div class="upg-ov-grid">${[...utilitySlots, ...jewelSlots].map(renderSlotCard).join('')}</div>
         </div>
       `;
@@ -656,7 +658,7 @@
 
       const heroTitle = tarPres
         ? tarPres.primaryName
-        : (curPres ? `${curPres.primaryName} (Current Only)` : `${slotDef.label} · No Target Selected`);
+        : (curPres ? `${curPres.primaryName} (${tr('Current Only', 'Yalnızca Mevcut')})` : `${slotDef.label} · ${tr('No Target Selected', 'Hedef Seçilmedi')}`);
 
       // Strict deduplication of secondary identity / class / data quality metadata
       const seenMeta = new Set([String(heroTitle).toLowerCase(), String(slotDef.label).toLowerCase()]);
@@ -688,7 +690,7 @@
             ${subParts.length ? `<div class="upg-hero-sub">${esc(subParts.join(' · '))}</div>` : ''}
             <div class="upg-hero-cur-line">
               <span class="upg-cur-inline"><b>Current:</b> ${curPres ? esc(curPres.primaryName) : '<span class="is-missing-txt">Not set</span>'}</span>
-              <button type="button" class="upg-link-btn" id="upg-hero-manage-cur" title="Open Current Gear Manager">${cur ? 'Change / Manage' : '+ Add Current'}</button>
+              <button type="button" class="${cur ? 'upg-link-btn' : 'secondary mini-btn'}" id="upg-hero-manage-cur" title="Open Current Gear Manager">${cur ? 'Change / Manage' : '+ Add Current Gear'}</button>
             </div>
           </div>
           <div class="upg-hero-right-actions">
@@ -967,7 +969,7 @@
           ${pr.unsupportedFilters.length ? `<div class="upg-trans-warn">${pr.unsupportedFilters.map(u => `${esc(u.label)} (${esc(u.reason)})`).join(' · ')}</div>` : ''}
           <details class="insp-raw-details" style="margin-top:4px">
             <summary>Technical API Query Details (${esc(pr.category || 'all')})</summary>
-            <pre style="margin:6px 0 0;font-size:10.5px;overflow:auto;max-height:140px;color:#b8c2d4">${esc(JSON.stringify(activeProposal.query, null, 2))}</pre>
+            <pre style="margin:6px 0 0;font-size:10.5px;overflow:auto;max-height:140px;color:var(--muted)">${esc(JSON.stringify(activeProposal.query, null, 2))}</pre>
           </details>
         `;
       }
@@ -1242,23 +1244,23 @@
             ${critSub ? `<div class="upg-cand-crit-sub${violText ? ' is-bad' : ''}">${esc(critSub)}</div>` : ''}
           </div>
           <div class="upg-cand-price-cell num">
-            ${ev.budget.hasPrice ? `<span class="upg-price-inline" title="${esc(`${ev.budget.amount} ${ev.budget.currencyName}`)}"><img src="${esc(curMeta.asset)}" alt="${esc(curMeta.name)}" width="15" height="15"><b>${esc(ev.budget.amount)}</b> <small>${esc(curMeta.name.replace(/\s+Orb$/i, ''))}</small></span>` : '<small class="hint">None</small>'}
-            ${ev.budget.note && ev.budget.withinBudget === false ? '<span class="upg-over-tag">Over budget</span>' : ''}
+            ${ev.budget.hasPrice ? `<span class="upg-price-inline" title="${esc(`${ev.budget.amount} ${ev.budget.currencyName}`)}"><img src="${esc(curMeta.asset)}" alt="${esc(curMeta.name)}" width="15" height="15"><b>${esc(ev.budget.amount)}</b> <small>${esc(curMeta.name.replace(/\s+Orb$/i, ''))}</small></span>` : `<small class="hint">${tr('None', 'Yok')}</small>`}
+            ${ev.budget.note && ev.budget.withinBudget === false ? `<span class="upg-over-tag">${tr('Over budget', 'Bütçe dışı')}</span>` : ''}
           </div>
-          <button type="button" class="upg-bm-btn${isSaved ? ' is-saved' : ''}" data-upg-toggle-save="${esc(c.id)}" title="${isSaved ? 'Remove from shortlist' : 'Save to shortlist'}" aria-label="Add or remove from shortlist">${isSaved ? ICONS.bookmarkFill : ICONS.bookmark}</button>
+          <button type="button" class="upg-bm-btn${isSaved ? ' is-saved' : ''}" data-upg-toggle-save="${esc(c.id)}" title="${isSaved ? tr('Remove from shortlist', 'Kayıttan çıkar') : tr('Save to shortlist', 'Kısa listeye ekle')}" aria-label="${tr('Add or remove from shortlist', 'Kısa listeye ekle veya çıkar')}">${isSaved ? ICONS.bookmarkFill : ICONS.bookmark}</button>
         </div>`;
       }).join('');
 
-      box.innerHTML = tableHdr + rowsHtml + (searchState.hasMore ? `<div class="upg-more-wrap"><button type="button" class="secondary compact-btn" id="upg-load-more">Load 10 More</button></div>` : '');
+      box.innerHTML = tableHdr + rowsHtml + (searchState.hasMore ? `<div class="upg-more-wrap"><button type="button" class="secondary compact-btn" id="upg-load-more">${tr('Load 10 More', '10 İlan Daha Yükle')}</button></div>` : '');
     }
 
     function renderFullItemInspectorHtml(item, roleLabel, pres, quality, isTargetSlot) {
       if (!item) {
         return `<div class="insp-empty-mods" style="margin-top:8px">
-          ${isTargetSlot ? 'No target build item defined for this slot.' : 'No current item saved in this slot yet.'}
+          ${isTargetSlot ? tr('No target build item defined for this slot.', 'Bu slot için hedef build eşyası tanımlı değil.') : tr('No current item saved in this slot yet.', 'Bu slotta henüz mevcut eşya kayıtlı değil.')}
           ${!isTargetSlot ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="secondary mini-btn" id="upg-insp-cur-clip">${ICONS.clip} Paste from Clipboard</button>
-            <button type="button" class="secondary mini-btn" id="upg-insp-paste-cur">Paste Text</button>
+            <button type="button" class="secondary mini-btn" id="upg-insp-cur-clip">${ICONS.clip} ${tr('Paste from Clipboard', 'Panodan Yapıştır')}</button>
+            <button type="button" class="secondary mini-btn" id="upg-insp-paste-cur">${tr('Paste Text', 'Metin Yapıştır')}</button>
           </div>` : ''}
         </div>`;
       }
@@ -1270,7 +1272,7 @@
         normal: { cls: 'is-normal', label: 'Normal' }
       };
       const rMeta = RARITY_META_MAP[String(item.rarity || 'rare').toLowerCase()] || RARITY_META_MAP.rare;
-      const rStyle = isTargetSlot ? 'Target Build' : 'Current Gear';
+      const rStyle = isTargetSlot ? tr('Target Build', 'Hedef Build') : tr('Current Gear', 'Mevcut Ekipman');
       const subParts = [];
       if (pres?.secondaryName && pres.secondaryName !== pres.primaryName) subParts.push(pres.secondaryName);
       if (item.itemClass) subParts.push(item.itemClass);
@@ -1443,7 +1445,7 @@
           <div class="upg-insp-headers is-two">
             <div class="upg-insp-card">
               <span class="upg-col-tag">Current Item</span>
-              ${cur ? `<div class="upg-insp-item"><div class="upg-insp-thumb">${renderItemThumbHtml(cur, session.selectedSlot)}</div><div><b>${esc(curPres.primaryName)}</b><small>${esc(curPres.secondaryName || (cur.itemLevel ? `iLvl ${cur.itemLevel}` : ''))}</small></div></div>` : `<small class="hint" style="margin:0;color:#e6b86a">No current item set.</small><div style="margin-top:4px"><button type="button" class="secondary mini-btn" id="upg-insp-paste-cur">Add Current Item</button></div>`}
+              ${cur ? `<div class="upg-insp-item"><div class="upg-insp-thumb">${renderItemThumbHtml(cur, session.selectedSlot)}</div><div><b>${esc(curPres.primaryName)}</b><small>${esc(curPres.secondaryName || (cur.itemLevel ? `iLvl ${cur.itemLevel}` : ''))}</small></div></div>` : `<small class="hint" style="margin:0;color:var(--amber)">No current item set.</small><div style="margin-top:4px"><button type="button" class="secondary mini-btn" id="upg-insp-paste-cur">Add Current Item</button></div>`}
             </div>
             <div class="upg-insp-card">
               <span class="upg-col-tag">Target Build${tarQuality ? ` (${esc(tarQuality.label)})` : ''}</span>
@@ -1522,18 +1524,18 @@
         </div>
 
         ${conflictList.length ? `<div class="upg-summary-box is-danger-box">
-          <div class="upg-gl-box-title" style="color:#ef8a93">Incompatibility &amp; Constraint Violations</div>
+          <div class="upg-gl-box-title" style="color:var(--danger)">Incompatibility &amp; Constraint Violations</div>
           ${conflictList.map(t => `<div class="upg-summary-row is-bad">${ICONS.warn} <span>${esc(t)}</span></div>`).join('')}
         </div>` : ''}
 
         ${(gainsList.length || lossesList.length) ? `
           <div class="upg-gl-sections">
             <div class="upg-gl-box">
-              <div class="upg-gl-box-title" style="color:#84d39d">Gains</div>
+              <div class="upg-gl-box-title" style="color:var(--green)">Gains</div>
               ${gainsList.length ? gainsList.map(t => `<div class="upg-summary-row is-good">+ ${esc(t)}</div>`).join('') : '<div class="upg-summary-row is-muted">No notable increase</div>'}
             </div>
             <div class="upg-gl-box">
-              <div class="upg-gl-box-title" style="color:#e8be72">Losses &amp; Warnings</div>
+              <div class="upg-gl-box-title" style="color:var(--amber)">Losses &amp; Warnings</div>
               ${lossesList.length ? lossesList.map(t => `<div class="upg-summary-row is-warn">- ${esc(t)}</div>`).join('') : '<div class="upg-summary-row is-muted">No stat loss</div>'}
             </div>
           </div>` : ''}
@@ -1643,7 +1645,7 @@
         <div class="upg-insp-headers${!tar ? ' is-two' : ''}">
           <div class="upg-insp-card">
             <span class="upg-col-tag">Current Item</span>
-            ${cur ? `<div class="upg-insp-item"><div class="upg-insp-thumb">${renderItemThumbHtml(cur, session.selectedSlot)}</div><div><b>${esc(curPres.primaryName)}</b><small>${esc(curPres.secondaryName || '')}</small></div></div>` : '<small class="hint" style="margin:0;color:#e6b86a">No current item entered (0/1 · comparison uses available data only)</small>'}
+            ${cur ? `<div class="upg-insp-item"><div class="upg-insp-thumb">${renderItemThumbHtml(cur, session.selectedSlot)}</div><div><b>${esc(curPres.primaryName)}</b><small>${esc(curPres.secondaryName || '')}</small></div></div>` : '<small class="hint" style="margin:0;color:var(--amber)">No current item entered (0/1 · comparison uses available data only)</small>'}
           </div>
           <div class="upg-insp-card is-cand">
             <span class="upg-col-tag">Selected Candidate · ${esc(ev.classificationLabel)}</span>
@@ -1795,30 +1797,30 @@
 
       body.innerHTML = `
         <div class="upg-gm-snaps">
-          <div style="font-size:12px;font-weight:700;color:#e2e6ef">Character Context (Optional)</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Character Context (Optional)</div>
           <div class="upg-gm-char-grid">
             <label class="upg-mini-num" title="Character Level">Lv <input id="upg-char-lv" type="number" min="1" max="100" placeholder="—" value="${charStats.level || ''}"></label>
             <label class="upg-mini-num" title="Strength">Str <input id="upg-char-str" type="number" min="0" placeholder="—" value="${charStats.str ?? ''}"></label>
             <label class="upg-mini-num" title="Dexterity">Dex <input id="upg-char-dex" type="number" min="0" placeholder="—" value="${charStats.dex ?? ''}"></label>
             <label class="upg-mini-num" title="Intelligence">Int <input id="upg-char-int" type="number" min="0" placeholder="—" value="${charStats.int ?? ''}"></label>
           </div>
-          <div style="font-size:12px;font-weight:700;color:#e2e6ef;margin-top:4px">Saved Snapshots</div>
-          <div style="font-size:11px;color:#9ea8b8">${esc(prog.statusLabel)}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">Saved Snapshots</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(prog.statusLabel)}</div>
           <div style="display:flex;gap:5px">
-            <input type="text" id="upg-gm-snap-name" placeholder="e.g., Lv88 Mapping Set" style="flex:1;min-width:0;height:28px;background:#0a0b0f;color:#eef0f4;border:1px solid #2a2f3a;border-radius:5px;padding:0 7px;font-size:11.5px">
+            <input type="text" id="upg-gm-snap-name" placeholder="e.g., Lv88 Mapping Set" style="flex:1;min-width:0;height:28px;background:var(--bg);color:var(--text);border:1px solid var(--control-line);border-radius:var(--r);padding:0 7px;font-size:11.5px">
             <button type="button" class="primary mini-btn" id="upg-gm-snap-save">Save</button>
           </div>
           ${prog.recorded > 0 ? (confirmClearAllGear
             ? `<div style="display:flex;gap:5px;align-items:center">
-                <button type="button" class="secondary mini-btn" style="border-color:#e06c75;color:#f09ba2" id="upg-gm-clear-all-confirm">Confirm (Clear All)</button>
+                <button type="button" class="secondary mini-btn" style="border-color:var(--danger);color:var(--danger)" id="upg-gm-clear-all-confirm">Confirm (Clear All)</button>
                 <button type="button" class="secondary mini-btn" id="upg-gm-clear-all-cancel">Cancel</button>
               </div>`
             : `<button type="button" class="secondary mini-btn" id="upg-gm-clear-all">Clear All Current Gear</button>`) : ''}
           ${snaps.length ? snaps.map((sn, i) => `
             <div class="upg-gm-snap-row">
               <div style="min-width:0">
-                <div style="font-weight:600;color:#eef1f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sn.name)}</div>
-                <small style="color:#9ea8b8">${sn.slotCount} slot · ${esc(new Date(sn.savedAt).toLocaleDateString('en-US'))}</small>
+                <div style="font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sn.name)}</div>
+                <small style="color:var(--muted)">${sn.slotCount} slot · ${esc(new Date(sn.savedAt).toLocaleDateString('en-US'))}</small>
               </div>
               <div style="display:flex;gap:4px">
                 <button type="button" class="secondary mini-btn" data-gm-load="${i}">Load</button>
@@ -1826,10 +1828,10 @@
               </div>
             </div>`).join('') : '<small class="hint">No snapshots saved yet.</small>'}
           <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
-            <div style="font-size:11px;font-weight:700;color:#cbd4e3;margin-bottom:4px">Slot Preview: ${esc(gmInspectSlot)}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">Slot Preview: ${esc(gmInspectSlot)}</div>
             ${inspectItem ? `
               <div style="font-size:11.5px;font-weight:700;color:var(--gold2)">${esc(inspectPres.primaryName)}</div>
-              ${inspectPres.secondaryName ? `<div style="font-size:10.5px;color:#9ea8b8">${esc(inspectPres.secondaryName)}</div>` : ''}
+              ${inspectPres.secondaryName ? `<div style="font-size:10.5px;color:var(--muted)">${esc(inspectPres.secondaryName)}</div>` : ''}
               <div class="upg-raw-mods" style="margin-top:4px;font-size:10.5px;max-height:150px;overflow-y:auto">
                 ${(inspectItem.mods || []).map(l => `<div>${esc(l)}</div>`).join('') || '<div>No stat lines</div>'}
               </div>

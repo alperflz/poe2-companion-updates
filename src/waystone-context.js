@@ -30,35 +30,46 @@
   }
 
   function resolveBuildContext({ mode, buildName, manualProfile, getProfiles, getTargetBuildData }) {
+    let ctx;
     if (mode === 'generic') {
-      return { mode: 'generic' };
-    }
-    if (mode === 'manual') {
-      return { mode: 'manual', manualProfile: manualProfile || {} };
-    }
-    if (mode === 'current_gear') {
+      ctx = { mode: 'generic' };
+    } else if (mode === 'manual') {
+      ctx = { mode: 'manual', manualProfile: manualProfile || {} };
+    } else if (mode === 'current_gear') {
       const snap = loadCurrentGearSnapshot();
-      return {
+      ctx = {
         mode: 'current_gear',
         slots: snap.slots,
-        buildName: 'Current Equipped Gear'
+        buildName: 'Current Equipped Gear',
+        snapshotSource: snap.source
       };
+    } else {
+      // target_build / saved_build
+      const profiles = typeof getProfiles === 'function' ? (getProfiles() || []) : [];
+      const targetName = buildName || profiles[0]?.name || '';
+      const data = typeof getTargetBuildData === 'function' ? getTargetBuildData(targetName) : null;
+      if (!data) {
+        ctx = { mode: 'target_build', buildName: targetName, slots: {}, keystones: [] };
+      } else {
+        ctx = {
+          mode: 'target_build',
+          buildName: targetName || data.buildName || 'Saved Build',
+          variantId: data.variantId || '',
+          slots: data.slots || {},
+          keystones: data.keystones || [],
+          skillsText: data.skillsText || '',
+          passivesText: data.passivesText || ''
+        };
+      }
     }
-    // target_build / saved_build
-    const profiles = typeof getProfiles === 'function' ? (getProfiles() || []) : [];
-    const targetName = buildName || profiles[0]?.name || '';
-    const data = typeof getTargetBuildData === 'function' ? getTargetBuildData(targetName) : null;
-    if (!data) {
-      return { mode: 'target_build', buildName: targetName, slots: {}, keystones: [] };
-    }
-    return {
-      mode: 'target_build',
-      buildName: targetName || data.buildName || 'Saved Build',
-      slots: data.slots || {},
-      keystones: data.keystones || [],
-      skillsText: data.skillsText || '',
-      passivesText: data.passivesText || ''
-    };
+    const slots = ctx.slots || {};
+    const slotSig = Object.keys(slots).sort().map(k => {
+      const it = slots[k];
+      return it ? `${k}=${it.name || ''}:${it.baseType || ''}:${(it.mods || []).length}` : '';
+    }).filter(Boolean).join(';');
+    const ksSig = Array.isArray(ctx.keystones) ? [...ctx.keystones].sort().join(',') : '';
+    ctx.signature = `${ctx.mode}:${ctx.buildName || ''}:${ctx.variantId || ''}:${ksSig}:${slotSig}`;
+    return ctx;
   }
 
   function parseTabletInput(raw) {

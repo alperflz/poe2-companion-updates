@@ -107,24 +107,114 @@ let searchPhase = 'ready';
 let overlayRates = null;
 let viewMode = localStorage.getItem('poe2.overlay.viewMode') === 'compact' ? 'compact' : 'cards';
 
+let weaponDpsState = null;
+
 function resolveFallbackItemArt(item) {
-  if (!item) return '../assets/gear/weapon.png';
-  const c = `${item.itemClass || ''} ${item.type || ''} ${item.name || ''}`.toLowerCase();
-  if (/ring/.test(c)) return '../assets/gear/ring.png';
-  if (/amulet|talisman/.test(c)) return '../assets/gear/amulet.png';
-  if (/belt/.test(c)) return '../assets/gear/belt.png';
-  if (/helmet|helm|crown|hood|mask/.test(c)) return '../assets/gear/helmet.png';
-  if (/body armour|cuirass|plate|robe|vest|coat/.test(c)) return '../assets/gear/body.png';
-  if (/glove|gauntlet|mitts/.test(c)) return '../assets/gear/gloves.png';
-  if (/boot|greave/.test(c)) return '../assets/gear/boots.png';
-  if (/shield|buckler|quiver|foci|focus/.test(c)) return '../assets/gear/offhand.png';
-  if (/bow|crossbow/.test(c)) return '../assets/gear/bow.png';
-  if (/wand/.test(c)) return '../assets/gear/wand.png';
-  if (/sceptre/.test(c)) return '../assets/gear/sceptre.png';
-  if (/dagger/.test(c)) return '../assets/gear/dagger.png';
-  if (/sword/.test(c)) return '../assets/gear/sword.png';
-  if (/jewel/.test(c)) return '../assets/gear/jewel.png';
-  return '../assets/gear/weapon.png';
+  const hint = `${item?.itemClass || ''} ${item?.type || ''} ${item?.name || ''}`.trim();
+  if (window.PoeEquipmentIcons?.getSlotPlaceholderSvg) {
+    return window.PoeEquipmentIcons.getSlotPlaceholderSvg(hint);
+  }
+  return '';
+}
+
+function buildWeaponDpsSection(item) {
+  const cs = item?.combatSummary || {};
+  const values = {
+    dps: Number(cs.totalDps) || 0,
+    pdps: Number(cs.pdps) || 0,
+    edps: Number(cs.edps) || 0
+  };
+  if (!values.dps && !values.pdps && !values.edps && !cs.aps) {
+    weaponDpsState = null;
+    return null;
+  }
+
+  const section = element('section', null, 'stat-group');
+  section.dataset.modGroup = 'weapon_dps';
+  section.append(element('h3', tr('Weapon DPS', 'Silah DPS')));
+
+  const row = element('div', null, 'stat-row mod-kind-dps is-dps-row');
+  const label = element('label');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.id = 'dps-box';
+  box.checked = false;
+
+  const badge = element('span', 'DPS', 'tier-sq is-dps');
+  const wording = element('span', null, 'stat-wording');
+  const pillsWrap = element('span', null, 'dps-kind-pills');
+  pillsWrap.setAttribute('role', 'group');
+
+  const kinds = [
+    ['dps', tr('Total', 'Toplam')],
+    ['pdps', tr('Phys', 'Fiziksel')],
+    ['edps', tr('Ele', 'Elemental')]
+  ];
+  const pillButtons = [];
+  for (const [k, text] of kinds) {
+    const btn = element('button', text, 'dps-pill' + (k === 'dps' ? ' is-active' : ''));
+    btn.type = 'button';
+    btn.dataset.dpsKind = k;
+    pillButtons.push(btn);
+    pillsWrap.append(btn);
+  }
+
+  const hint = element('small', '');
+  wording.append(pillsWrap, hint);
+  label.append(box, badge, wording);
+
+  const bounds = element('div', null, 'bounds');
+  const min = element('input');
+  const max = element('input');
+  min.type = max.type = 'number';
+  min.min = max.min = '0';
+  min.step = max.step = '1';
+  min.id = 'dps-min';
+  max.id = 'dps-max';
+  min.placeholder = 'Min';
+  max.placeholder = 'Max';
+  min.disabled = max.disabled = true;
+  bounds.append(min, max);
+
+  row.append(label, bounds);
+  section.append(row);
+
+  weaponDpsState = { kind: 'dps', values, box, min, max, hint, pillButtons };
+
+  const syncDpsUi = (fillMin = false) => {
+    const val = weaponDpsState.values[weaponDpsState.kind] || 0;
+    const lblMap = { dps: tr('Total DPS', 'Toplam DPS'), pdps: tr('Phys DPS', 'Fiziksel DPS'), edps: tr('Ele DPS', 'Elemental DPS') };
+    const q20Part = weaponDpsState.kind === 'dps' && cs.q20TotalDps ? ` · Q20: ${cs.q20TotalDps}` : '';
+    hint.textContent = `${val} ${lblMap[weaponDpsState.kind]}${q20Part}`;
+    min.placeholder = val > 0 ? String(val) : 'Min';
+    for (const b of pillButtons) b.classList.toggle('is-active', b.dataset.dpsKind === weaponDpsState.kind);
+    min.disabled = max.disabled = !box.checked;
+    if (fillMin && val > 0) min.value = String(val);
+  };
+  syncDpsUi(false);
+
+  box.addEventListener('change', () => {
+    min.disabled = max.disabled = !box.checked;
+    if (box.checked && !min.value) {
+      const val = weaponDpsState.values[weaponDpsState.kind] || 0;
+      if (val > 0) min.value = String(val);
+    }
+    markDirty();
+  });
+  for (const btn of pillButtons) {
+    btn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      weaponDpsState.kind = btn.dataset.dpsKind;
+      box.checked = true;
+      syncDpsUi(true);
+      markDirty();
+    });
+  }
+  min.addEventListener('input', markDirty);
+  max.addEventListener('input', markDirty);
+
+  return section;
 }
 
 function updateRateStrip() {
@@ -226,10 +316,11 @@ function icon(name) {
 
 const modifierGroups = [
   ['implicit', 'Implicit'], ['augment', 'Runes & augments'], ['bonded', 'Bonded'],
-  ['affix', 'Affixes'], ['other', 'Other modifiers']
+  ['affix', 'Affixes'], ['other', 'Other modifiers'], ['unmapped', 'Unmatched modifiers']
 ];
 
 function modifierGroup(stat) {
+  if (stat && stat.id === undefined && stat.state === undefined && stat.reason) return 'unmapped';
   const kind = stat.kind || stat.id?.split('.')[0];
   if (kind === 'bonded' || /^Bonded\s*:/i.test(stat.text)) return 'bonded';
   if (kind === 'implicit') return 'implicit';
@@ -253,7 +344,8 @@ function groupedStats(entries, statOf, render, list = false) {
       augment: tr('Runes & Augments', 'Rün & Soket'),
       bonded: tr('Bonded', 'Bonded'),
       affix: tr('Affixes', 'Statlar (Prefix / Suffix)'),
-      other: tr('Other Modifiers', 'Diğer Statlar')
+      other: tr('Other Modifiers', 'Diğer Statlar'),
+      unmapped: tr('Not Added to Search (Unmatched)', 'Aramaya eklenemeyen statlar')
     };
     const section = element('section', null, 'stat-group');
     section.dataset.modGroup = key;
@@ -380,16 +472,29 @@ function renderItem(data) {
   $('load-more').hidden = true;
   $('page-notice').hidden = true;
   $('raw').value = data.raw || '';
+  const notesBox = $('raw-item-notes');
+  if (notesBox) {
+    notesBox.replaceChildren();
+    if (data.item?.usageHint) {
+      notesBox.append(element('p', data.item.usageHint, 'raw-usage-hint'));
+    }
+    if (data.item?.flavourText) {
+      notesBox.append(element('p', data.item.flavourText, 'raw-flavour-text'));
+    }
+    notesBox.hidden = !notesBox.childElementCount;
+  }
   $('raw-box').open = Boolean(data.error && !data.error.startsWith('Capture ·'));
   $('workspace').hidden = !data.item;
   $('league-field').hidden = !data.item;
   $('item-name').textContent = 'Price check';
   $('item-meta').textContent = '';
   $('item-special').hidden = true;
+  document.body.dataset.rarity = '';
   showNotice(data.error || (data.loading ? 'Loading item and Trade catalogue…' :
     data.item?.warning || (data.item?.bundledStats ? 'Using the bundled Trade stat catalogue.' : '')));
   if (!data.item) return;
   const item = data.item;
+  document.body.dataset.rarity = String(item.rarity || '').toLowerCase();
   $('item-name').textContent = item.type;
   $('item-special').textContent = item.name;
   $('item-special').hidden = !item.name;
@@ -413,29 +518,22 @@ function renderItem(data) {
     heroMetrics.textContent = metricParts.join(' · ');
     heroMetrics.hidden = !metricParts.length;
   }
-  const isWeaponItem = Boolean(item.combatSummary?.aps || item.combatSummary?.totalDps
-    || /Swords|Axes|Maces|Bows|Crossbows|Daggers|Claws|Quarterstaves|Spears|Flails|Talons|Staves|Wands|Sceptres/i.test(item.itemClass || ''));
-  if ($('combat-filters')) $('combat-filters').hidden = !isWeaponItem;
-  if ($('min-dps')) {
-    $('min-dps').value = '';
-    $('min-dps').placeholder = item.combatSummary?.totalDps ? String(Math.floor(item.combatSummary.totalDps * 0.85)) : tr('Any', 'Hepsi');
-  }
-  if ($('dps-kind')) $('dps-kind').value = 'dps';
   saveOverlayHistoryItem(data);
   if ($('overlay-history-panel') && !$('overlay-history-panel').hidden) renderOverlayHistory();
   const iconEl = $('item-icon');
   if (iconEl) {
     const fallbackArt = resolveFallbackItemArt(item);
+    const qName = item.rarity === 'unique' && item.name ? item.name : item.type;
+    const bundledArt = window.PoeEquipmentIcons?.findItemIcon?.(qName, item.rarity) || '';
     iconEl.referrerPolicy = 'no-referrer';
-    iconEl.dataset.isFallback = '1';
-    iconEl.src = fallbackArt;
+    iconEl.dataset.isFallback = bundledArt ? '0' : '1';
+    iconEl.src = bundledArt || fallbackArt;
     iconEl.onerror = () => {
       iconEl.onerror = null;
       iconEl.dataset.isFallback = '1';
       iconEl.src = fallbackArt;
     };
-    if (api?.resolveBuildIcons) {
-      const qName = item.rarity === 'unique' && item.name ? item.name : item.type;
+    if (!bundledArt && api?.resolveBuildIcons) {
       const qKind = item.rarity === 'unique' ? 'unique' : 'base';
       api.resolveBuildIcons([{ name: qName, kind: qKind }]).then(res => {
         const ic = res?.icons?.[String(qName).toLowerCase()];
@@ -455,9 +553,11 @@ function renderItem(data) {
   $('league').value = item.league;
   rows = item.stats.map(statRow);
   const selectable = rows.some(row => !row.box.disabled);
-  $('stats').replaceChildren(...groupedStats(rows, ({ stat }) => stat, ({ row }) => row));
-  if (!rows.length) $('stats').append(element('p', 'No modifiers in the item text.'));
-  $('stat-actions').hidden = !selectable;
+  const dpsSection = buildWeaponDpsSection(item);
+  const grouped = groupedStats(rows, ({ stat }) => stat, ({ row }) => row);
+  $('stats').replaceChildren(...(dpsSection ? [dpsSection, ...grouped] : grouped));
+  if (!rows.length && !dpsSection) $('stats').append(element('p', 'No modifiers in the item text.'));
+  $('stat-actions').hidden = !selectable && !dpsSection;
   $('minimum').value = 'all';
   $('currency').value = '';
   $('min-price').value = '';
@@ -495,7 +595,10 @@ function renderApplied(applied) {
   const { stats, minimum, league, type, name, rarity, corruption, level, sockets, dpsFilter, currency } = applied;
   $('scope').textContent = stats.length ? `${minimum} / ${stats.length} ${tr('stats required', 'stat zorunlu')}` : tr('No stat filters', 'Stat filtresi yok');
   $('applied').hidden = false;
-  const dpsTag = dpsFilter ? `${({ dps: 'DPS', pdps: 'pDPS', edps: 'eDPS' })[dpsFilter.kind] || 'DPS'} ≥ ${dpsFilter.min}` : '';
+  const dpsLbl = ({ dps: 'DPS', pdps: 'pDPS', edps: 'eDPS' })[dpsFilter?.kind] || 'DPS';
+  const dpsTag = dpsFilter
+    ? [dpsLbl, Number.isFinite(dpsFilter.min) && `≥ ${dpsFilter.min}`, Number.isFinite(dpsFilter.max) && `≤ ${dpsFilter.max}`].filter(Boolean).join(' ')
+    : '';
   $('applied-base').textContent = [
     type, name, rarity, league, corruption === 'true' ? 'Corrupted' : corruption === 'false' ? tr('Uncorrupted', 'Corrupted Değil') : '',
     level && 'iLvl ≥ ' + level, sockets && `${tr('Sockets ≥', 'Rün Slotu ≥')} ${sockets}`, dpsTag, currency, applied.market === 'securable' ? tr('Instant buyout', 'Anında Alım') : tr('All available', 'Tüm İlanlar')
@@ -619,14 +722,19 @@ function renderComparison(stats, open, priceText, currency) {
   const summary = element('summary', null, 'listing-summary');
   summary.append(icon('chevron-right'));
   const matches = stats.filter(stat => stat.state === 'matched').length;
-  const match = element('span', `${matches} / ${stats.length} ${tr('stats matched', 'stat eşleşti')}`, 'comparison-count');
+  const unverified = stats.filter(stat => stat.state === 'unverified').length;
+  const countText = unverified
+    ? `${matches} / ${stats.length} ${tr('stats matched', 'stat eşleşti')} · ${unverified} ${tr('unverified', 'doğrulanamadı')}`
+    : `${matches} / ${stats.length} ${tr('stats matched', 'stat eşleşti')}`;
+  const match = element('span', countText, 'comparison-count');
   summary.append(match);
   if (stats.length <= 8) {
     const checks = element('span', null, 'match-checks');
     checks.setAttribute('aria-hidden', 'true');
     for (const stat of stats) {
-      const mark = element('span', null, 'match-pip ' + (stat.state === 'matched' ? 'is-matched' : 'is-missed'));
-      mark.append(icon(stat.state === 'matched' ? 'check' : 'x'));
+      const pipCls = stat.state === 'matched' ? 'is-matched' : (stat.state === 'unverified' ? 'is-unverified' : 'is-missed');
+      const mark = element('span', stat.state === 'unverified' ? '?' : null, 'match-pip ' + pipCls);
+      if (stat.state !== 'unverified') mark.append(icon(stat.state === 'matched' ? 'check' : 'x'));
       checks.append(mark);
     }
     summary.append(checks);
@@ -728,15 +836,18 @@ function appendListings(page) {
     }
     const value = element('div', null, 'estimate-value');
     const shortCur = currency.replace(/\s*Orb$/i, '');
-    const estLabel = amounts.length > 1 ? `~${format.format(median)} ${shortCur}` : `${format.format(min)} ${shortCur}`;
-    value.append(currencyOrb(currency), element('strong', estLabel));
-    const approxMed = formatApproxValue(amounts.length > 1 ? median : min, currency);
+    const count = amounts.length;
+    const estPrimary = count > 1
+      ? `${tr('Median', 'Medyan')} ${format.format(median)} ${shortCur} · ${count} ${tr(count === 1 ? 'listing' : 'listings', 'ilan')}`
+      : `${tr('Lowest', 'En düşük')} ${format.format(min)} ${shortCur} · 1 ${tr('listing', 'ilan')}`;
+    value.append(currencyOrb(currency), element('strong', estPrimary));
+    const approxMed = formatApproxValue(count > 1 ? median : min, currency);
     if (approxMed) value.append(element('span', approxMed, 'estimate-approx'));
     const meta = element('span', null, 'estimate-chip-meta');
-    meta.append(
-      element('span', amounts.length > 1 ? `${format.format(min)}–${format.format(max)} (${amounts.length})` : `(${amounts.length})`),
-      element('span', confidence.label, `estimate-conf ${confidence.cls}`)
-    );
+    if (count > 1) {
+      meta.append(element('span', `${tr('Lowest', 'En düşük')} ${format.format(min)} ${shortCur}`, 'estimate-lowest'));
+    }
+    meta.append(element('span', confidence.label, `estimate-conf ${confidence.cls}`));
     line.append(value, meta);
     return line;
   }));
@@ -980,16 +1091,18 @@ function currentSearchOptions() {
   }));
   const minimum = $('minimum').value === 'all' ? stats.length : Number($('minimum').value);
   const minSock = Number($('min-sockets')?.value);
-  const minDpsRaw = $('min-dps')?.valueAsNumber;
-  const dpsHidden = $('combat-filters')?.hidden;
+  const dpsChecked = Boolean(weaponDpsState?.box?.checked);
+  const minDpsRaw = dpsChecked ? weaponDpsState.min?.valueAsNumber : NaN;
+  const maxDpsRaw = dpsChecked ? weaponDpsState.max?.valueAsNumber : NaN;
   return {
     stats, minimum, currency: $('currency').value,
     corrupted: $('corruption-filter').value,
     rarity: $('rarity-filter').value,
     minLevel: $('min-level').valueAsNumber,
     minSockets: Number.isFinite(minSock) && minSock > 0 ? minSock : undefined,
-    minDps: !dpsHidden && Number.isFinite(minDpsRaw) && minDpsRaw > 0 ? minDpsRaw : undefined,
-    dpsKind: $('dps-kind')?.value || 'dps',
+    minDps: Number.isFinite(minDpsRaw) && minDpsRaw > 0 ? minDpsRaw : undefined,
+    maxDps: Number.isFinite(maxDpsRaw) && maxDpsRaw > 0 ? maxDpsRaw : undefined,
+    dpsKind: weaponDpsState?.kind || 'dps',
     minPrice: $('min-price').valueAsNumber,
     maxPrice: $('max-price').valueAsNumber,
     priceOrder: $('price-order').value, market: $('market-kind').value
@@ -1068,6 +1181,10 @@ function selectStats(checked) {
     row.box.checked = checked;
     if (row.min) row.min.disabled = row.max.disabled = !checked;
   }
+  if (!checked && weaponDpsState?.box) {
+    weaponDpsState.box.checked = false;
+    weaponDpsState.min.disabled = weaponDpsState.max.disabled = true;
+  }
   updateSelection();
 }
 
@@ -1084,6 +1201,16 @@ function applyRollTolerance(factor) {
     if (String(next) !== min.value) {
       min.value = next;
       changed = true;
+    }
+  }
+  if (weaponDpsState?.box?.checked) {
+    const baseVal = weaponDpsState.values[weaponDpsState.kind] || 0;
+    if (baseVal > 0) {
+      const next = factor === 1 ? baseVal : Math.max(1, Math.floor(baseVal * factor));
+      if (String(next) !== weaponDpsState.min.value) {
+        weaponDpsState.min.value = String(next);
+        changed = true;
+      }
     }
   }
   if (changed) markDirty();
@@ -1126,8 +1253,8 @@ $('league').addEventListener('change', () => {
   markDirty();
   refreshOverlayRates($('league').value);
 });
-for (const id of ['minimum', 'currency', 'corruption-filter', 'rarity-filter', 'min-sockets', 'dps-kind']) $(id)?.addEventListener('change', markDirty);
-for (const id of ['min-level', 'min-price', 'max-price', 'min-dps']) $(id)?.addEventListener('input', markDirty);
+for (const id of ['minimum', 'currency', 'corruption-filter', 'rarity-filter', 'min-sockets']) $(id)?.addEventListener('change', markDirty);
+for (const id of ['min-level', 'min-price', 'max-price']) $(id)?.addEventListener('input', markDirty);
 $('trade-link').onclick = async () => {
   try {
     let targetUrl = link && !dirty ? link : null;

@@ -3,23 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PoE 2 Companion</title>
+  <title>PoE2 Ashmark</title>
+  <link rel="icon" type="image/x-icon" href="../assets/brand/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="page-backdrop" class="page-backdrop" data-page="home" aria-hidden="true">
+    <div class="page-backdrop-img"></div>
+    <div class="page-backdrop-scrim"></div>
+  </div>
+  <header id="app-titlebar" class="app-titlebar">
+    <div class="app-tb-brand">
+      <img src="../assets/brand/icon-24.png" alt="" class="app-tb-logo" width="18" height="18">
+      <span class="app-tb-title">PoE2 Ashmark</span>
+    </div>
+  </header>
   <div class="shell">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark"><img src="../assets/app-logo.png" alt="PoE 2 Companion"></div><div><b>POE 2</b><small>COMPANION</small></div></div>
-      <div class="nav-label">WORKSPACE</div>
-      <button class="nav active" data-page="filter"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span>Loot Filter Studio</span></button>
-      <button class="nav" data-page="market"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Price Checker</span></button>
-      <button class="nav" data-page="build"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span>Build Library</span></button>
-      <button class="nav" data-page="planner"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg><span>Build Planner</span></button>
-      <button class="nav" data-page="upgrade"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span>Upgrade Finder</span></button>
-      <button class="nav" data-page="map"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Map Analyzer</span></button>
-      <button class="nav" data-page="atlas"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Atlas &amp; Endgame</span></button>
-      <button class="nav" data-page="economy"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span>Economy Hub</span></button>
-      <button class="nav" data-page="crafting"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span>Crafting Lab</span></button>
+      <div class="brand">
+        <img class="brand-logo" src="../assets/brand/ashmark-logo.png" alt="PoE2 Ashmark" width="168" height="58">
+      </div>
+      <div class="nav-scroll">
+        <button class="nav active" data-page="home"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Home</span></button>
+        <div class="nav-label nav-label-group">BUILD</div>
+        <button class="nav" data-page="build"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span>Build Library</span></button>
+        <button class="nav" data-page="planner"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg><span>Build Planner</span></button>
+        <button class="nav" data-page="upgrade"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span>Upgrade Finder</span></button>
+
+        <div class="nav-label nav-label-group">TRADE &amp; ECONOMY</div>
+        <button class="nav" data-page="market"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Price Checker</span></button>
+        <button class="nav" data-page="economy"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span>Economy Hub</span></button>
+        <button class="nav" data-page="crafting"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span>Crafting Lab</span></button>
+
+        <div class="nav-label nav-label-group">ENDGAME</div>
+        <button class="nav" data-page="atlas"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Atlas &amp; Endgame</span></button>
+        <button class="nav" data-page="map"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Map Analyzer</span></button>
+
+        <div class="nav-label nav-label-group">TOOLS</div>
+        <button class="nav" data-page="filter"><svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span>Loot Filter Studio</span></button>
+      </div>
       <div class="sidebar-quick">
         <div class="nav-label">QUICK LINKS</div>
         <button type="button" class="quick-link" id="qa-trade"><span>Official Trade</span><small>↗</small></button>
@@ -36,7 +59,7 @@
         </div>
       </div>
       <div class="sidebar-bottom">
-        <div><span class="dot"></span> Local desktop utility <small>v0.8.15 • Conquerors</small></div>
+        <div><span class="dot"></span> Local desktop utility <small>v0.9.0 • Ashmark</small></div>
         <div class="sidebar-bottom-actions">
           <button type="button" class="update-check-btn" id="btn-check-updates">Check Updates</button>
           <button type="button" class="update-check-btn" id="btn-whats-new">Patch Notes</button>
@@ -46,7 +69,7 @@
 
     <main class="main">
       <header class="topbar">
-        <div><span class="eyebrow">PATH OF EXILE 2 / CONQUERORS OF WRAECLAST</span><h1 id="page-title">Loot Filter Studio</h1></div>
+        <div><span class="eyebrow">PATH OF EXILE 2 / CONQUERORS OF WRAECLAST</span><h1 id="page-title">Home</h1></div>
         <div class="topbar-right">
           <span class="active-build-pill" id="topbar-active-build" title="Active Build Profile">No active build</span>
           <button type="button" class="secondary topbar-btn" id="qa-overlay" title="Open Trade Overlay from Clipboard">Overlay (Ctrl+D)</button>
@@ -67,7 +90,9 @@
         </div>
       </div>
 
-      <section id="page-filter" class="page active">
+      <section id="page-home" class="page active"></section>
+
+      <section id="page-filter" class="page">
         <div class="lf-shell" id="lf-shell">
           <!-- Global Filter Toolbar -->
           <header class="lf-toolbar">
@@ -306,6 +331,10 @@
             <span id="lib-active-summary" class="lib-active-summary"></span>
           </div>
           <div class="actions">
+            <button class="secondary compact-btn" id="lib-check-updates-btn" type="button" title="Check linked builds for updates">
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span>Check Link Updates</span>
+            </button>
             <button class="primary compact-btn" id="open-import-modal" type="button">
               <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               <span>New Build / Import</span>
@@ -369,13 +398,14 @@
       </section>
 
       <section id="page-planner" class="page">
-        <div class="panel planner-banner">
+        <div class="panel planner-banner atmo-hero atmo-hero-planner">
           <div class="planner-hero-left">
             <div id="planner-class-avatar" class="lib-monogram is-hero" aria-hidden="true">?</div>
             <div class="planner-hero-info">
               <div class="planner-title-row">
                 <h2 id="planner-active-badge">No active build</h2>
                 <span class="planner-save-pill" id="planner-save-status">Auto-Saved</span>
+                <button type="button" class="sync-update-pill" id="planner-sync-pill" hidden>Update Available</button>
               </div>
               <div class="planner-kpis" id="planner-meta-line">
                 <span class="kpi-meta" id="planner-kpi-gems">0 Gem Groups</span>
@@ -389,6 +419,10 @@
             </div>
           </div>
           <div class="actions">
+            <button class="secondary compact-btn" id="planner-sync-link" type="button" title="Check source link and view build changes" hidden>
+              <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span>Update from Link</span>
+            </button>
             <button class="secondary compact-btn" id="planner-open-ninja" type="button">
               <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
               <span>poe.ninja</span>
@@ -987,7 +1021,7 @@
 
       <section id="page-crafting" class="page">
         <div class="craft-shell" id="craft-shell">
-          <header class="craft-hero" id="craft-item-hero"></header>
+          <header class="craft-hero atmo-hero atmo-hero-crafting" id="craft-item-hero"></header>
           <nav class="lf-subnav" role="tablist" aria-label="Crafting Laboratory Views">
             <button type="button" class="lf-subtab active" data-craft-tab="analysis" role="tab">Item Analysis</button>
             <button type="button" class="lf-subtab" data-craft-tab="targets" role="tab">Target Modifiers</button>
@@ -1136,6 +1170,65 @@
     </div>
   </div>
 
+  <div id="build-sync-modal" class="app-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="app-modal build-sync-modal">
+      <div class="app-modal-head">
+        <div>
+          <h3 id="sync-modal-title">Update Build from Source Link</h3>
+          <small id="sync-modal-sub">Re-fetch the source link and compare new changes against your saved build.</small>
+        </div>
+        <button type="button" class="secondary icon-btn" id="close-sync-modal" aria-label="Close sync modal">
+          <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sync-modal-body">
+        <div class="sync-source-bar">
+          <div class="sync-source-row">
+            <label for="sync-url-input">Source Link (pobb.in / Mobalytics / poe.ninja)</label>
+            <div class="import-input-row">
+              <input id="sync-url-input" placeholder="https://pobb.in/... or https://mobalytics.gg/poe-2/builds/...">
+              <button type="button" class="primary compact-btn" id="sync-fetch-now-btn">Fetch &amp; Compare</button>
+              <button type="button" class="secondary compact-btn" id="sync-paste-code-btn" title="Compare against a PoB2 code from clipboard">Paste PoB2 &amp; Compare</button>
+            </div>
+          </div>
+          <div class="sync-prefs-row">
+            <label class="sync-check-opt">
+              <input type="checkbox" id="sync-auto-check-opt">
+              <span>Auto-check pobb.in links when opening builds</span>
+            </label>
+            <span class="sync-last-meta" id="sync-last-meta"></span>
+          </div>
+        </div>
+
+        <div id="sync-status-msg" class="message" role="status"></div>
+
+        <div id="sync-blocked-box" class="import-blocked-guide" hidden>
+          <p id="sync-blocked-msg"></p>
+          <div class="actions left-actions" style="margin-top:8px">
+            <button type="button" class="secondary compact-btn" id="sync-open-browser-btn">Open in Browser ↗</button>
+            <button type="button" class="primary compact-btn" id="sync-clipboard-fallback-btn">Paste PoB2 Code &amp; Compare</button>
+          </div>
+        </div>
+
+        <div id="sync-diff-container" class="sync-diff-container"></div>
+
+        <label class="sync-check-opt sync-preserve-opt" id="sync-preserve-wrap" hidden>
+          <input type="checkbox" id="sync-preserve-local-opt" checked>
+          <span>Keep my Campaign Quests progress, Target Stats, and custom notes</span>
+        </label>
+      </div>
+
+      <div class="app-modal-footer">
+        <button type="button" class="secondary compact-btn" id="sync-dismiss-btn" hidden>Ignore This Update</button>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="secondary compact-btn" id="sync-close-footer-btn">Close</button>
+          <button type="button" class="primary compact-btn" id="sync-apply-btn" disabled>Apply Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="gear-context-menu" class="gear-ctx-menu" hidden role="menu" aria-label="Equipment Slot Actions">
     <button type="button" class="gear-ctx-item" data-ctx-action="edit">Edit / Change Item…</button>
     <button type="button" class="gear-ctx-item" data-ctx-action="upgrade-rolls">Upgrade Stats (+15%)</button>
@@ -1241,10 +1334,10 @@
     <div class="app-modal updater-modal no-i18n">
       <div class="updater-modal-head">
         <div class="updater-brand-row">
-          <img class="updater-brand-logo" src="../assets/app-logo.png" alt="PoE 2 Companion">
+          <img class="updater-brand-logo" src="../assets/brand/icon-256.png" alt="PoE2 Ashmark">
           <div>
-            <div class="updater-eyebrow" id="updater-eyebrow">APPLICATION UPDATE · CONQUERORS</div>
-            <h3 id="updater-modal-title">PoE 2 Companion Updater</h3>
+            <div class="updater-eyebrow" id="updater-eyebrow">APPLICATION UPDATE · ASHMARK</div>
+            <h3 id="updater-modal-title">PoE2 Ashmark Updater</h3>
           </div>
         </div>
         <button type="button" class="modal-close-btn" id="updater-modal-close" aria-label="Close">×</button>
@@ -1253,7 +1346,7 @@
         <div class="updater-ver-strip">
           <div class="updater-ver-box">
             <span id="updater-lbl-current">CURRENT</span>
-            <strong id="updater-ver-current">v0.8.15</strong>
+            <strong id="updater-ver-current">v0.9.0</strong>
           </div>
           <span class="updater-ver-arrow">→</span>
           <div class="updater-ver-box is-target">
@@ -1307,7 +1400,7 @@
     <div class="app-modal whats-new-modal">
       <div class="app-modal-head">
         <div>
-          <span class="whats-new-badge" id="whats-new-badge">v0.8.15</span>
+          <span class="whats-new-badge" id="whats-new-badge">v0.9.0</span>
           <h3 id="whats-new-title">What's New</h3>
         </div>
         <button type="button" class="modal-close-btn" id="whats-new-close" aria-label="Close">×</button>
@@ -1322,6 +1415,7 @@
   <div id="app-tooltip" class="app-tooltip" role="tooltip" hidden></div>
   <script src="i18n.js"></script>
   <script src="augments-data.js"></script>
+  <script src="equipment-icons-data.js"></script>
   <script src="item-presentation.js"></script>
   <script src="gear-editor.js"></script>
   <script src="release-notes.js"></script>
@@ -1350,6 +1444,7 @@
   <script src="waystone-storage.js"></script>
   <script src="waystone-ui.js"></script>
   <script src="build-compare.js"></script>
+  <script src="build-diff.js"></script>
   <script src="filter-engine.js"></script>
   <script src="filter-ui.js"></script>
   <script src="crafting-data.js"></script>

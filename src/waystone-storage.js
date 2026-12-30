@@ -60,13 +60,31 @@
       }
     };
     const saved = safeRead(KEYS.settings, null);
-    if (!saved || typeof saved !== 'object') return def;
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return def;
+    const savedWeights = saved.customWeights && typeof saved.customWeights === 'object' && !Array.isArray(saved.customWeights)
+      ? saved.customWeights
+      : {};
+    const savedManual = saved.manualProfile && typeof saved.manualProfile === 'object' && !Array.isArray(saved.manualProfile)
+      ? saved.manualProfile
+      : {};
+    const savedSetup = saved.setup && typeof saved.setup === 'object' && !Array.isArray(saved.setup)
+      ? saved.setup
+      : {};
     return {
       ...def,
       ...saved,
-      customWeights: { ...def.customWeights, ...(saved.customWeights || {}) },
-      manualProfile: { ...def.manualProfile, ...(saved.manualProfile || {}) },
-      setup: { ...def.setup, ...(saved.setup || {}) }
+      customWeights: { ...def.customWeights, ...savedWeights },
+      manualProfile: { ...def.manualProfile, ...savedManual },
+      setup: {
+        ...def.setup,
+        ...savedSetup,
+        atlasNotableIds: Array.isArray(savedSetup.atlasNotableIds)
+          ? savedSetup.atlasNotableIds.filter(x => typeof x === 'string')
+          : def.setup.atlasNotableIds,
+        tablets: Array.isArray(savedSetup.tablets)
+          ? savedSetup.tablets.filter(x => x && typeof x === 'object')
+          : def.setup.tablets
+      }
     };
   }
 
@@ -76,7 +94,8 @@
 
   function loadHistory() {
     const arr = safeRead(KEYS.history, []);
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => x && typeof x === 'object' && typeof x.rawText === 'string' && x.rawText.trim().length > 0);
   }
 
   function pushHistory(analysis) {
@@ -93,6 +112,12 @@
       corrupted: analysis.parsed.corrupted,
       unidentified: analysis.parsed.unidentified,
       profileId: analysis.profile?.id || 'balanced',
+      buildContextMeta: analysis.buildCompat ? {
+        mode: analysis.buildCompat.mode || 'generic',
+        buildName: analysis.buildCompat.buildName || '',
+        sourceLabel: analysis.buildCompat.sourceLabel || '',
+        signature: analysis.buildCompat.signature || ''
+      } : null,
       scores: analysis.scores,
       verdict: analysis.recommendation?.action || '',
       rawText: rawTrimmed
@@ -116,7 +141,8 @@
 
   function loadCompareList() {
     const arr = safeRead(KEYS.compare, []);
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => x && typeof x === 'object' && typeof x.rawText === 'string' && x.rawText.trim().length > 0);
   }
 
   function addToCompare(analysis) {

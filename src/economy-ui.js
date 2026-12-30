@@ -52,34 +52,105 @@
 
   const NEUTRAL_ICON_URI = 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">' +
-    '<rect x="2" y="2" width="24" height="24" rx="4" fill="#171511" stroke="#6f5a30" stroke-width="1.5"/>' +
-    '<path d="M14 6l5 8-5 8-5-8z" fill="#c99a45" fill-opacity="0.35" stroke="#c99a45" stroke-width="1.2"/>' +
+    '<rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.5"/>' +
+    '<path d="M14 6l5 8-5 8-5-8z" fill="#B4C1C9" fill-opacity="0.22" stroke="#B4C1C9" stroke-width="1.2"/>' +
     '</svg>'
   );
 
-  const LOCAL_CAT_ICONS = {
-    currency: '../assets/currency/exalted.png',
-    gems: '../assets/gems/skill.png',
-    omens: '../assets/currency/chaos.png',
-    essences: '../assets/currency/alch.png',
-    forgemarks: '../assets/currency/whetstone.png',
-    crafting_materials: '../assets/currency/artificers.png'
+  function makeNeutralCatSvg(shapePath, strokeCol = '#B4C1C9') {
+    return 'data:image/svg+xml,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">` +
+      `<rect x="2" y="2" width="24" height="24" rx="4" fill="#121819" stroke="#394147" stroke-width="1.4"/>` +
+      `<path d="${shapePath}" fill="${strokeCol}" fill-opacity="0.16" stroke="${strokeCol}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `</svg>`
+    );
+  }
+
+  const NEUTRAL_CAT_SVGS = {
+    currency: makeNeutralCatSvg('M14 6a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M14 10v8 M10 14h8', '#E1C27B'),
+    omens: makeNeutralCatSvg('M14 6l6 4v7c0 3-6 5-6 5s-6-2-6-5v-7l6-4z', '#98BDD3'),
+    essences: makeNeutralCatSvg('M14 5l4.5 6.5L14 23L9.5 11.5L14 5z', '#87D4A0'),
+    runes: makeNeutralCatSvg('M10 6h8l2 8-6 8-6-8 2-8z M14 9v9', '#B4C1C9'),
+    soul_cores: makeNeutralCatSvg('M14 5l5 5v8l-5 5-5-5v-8l5-5z', '#E1C27B'),
+    forgemarks: makeNeutralCatSvg('M9 8h10v4H9z M12 12v10h4V12', '#B4C1C9'),
+    crafting_materials: makeNeutralCatSvg('M8 10l6-4 6 4v8l-6 4-6-4z', '#B4C1C9'),
+    fragments: makeNeutralCatSvg('M7 20l5-13 5 6 4-3-2 10H7z', '#98BDD3'),
+    gems: '../assets/gems/skill.png'
   };
 
-  function resolveFallbackArt(item) {
-    if (item?.fallbackImage) return item.fallbackImage;
+  // Verified local PNGs in assets/currency/ — exact match only, never substitute one orb for another
+  const LOCAL_CURRENCY_BY_KEY = {
+    'alch': 'alch.png', 'orb-of-alchemy': 'alch.png',
+    'annul': 'annul.png', 'orb-of-annulment': 'annul.png',
+    'artificer': 'artificers.png', 'artificers-orb': 'artificers.png',
+    'artificers-shard': 'artificers-shard.png',
+    'aug': 'aug.png', 'orb-of-augmentation': 'aug.png',
+    'greater-orb-of-augmentation': 'greater-orb-of-augmentation.png',
+    'perfect-orb-of-augmentation': 'perfect-orb-of-augmentation.png',
+    'bauble': 'bauble.png', 'glassblowers-bauble': 'bauble.png',
+    'chance': 'chance.png', 'orb-of-chance': 'chance.png', 'chance-shard': 'chance-shard.png',
+    'chaos': 'chaos.png', 'chaos-orb': 'chaos.png',
+    'greater-chaos-orb': 'greater-chaos-orb.png', 'perfect-chaos-orb': 'perfect-chaos-orb.png',
+    'cryptic-key': 'cryptic-key.png',
+    'divine': 'divine.png', 'divine-orb': 'divine.png',
+    'etcher': 'etcher.png', 'arcanists-etcher': 'etcher.png',
+    'exalted': 'exalted.png', 'exalted-orb': 'exalted.png',
+    'greater-exalted-orb': 'greater-exalted-orb.png', 'perfect-exalted-orb': 'perfect-exalted-orb.png',
+    'fracturing-orb': 'fracturing-orb.png',
+    'gcp': 'gcp.png', 'gemcutters-prism': 'gcp.png',
+    'lesser-jewellers-orb': 'lesser-jewellers-orb.png',
+    'greater-jewellers-orb': 'greater-jewellers-orb.png',
+    'perfect-jewellers-orb': 'perfect-jewellers-orb.png',
+    'hinekoras-lock': 'hinekoras-lock.png',
+    'mark-of-silas': 'mark-of-silas.png',
+    'mirror': 'mirror.png', 'mirror-of-kalandra': 'mirror.png',
+    'regal': 'regal.png', 'regal-orb': 'regal.png',
+    'greater-regal-orb': 'greater-regal-orb.png', 'perfect-regal-orb': 'perfect-regal-orb.png',
+    'regal-shard': 'regal-shard.png',
+    'scrap': 'scrap.png', 'armourers-scrap': 'scrap.png',
+    'transmute': 'transmute.png', 'orb-of-transmutation': 'transmute.png',
+    'greater-orb-of-transmutation': 'greater-orb-of-transmutation.png',
+    'perfect-orb-of-transmutation': 'perfect-orb-of-transmutation.png',
+    'transmutation-shard': 'transmutation-shard.png',
+    'vaal': 'vaal.png', 'vaal-orb': 'vaal.png',
+    'whetstone': 'whetstone.png', 'blacksmiths-whetstone': 'whetstone.png',
+    'wisdom': 'wisdom.png', 'scroll-of-wisdom': 'wisdom.png'
+  };
+
+  const failedRemoteIconUrls = new Set();
+  if (typeof window !== 'undefined' && !window.__poeEcoImgFailHook) {
+    window.__poeEcoImgFailHook = url => { if (url) failedRemoteIconUrls.add(url); };
+  }
+
+  function resolveVerifiedLocalArt(item) {
+    const idKey = String(item?.id || '').trim().toLowerCase();
+    const slugName = String(item?.name || '').trim().toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const exactFile = LOCAL_CURRENCY_BY_KEY[idKey] || LOCAL_CURRENCY_BY_KEY[slugName];
+    if (exactFile) return `../assets/currency/${exactFile}`;
     const nm = String(item?.name || '').toLowerCase();
-    if (/spirit gem/.test(nm)) return '../assets/gems/spirit.png';
-    if (/support gem|lineage/.test(nm)) return '../assets/gems/support.png';
-    if (/skill gem/.test(nm)) return '../assets/gems/skill.png';
-    return LOCAL_CAT_ICONS[item?.category] || NEUTRAL_ICON_URI;
+    if (/\bskill gem\b/.test(nm)) return '../assets/gems/skill.png';
+    if (/\bspirit gem\b/.test(nm)) return '../assets/gems/spirit.png';
+    if (/\bsupport gem\b/.test(nm)) return '../assets/gems/support.png';
+    return '';
+  }
+
+  function resolveFallbackArt(item) {
+    const localExact = resolveVerifiedLocalArt(item);
+    if (localExact) return localExact;
+    if (item?.fallbackImage && !/^https?:/i.test(item.fallbackImage)) return item.fallbackImage;
+    return NEUTRAL_CAT_SVGS[item?.category] || NEUTRAL_ICON_URI;
   }
 
   function itemArtHtml(item, cls = 'eco-item-ico', eager = false) {
-    const altFb = resolveFallbackArt(item);
-    const src = item?.image || altFb || NEUTRAL_ICON_URI;
+    const localExact = resolveVerifiedLocalArt(item);
+    const neutralFb = resolveFallbackArt(item);
+    if (localExact) {
+      return `<img class="${cls}" src="${esc(localExact)}" width="30" height="30" decoding="async" alt="">`;
+    }
+    const remoteSrc = item?.image && !failedRemoteIconUrls.has(item.image) ? item.image : '';
+    const src = remoteSrc || neutralFb;
     const loadAttr = eager ? '' : 'loading="lazy"';
-    return `<img class="${cls}" src="${esc(src)}" referrerpolicy="no-referrer" ${loadAttr} data-fb="${esc(altFb)}" alt="" onerror="if(this.dataset.fb && this.src !== this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.src='${NEUTRAL_ICON_URI}';}">`;
+    return `<img class="${cls}" src="${esc(src)}" width="30" height="30" decoding="async" referrerpolicy="no-referrer" ${loadAttr} style="background:url('${esc(neutralFb)}') center/contain no-repeat" data-fb="${esc(neutralFb)}" alt="" onerror="if(window.__poeEcoImgFailHook)window.__poeEcoImgFailHook(this.getAttribute('src'));if(this.dataset.fb && this.src !== this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.onerror=null;this.src='${esc(NEUTRAL_ICON_URI)}';}">`;
   }
 
   function currencyBadgeHtml(unit, ratios) {
@@ -252,9 +323,9 @@
           ${state.syncProgress?.running ? `<button type="button" class="secondary compact-btn" id="eco-sync-cancel">${tr('Cancel', 'İptal')}</button>` : ''}
         </div>
         <div class="eco-kpis">
-          <div class="eco-kpi"><small>DIV / EX</small><b>1 : ${divEx}</b></div>
-          <div class="eco-kpi"><small>DIV / CHAOS</small><b>1 : ${divCh}</b></div>
-          <div class="eco-kpi"><small>CHAOS / EX</small><b>1 : ${chEx}</b></div>
+          <div class="eco-kpi"><small>DIV / EX</small><b>${currencyBadgeHtml('divine', ratios)}1 : ${divEx}</b></div>
+          <div class="eco-kpi"><small>DIV / CHAOS</small><b>${currencyBadgeHtml('divine', ratios)}1 : ${divCh}</b></div>
+          <div class="eco-kpi"><small>CHAOS / EX</small><b>${currencyBadgeHtml('chaos', ratios)}1 : ${chEx}</b></div>
           ${topGain ? `<div class="eco-kpi is-up"><small>${tr('Top Gainer', 'En Çok Artan')}</small><b>${esc(topGain.name)} (+${topGain.change24hPct?.toFixed(1)}%)</b></div>` : ''}
           ${topLoss ? `<div class="eco-kpi is-down"><small>${tr('Top Loser', 'En Çok Düşen')}</small><b>${esc(topLoss.name)} (${topLoss.change24hPct?.toFixed(1)}%)</b></div>` : ''}
           <div class="eco-kpi"><small>${tr('Updated', 'Güncelleme')}</small><b>${esc(lastTs)}${mv?.stale ? ` <span class="badge is-warn">${tr('Stale', 'Eski')}</span>` : ''}</b></div>
@@ -314,9 +385,9 @@
           <div><small>${tr('Reference Price', 'Referans Fiyat')}</small><b>${esc(pAdaptive.text)}</b></div>
           <div><small>${tr('Exalted Eq.', 'Exalted Karşılığı')}</small><b>${PriceEngine().formatPreciseNumber(item.exaltedValue)} Ex</b></div>
           <div><small>${tr('Divine Eq.', 'Divine Karşılığı')}</small><b>${item.divineValue ? PriceEngine().formatPreciseNumber(item.divineValue) + ' Div' : '—'}</b></div>
-          <div><small>${tr('24H Volume', '24s Hacim')}</small><b>${formatVol(item.volumeExalted, ratios)}</b></div>
-          <div><small>${tr('24H Change', '24s Değişim')}</small><b>${formatDelta(item.change24hPct)}</b></div>
-          <div><small>${tr('7D Change', '7G Değişim')}</small><b>${formatDelta(item.change7dPct)}</b></div>
+          <div><small>${tr('24 hr Volume', '24 sa. Hacim')}</small><b>${formatVol(item.volumeExalted, ratios)}</b></div>
+          <div><small>${tr('24 hr Change', '24 sa. Değişim')}</small><b>${formatDelta(item.change24hPct)}</b></div>
+          <div><small>${tr('7 days Change', '7 gün Değişim')}</small><b>${formatDelta(item.change7dPct)}</b></div>
         </div>
 
         <div class="eco-chart-toolbar">
@@ -326,7 +397,13 @@
             <button type="button" class="lf-seg ${state.chartSeriesSource === 'ninja' ? 'active' : ''}" data-eco-src="ninja">poe.ninja Daily (${ninjaPts.length})</button>
           </div>
           <div class="lf-seg-pills">
-            ${['24h', '3d', '7d', '30d', 'all'].map(r => `<button type="button" class="lf-seg ${state.chartRange === r ? 'active' : ''}" data-eco-range="${r}">${r.toUpperCase()}</button>`).join('')}
+            ${[
+              { id: '24h', en: '24 hr', tr: '24 sa.' },
+              { id: '3d', en: '3 days', tr: '3 gün' },
+              { id: '7d', en: '7 days', tr: '7 gün' },
+              { id: '30d', en: '30 days', tr: '30 gün' },
+              { id: 'all', en: 'All', tr: 'Tümü' }
+            ].map(r => `<button type="button" class="lf-seg ${state.chartRange === r.id ? 'active' : ''}" data-eco-range="${r.id}">${esc(tr(r.en, r.tr))}</button>`).join('')}
           </div>
         </div>
 
@@ -378,10 +455,10 @@
             <tr>
               <th>${tr('Item', 'Eşya')}</th>
               <th>${tr('Price', 'Fiyat')}</th>
-              <th class="col-hide-sm">${tr('1H', '1s')}</th>
-              <th>${tr('24H', '24s')}</th>
-              <th class="col-hide-md">${tr('7D', '7G')}</th>
-              <th class="col-hide-sm">${tr('24H Vol', '24s Hacim')}</th>
+              <th class="col-hide-sm">${tr('1 hr', '1 sa.')}</th>
+              <th>${tr('24 hr', '24 sa.')}</th>
+              <th class="col-hide-md">${tr('7 days', '7 gün')}</th>
+              <th class="col-hide-sm">${tr('24 hr Vol', '24 sa. Hacim')}</th>
               <th class="col-hide-md">${tr('Trend', 'Trend')}</th>
               <th>${tr('Actions', 'İşlem')}</th>
             </tr>
