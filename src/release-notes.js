@@ -9,6 +9,38 @@
 
   const RELEASE_NOTES = [
     {
+      version: '0.9.1',
+      date: '2026-12-30',
+      title: {
+        en: 'poe.ninja Build Import Fix & Full Character Extraction',
+        tr: 'poe.ninja Linkten Build Çekme Düzeltmesi'
+      },
+      summary: {
+        en: 'Fixes build importing and link syncing from poe.ninja PoE 2 character URLs by waiting safely on SPA hydration without timing out on slow ad scripts, matching native Chromium Client-Hints, capturing /pob-export JSON and Build Planner .build downloads, and inferring league & character metadata cleanly.',
+        tr: 'poe.ninja PoE 2 karakter linklerinden build çekme ve link güncelleme hatalarını giderir: yavaş reklam betikleri nedeniyle oluşan zaman aşımını ve User-Agent uyumsuzluğunu çözer, /pob-export PoB2 kodunu ve .build indirme akışını yakalayarak tüm ekipman, gem ve pasif ağacını eksiksiz aktarır.'
+      },
+      sections: [
+        {
+          heading: {
+            en: 'poe.ninja Build Link Fetching & Syncing',
+            tr: 'poe.ninja Build Linki Çekme & Senkronizasyon'
+          },
+          items: {
+            en: [
+              'Captures PoB2 export codes directly from poe.ninja /pob-export responses and clipboard writes without relying on DOM input elements.',
+              'Added automatic Build Planner (.build file) fallback download extraction and clean league inference from poe.ninja character URLs.',
+              'Replaced fixed page-load hard timeouts and mismatched User-Agent headers with dom-ready SPA hydration detection so slow ad requests no longer fail imports.'
+            ],
+            tr: [
+              'poe.ninja "Copy PoB code" butonunun /pob-export API JSON yanıtı doğrudan yakalanarak tüm ekipman, yetenek gemleri, mücevherler ve pasif ağacı tam aktarılır.',
+              'Alternatif olarak Build Planner (.build indirme) yedeği ve URL üzerinden otomatik lig algılama eklendi.',
+              'Reklam betiklerinin sayfa yüklemesini zaman aşımına uğratması ve tarayıcı User-Agent uyumsuzluğu giderildi; engellenen sayfalarda ilgili site adı doğru gösterilir.'
+            ]
+          }
+        }
+      ]
+    },
+    {
       version: '0.9.0',
       date: '2026-12-30',
       title: {

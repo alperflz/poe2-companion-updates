@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const APP_RELEASE_VERSION = '0.9.0';
+const APP_RELEASE_VERSION = '0.9.1';
 const CLASS_PRESETS = {
   Warrior: ['One Hand Maces', 'Two Hand Maces', 'Tower Shields'],
   Ranger: ['Bows', 'Quivers'],
@@ -846,6 +846,11 @@ $('fetch-build-url')?.addEventListener('click', async () => {
       if (blockedGuide && $('import-blocked-text')) {
         $('import-blocked-text').textContent = data.message || 'Page cannot be read automatically due to anti-bot protection.';
         blockedGuide.dataset.externalUrl = url;
+        if ($('import-open-external')) {
+          const isTrImp = window.PoeI18n?.getLanguage?.() === 'tr';
+          const srcName = data.source || 'Browser';
+          $('import-open-external').textContent = isTrImp ? `${srcName} Sitesinde Aç ↗` : `Open on ${srcName} ↗`;
+        }
         blockedGuide.hidden = false;
       }
       return;

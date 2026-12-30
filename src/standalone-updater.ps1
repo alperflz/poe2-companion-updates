@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$ConfigPath = "",
   [int]$ParentPid = 0,
   [string]$InstallerPath = "",

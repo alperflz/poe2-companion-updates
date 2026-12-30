@@ -1,6 +1,6 @@
 {
   "name": "poe2-companion",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "PoE2 Ashmark — Path of Exile 2 Trade Overlay, Build Planner, Crafting Lab, Map Analyzer & Economy Hub",
   "main": "src/main.js",
   "scripts": {

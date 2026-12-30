@@ -569,19 +569,44 @@ app.whenReady().then(() => {
     };
     ses.on('will-download', onDownload);
     try {
-      await Promise.race([
-        win.loadURL(url, { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 14000))
-      ]);
-      for (let i = 0; i < 16; i++) {
-        await new Promise(r => setTimeout(r, 500));
+      await new Promise((resolve, reject) => {
+        let settled = false;
+        let domReadyTimer = null;
+        const finish = err => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(hardTimer);
+          clearTimeout(domReadyTimer);
+          if (err) reject(err);
+          else resolve();
+        };
+        const hardTimer = setTimeout(() => finish(null), 10000);
+        win.webContents.once('dom-ready', () => {
+          // Allow React/SPA hydration without hanging forever on slow third-party ad scripts
+          domReadyTimer = setTimeout(() => finish(null), 2500);
+        });
+        win.webContents.once('did-fail-load', (_ev, code, desc, _url, isMainFrame) => {
+          if (isMainFrame && code !== -3) finish(new Error(desc || `Load error ${code}`));
+        });
+        const nativeUa = String(win.webContents.userAgent || '').replace(/\s*(?:Electron|poe2-companion|poe2-ashmark)\/[^\s]+/gi, '').trim();
+        win.loadURL(url, nativeUa ? { userAgent: nativeUa } : undefined)
+          .then(() => finish(null))
+          .catch(err => {
+            // ERR_ABORTED (-3) or timeout after dom-ready should not discard hydrated SPA content
+            if (/ERR_ABORTED|-3/i.test(String(err?.message || ''))) return;
+            finish(err);
+          });
+      });
+      for (let i = 0; i < 18; i++) {
+        await new Promise(r => setTimeout(r, 450));
         const probe = await win.webContents.executeJavaScript(`((pollIdx) => {
           const title = document.title || '';
           const h1 = document.querySelector('h1')?.innerText?.trim() || '';
           const blocked = /just a moment|attention required|verify you are human|checking your browser/i.test(title);
-          const hasExportBtn = [...document.querySelectorAll('button, a')].some(el => /Download Build File|IMPORT CODE FOR PATH OF BUILDING|Copy PoB|Export PoB/i.test(el.innerText || ''));
+          const hasExportBtn = [...document.querySelectorAll('button, a')].some(el => /Download Build File|IMPORT CODE FOR PATH OF BUILDING|Copy PoB(?: code)?|Export PoB|Build Planner/i.test(el.innerText || ''));
           const imgCount = document.querySelectorAll('img[src*="poecdn.com"], img[src*="cdn.mobalytics.gg"]').length;
-          const ready = Boolean(h1) && (hasExportBtn || (pollIdx >= 5 && imgCount > 4));
+          const isNinja = /poe2?\\.ninja/i.test(location.hostname);
+          const ready = Boolean(h1) && (isNinja ? (hasExportBtn && (imgCount >= 2 || pollIdx >= 4)) : (hasExportBtn || (pollIdx >= 5 && imgCount > 4)));
           return { blocked, ready };
         })(${i})`).catch(() => ({ blocked: false, ready: false }));
         if (probe.blocked) {
@@ -613,17 +638,66 @@ app.whenReady().then(() => {
           }
         }
         let pobCode = '';
+        const isPobString = txt => /^eNr[A-Za-z0-9+/_=-]{40,}$/.test(String(txt || '').trim());
+        const extractPobFromResponseText = txt => {
+          const raw = String(txt || '').trim();
+          if (isPobString(raw)) return raw;
+          if (raw.startsWith('{')) {
+            try {
+              const obj = JSON.parse(raw);
+              const cand = obj?.export || obj?.code || obj?.pob || obj?.data || '';
+              if (isPobString(cand)) return String(cand).trim();
+            } catch {}
+          }
+          return '';
+        };
         const inputs = [...document.querySelectorAll('input, textarea')];
         for (const el of inputs) {
-          if (/^eNr[A-Za-z0-9+/_=-]{40,}$/.test((el.value || '').trim())) { pobCode = el.value.trim(); break; }
+          if (isPobString(el.value)) { pobCode = el.value.trim(); break; }
         }
         if (!pobCode) {
-          const btn = [...document.querySelectorAll('button, a')].find(el => /IMPORT CODE FOR PATH OF BUILDING|Copy PoB|Export PoB/i.test(el.innerText || ''));
+          // Hook fetch & clipboard.writeText before triggering PoB export (poe.ninja fetches /pob-export JSON & writes to clipboard)
+          window.__poeCapturedPob = '';
+          if (!window.__poeHooksInstalled) {
+            window.__poeHooksInstalled = true;
+            const origFetch = window.fetch;
+            window.fetch = async (...args) => {
+              const res = await origFetch(...args);
+              try {
+                const cloned = res.clone();
+                const txt = await cloned.text();
+                const hit = extractPobFromResponseText(txt);
+                if (hit) window.__poeCapturedPob = hit;
+              } catch {}
+              return res;
+            };
+            if (navigator.clipboard) {
+              try {
+                Object.defineProperty(navigator.clipboard, 'writeText', {
+                  configurable: true,
+                  value: async val => {
+                    const hit = extractPobFromResponseText(val);
+                    if (hit) window.__poeCapturedPob = hit;
+                  }
+                });
+              } catch {}
+            }
+          }
+          const btn = [...document.querySelectorAll('button, a')].find(el =>
+            /IMPORT CODE FOR PATH OF BUILDING|Copy PoB(?: code)?|Export PoB/i.test((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || ''))
+          );
           if (btn) {
             btn.click();
-            await new Promise(r => setTimeout(r, 600));
-            for (const el of document.querySelectorAll('input, textarea')) {
-              if (/^eNr[A-Za-z0-9+/_=-]{40,}$/.test((el.value || '').trim())) { pobCode = el.value.trim(); break; }
+            for (let poll = 0; poll < 25; poll++) {
+              await new Promise(r => setTimeout(r, 200));
+              if (isPobString(window.__poeCapturedPob)) {
+                pobCode = window.__poeCapturedPob.trim();
+                break;
+              }
+              for (const el of document.querySelectorAll('input, textarea')) {
+                if (isPobString(el.value)) { pobCode = el.value.trim(); break; }
+              }
+              if (pobCode) break;
             }
           }
         }
@@ -662,6 +736,20 @@ app.whenReady().then(() => {
             const dialogBtn = [...document.querySelectorAll('[role="dialog"] button, [role="dialog"] a')]
               .find(el => /Download Build File/i.test(el.innerText || ''));
             if (dialogBtn) dialogBtn.click();
+          } else {
+            const ninjaPlannerBtn = [...document.querySelectorAll('button, a')].find(el =>
+              /^Build Planner$/i.test((el.innerText || '').trim()) || /Export Build Planner file/i.test(el.getAttribute('aria-label') || '')
+            );
+            if (ninjaPlannerBtn) {
+              ninjaPlannerBtn.click();
+              await new Promise(r => setTimeout(r, 700));
+              const ninjaDlBtn = [...document.querySelectorAll('[role="dialog"] button, button, a')]
+                .find(el => /Download \.build/i.test(el.innerText || ''));
+              if (ninjaDlBtn) {
+                ninjaDlBtn.click();
+                clickedDownload = true;
+              }
+            }
           }
         }
         return { h1, title, body, activeVariantName, pobCode, iconMap, mobaDocStr, clickedDownload };
@@ -1127,7 +1215,7 @@ app.whenReady().then(() => {
     if (/^https:\/\/(?:www\.)?pobb\.in\/([A-Za-z0-9_-]+)/i.test(url)) {
       const id = url.match(/pobb\.in\/([A-Za-z0-9_-]+)/i)[1];
       const res = await net.fetch(`https://pobb.in/${id}/raw`, {
-        headers: { 'User-Agent': 'PoE2-Ashmark/0.9.0' }, signal: AbortSignal.timeout(10000)
+        headers: { 'User-Agent': 'PoE2-Ashmark/0.9.1' }, signal: AbortSignal.timeout(10000)
       });
       if (!res.ok) throw new Error(`pobb.in did not respond (HTTP ${res.status}).`);
       const code = await res.text();
@@ -1151,9 +1239,19 @@ app.whenReady().then(() => {
       }
       const cleanTitle = (page.h1 || page.title)
         .replace(/^PoE\s*2[\s\u00a0\n]+/i, '')
+        .replace(/^Builds\s*[-–|]\s*/i, '')
         .replace(/[\s\u00a0\n]+/g, ' ')
-        .replace(/\s*[|\-–]\s*(?:Mobalytics|poe\.ninja|poe2\.ninja).*$/i, '')
+        .replace(/\s*[|\-–]\s*(?:Path of Exile 2|Mobalytics|poe\.ninja|poe2\.ninja).*$/i, '')
         .trim();
+      const inferNinjaLeagueFromUrl = u => {
+        const m = /poe2?\.ninja\/poe2\/builds\/([^/?#]+)/i.exec(String(u || ''));
+        if (!m) return '';
+        const slug = m[1].toLowerCase();
+        if (slug === 'conquerorsofwraeclast') return 'Conquerors of Wraeclast';
+        if (slug === 'standard') return 'Standard';
+        if (slug === 'hardcore') return 'Hardcore';
+        return '';
+      };
       if (page.pobCode) {
         try {
           const pob = decodePobInput(page.pobCode);
@@ -1162,6 +1260,7 @@ app.whenReady().then(() => {
           applyResolvedUniqueMods(pob, itemMods);
           return {
             ...pob,
+            league: pob.league || inferNinjaLeagueFromUrl(url),
             title: cleanTitle && !/just a moment/i.test(cleanTitle) ? `${cleanTitle} (${pob.ascendancy || pob.className})` : pob.title,
             iconMap: sanitizeBuildIconMap({ ...dbIcons, ...(page.iconMap || {}), ...(pob.iconMap || {}) }),
             source, raw: page.pobCode, url

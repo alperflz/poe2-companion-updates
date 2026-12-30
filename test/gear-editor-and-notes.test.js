@@ -127,10 +127,10 @@ test('flattenTradeStats, filterTradeStats & instantiateStatTemplate work against
   assert.equal(GearEditor.instantiateStatTemplate('Adds # to # Physical Damage', 15, 32), 'Adds 15 to 32 Physical Damage');
 });
 
-test('ReleaseNotes v0.8.1 through v0.9.0 have complete bilingual EN and TR entries', () => {
+test('ReleaseNotes v0.8.1 through v0.9.1 have complete bilingual EN and TR entries', () => {
   const allEn = ReleaseNotes.getAllNotesLocalized('en');
   const allTr = ReleaseNotes.getAllNotesLocalized('tr');
-  assert.deepEqual(allEn.map(n => n.version), ['0.9.0', '0.8.15', '0.8.14', '0.8.13', '0.8.12', '0.8.11', '0.8.10', '0.8.9', '0.8.8', '0.8.7', '0.8.6', '0.8.5', '0.8.4', '0.8.3', '0.8.2', '0.8.1']);
+  assert.deepEqual(allEn.map(n => n.version), ['0.9.1', '0.9.0', '0.8.15', '0.8.14', '0.8.13', '0.8.12', '0.8.11', '0.8.10', '0.8.9', '0.8.8', '0.8.7', '0.8.6', '0.8.5', '0.8.4', '0.8.3', '0.8.2', '0.8.1']);
   assert.equal(allTr.length, allEn.length);
   allEn.forEach((en, idx) => {
     const tr = allTr[idx];
